@@ -36,6 +36,10 @@ Use the development set for iteration. The benchmark owner authors the held-out 
 
 Run the four ablation modes on the development split first. Hold the target set and profile fixed across modes. For the frozen result, report precision, recall, and F1 overall and per control, false-positive rates on mitigated labels and hardened repositories, citation and JSON validity, latency, model calls, and cache use. Use a missing value when a measurement has no observations or the runtime does not expose it.
 
+### Development check
+
+On integrated revision `39a7c82`, the detectors and graph modes each matched 12 of 12 labelled weaknesses across four development repositories. Each had zero unmatched positive findings, zero flagged mitigation labels out of six, and 12 valid output citations out of 12. The offline advisory cache was empty for the dependencies in these fixtures, so the runs skipped the advisory lookup rule. The two modes used deterministic findings. [Detectors results](../../benchmark/results/2026-11-28T221748329744Z_dev_detectors/tables.md) · [Graph results](../../benchmark/results/2026-11-28T221748336906Z_dev_graph/tables.md)
+
 ### Results on unseen targets
 
 The frozen run is pending. This draft therefore has no measured performance figures, false-positive list, false-negative list, or finding about the council's improvement over a single model. The final report should cite [the generated benchmark artifacts](../../benchmark/results/) and discuss a specific observed false positive or state the measured count of zero, plus at least one observed false negative and its cause.
