@@ -72,19 +72,64 @@ def _dedupe(queries: list[dict]) -> list[dict]:
     return out
 
 
-def _run_tools(ctx: AuditContext, queries: list[dict]) -> list[dict]:
+def owner_index(ctx: AuditContext) -> dict[str, list[tuple[int, str]]]:
+    """file -> sorted [(line, subject)] from the facts, to tell which service a line belongs to."""
+    idx: dict[str, list[tuple[int, str]]] = {}
+    for f in ctx.facts:
+        if f.subject.startswith(("svc:", "net:")):
+            idx.setdefault(f.evidence.file, []).append((f.evidence.line, f.subject))
+    for v in idx.values():
+        v.sort()
+    return idx
+
+
+def line_owner(idx: dict[str, list[tuple[int, str]]], file: str, line: int) -> str | None:
+    """Subject of the fact on this exact line, else of the closest fact above it in the same file."""
+    best = None
+    for ln, subject in idx.get(file, []):
+        if ln > line:
+            break
+        best = subject
+    return best
+
+
+def _run_tools(ctx: AuditContext, queries: list[dict], node_id: str = "") -> list[dict]:
     if ctx.tools is None or not queries:
         return []
     try:
         results = ctx.tools.run(queries)
     except Exception as e:  # a tool bug must not kill the audit
         return [{"tool": "error", "arg": "", "result": [], "error": str(e)}]
-    return [_summarise(r if isinstance(r, dict) else {"result": r}) for r in (results or [])]
+    idx = owner_index(ctx)
+    return [_summarise(r if isinstance(r, dict) else {"result": r}, idx, node_id) for r in (results or [])]
 
 
-def _summarise(r: dict) -> dict:
-    """Add a plain-language 'summary' so small models read empty/positive results correctly."""
+def _summarise(r: dict, idx: dict | None = None, node_id: str = "") -> dict:
+    """Add a plain-language 'summary' so small models read empty/positive results correctly.
+
+    Search hits are tagged with the service/network they belong to, so the Defender cannot
+    defend svc:redis with a line that belongs to svc:worker (seen in a real run, 28/11).
+    """
     tool, arg, res = r.get("tool", ""), r.get("arg", ""), r.get("result") or []
+    if tool in ("search_config",) and idx:
+        own, other = 0, set()
+        for ev in res:
+            if isinstance(ev, dict) and ev.get("file"):
+                owner = line_owner(idx, ev["file"], int(ev.get("line", 0) or 0))
+                if owner:
+                    ev["belongs_to"] = owner
+                    if owner == node_id or owner.startswith("net:"):
+                        own += owner == node_id
+                    else:
+                        other.add(owner)
+        if res:
+            note = f"{len(res)} matching line(s) for '{arg}'"
+            if node_id:
+                note += f"; {own} belong to {node_id}"
+                if other:
+                    note += f"; others belong to {', '.join(sorted(other))} and are NOT evidence for {node_id}"
+            r["summary"] = note + "."
+            return r
     if tool == "find_paths":
         r["summary"] = (f"{arg} is NOT reachable from the internet (no path)." if not res
                         else f"{arg} IS reachable from the internet ({len(res)} path(s)).")
@@ -119,7 +164,7 @@ def judge_candidate(cand: CandidateFinding, ctx: AuditContext, mode: str = "coun
                 planned = _clean_queries(plan, has_policy=bool(d_ctx.policy_chunks))
             queries = _dedupe(baseline_queries(cand) + planned)
             rec.defender_queries = DefenderQueries.model_construct(queries=queries)
-            rec.tool_results = _run_tools(ctx, queries)
+            rec.tool_results = _run_tools(ctx, queries, cand.node_id)
             rec.defender = complete("defender", roles.defender_argue(cand, rec.auditor, rec.tool_results, d_ctx),
                                     DefenderOutput, s, 350, stats)
             rec.judge = complete("judge", roles.judge(cand, rec.auditor, rec.defender, j_ctx), JudgeOutput, s, 600, stats)
