@@ -79,7 +79,22 @@ def _run_tools(ctx: AuditContext, queries: list[dict]) -> list[dict]:
         results = ctx.tools.run(queries)
     except Exception as e:  # a tool bug must not kill the audit
         return [{"tool": "error", "arg": "", "result": [], "error": str(e)}]
-    return [r if isinstance(r, dict) else {"result": r} for r in (results or [])]
+    return [_summarise(r if isinstance(r, dict) else {"result": r}) for r in (results or [])]
+
+
+def _summarise(r: dict) -> dict:
+    """Add a plain-language 'summary' so small models read empty/positive results correctly."""
+    tool, arg, res = r.get("tool", ""), r.get("arg", ""), r.get("result") or []
+    if tool == "find_paths":
+        r["summary"] = (f"{arg} is NOT reachable from the internet (no path)." if not res
+                        else f"{arg} IS reachable from the internet ({len(res)} path(s)).")
+    elif tool == "neighbors":
+        internal = [n.get("node") for n in res if isinstance(n, dict) and n.get("internal")]
+        r["summary"] = (f"{arg} is attached to internal-only network(s): {', '.join(map(str, internal))}." if internal
+                        else f"{arg} has {len(res)} neighbour(s); none is an internal-only network.")
+    elif tool in ("search_config", "search_policy"):
+        r["summary"] = f"{len(res)} matching line(s) for '{arg}'." if res else f"No line contains '{arg}'."
+    return r
 
 
 def judge_candidate(cand: CandidateFinding, ctx: AuditContext, mode: str = "council") -> CouncilRecord:
