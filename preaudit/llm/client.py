@@ -117,7 +117,7 @@ def complete(role: str, messages: list[dict], schema: type[BaseModel], settings:
 
 
 # ---------------------------------------------------------------- FakeLLM
-_BLOCK = re.compile(r"<(?P<tag>candidate|tool_results|defender_answer)>\s*(?P<body>.*?)\s*</(?P=tag)>", re.S)
+_BLOCK = re.compile(r"<(?P<tag>candidate|tool_results|defender_answer|ancs_controls)>\s*(?P<body>.*?)\s*</(?P=tag)>", re.S)
 
 
 class FakeLLM:
@@ -141,8 +141,10 @@ class FakeLLM:
         evidence = cand.get("evidence", [])[:2]
         name = schema.__name__
 
+        kb_controls = {c.get("id"): c for c in (_loads(blocks.get("ancs_controls", "[]")) or []) if isinstance(c, dict)}
+        verifs = kb_controls.get(control, {}).get("verifications") or [f"Vérification du contrôle {control}"]
         if name == "AuditorOutput":
-            return schema(ancs_control=control, failed_verification=f"Vérification du contrôle {control}",
+            return schema(ancs_control=control, failed_verification=verifs[0],
                           evidence=evidence, argument=f"[fake] {cand.get('title', 'finding')} fails {control}.",
                           rag_sources=[{"control": control, "section": "verifications"}])
         if name == "DefenderQueries":

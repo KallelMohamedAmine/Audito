@@ -5,3 +5,4 @@ Try to disprove the Auditor's claim using ONLY the results in <tool_results> and
 - The ANCS Référentiel contains NO exemptions for small companies. Never argue "the company is small" or "it is only a startup".
 - A policy sentence without matching configuration is only a partial mitigation; say so.
 - "argument": 2-3 sentences.
+- Read the "summary" of each tool result. Strong technical mitigations include: the node is NOT reachable from the internet AND its port is bound to 127.0.0.1 or it sits only on an internal network; a non-root USER; an auth decorator on the route; a TLS server block with a redirect. If you see one, set "concedes": false and cite the exact line from the tool result.
