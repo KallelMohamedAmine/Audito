@@ -68,5 +68,13 @@ def score(findings: list[Finding], kb: Any = None, policy_controls: set[str] | N
     counts["DISMISSED"] = sum(1 for f in verified if f.verdict == "DISMISSED")
     counts["unverified"] = len(findings) - len(verified)
     counts["blocking"] = sum(1 for f in verified if is_blocking(f))
+    # Citation validity for the benchmark (NFR-08): checked = kept + rejected, over council-reviewed findings.
+    reviewed = [f for f in findings if f.reviewed_by_council]
+    rejected = sum(1 for f in reviewed for n in f.verifier_notes if n.startswith("citation rejected"))
+    kept = sum(len(f.evidence) + len(f.defender_evidence) for f in reviewed if f.verified)
+    kept += sum(len(f.defender_evidence) for f in reviewed if not f.verified)
+    counts["citations_checked"] = kept + rejected
+    counts["citations_rejected"] = rejected
+    counts["council_reviewed"] = len(reviewed)
     return ScoreBoard(readiness_pct=readiness, readiness_by_domain=readiness_by_domain, maturity=maturity,
                       maturity_notes=notes, coverage=coverage, counts=counts)

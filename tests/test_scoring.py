@@ -13,7 +13,8 @@ def test_scoreboard_matches_hand_computed_values():
     assert b.maturity["8.8"] == 2 and b.maturity["8.2"] == 2  # dismissed only / no finding
     assert set(b.maturity) == set(MVP_CONTROLS)
     assert b.counts == {"Critique": 1, "Élevée": 0, "Moyenne": 2, "Faible": 0, "DISMISSED": 1,
-                        "unverified": 0, "blocking": 1}
+                        "unverified": 0, "blocking": 1, "citations_checked": 5, "citations_rejected": 0,
+                        "council_reviewed": 3}
     assert len(b.coverage) == 93 and list(b.coverage.values()).count("assessed_code") == 14
 
 
