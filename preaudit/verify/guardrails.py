@@ -32,6 +32,15 @@ def criticality_of(risk: float) -> str:
     return "Faible"
 
 
+REPO_EXPOSURE_NOTE = "reach cap not applied: repository-level exposure (8.12)"
+
+
+def repo_exposed(cand: CandidateFinding) -> bool:
+    """Committed secrets (detector family SEC) are exposed through the repository, not the network,
+    so the unreachable-node S cap does not apply to them (agreed with Swizzy/Kallel on PR #2)."""
+    return cand.detector_id.startswith("D-SEC-")
+
+
 def verdict_of(m: float) -> str:
     return "DISMISSED" if m >= 0.9 else "DOWNGRADED" if m >= 0.3 else "CONFIRMED"
 
@@ -90,7 +99,9 @@ def finding_from_candidate(cand: CandidateFinding, ctx: AuditContext, apply_reac
     lo, hi = cand.severity_band
     s = (lo + hi) // 2
     s_reason = f"Midpoint of detector band ({lo}, {hi})."
-    if apply_reach_cap and not cand.reachable_from_internet and s > UNREACHABLE_S_CAP:
+    if apply_reach_cap and not cand.reachable_from_internet and s > UNREACHABLE_S_CAP and repo_exposed(cand):
+        notes.append(REPO_EXPOSURE_NOTE)
+    elif apply_reach_cap and not cand.reachable_from_internet and s > UNREACHABLE_S_CAP:
         notes.append(f"S clamped {s}→{UNREACHABLE_S_CAP} (unreachable)")
         s, s_reason = UNREACHABLE_S_CAP, s_reason + f" Capped at {UNREACHABLE_S_CAP}: node unreachable from Internet."
     w = W_TABLE.get(control, 1.0)
@@ -170,8 +181,11 @@ def verify(record: CouncilRecord, ctx: AuditContext, kb: Any = None) -> Finding:
     if s != f.S:
         notes.append(f"S clamped {f.S}→{s} (detector band {lo}–{hi} ±{SEVERITY_TOLERANCE})")
     if not cand.reachable_from_internet and s > UNREACHABLE_S_CAP:
-        notes.append(f"S clamped {s}→{UNREACHABLE_S_CAP} (unreachable)")
-        s = UNREACHABLE_S_CAP
+        if repo_exposed(cand):
+            notes.append(REPO_EXPOSURE_NOTE)
+        else:
+            notes.append(f"S clamped {s}→{UNREACHABLE_S_CAP} (unreachable)")
+            s = UNREACHABLE_S_CAP
     w = W_TABLE.get(control, 1.0)
     if w != f.W:
         notes.append(f"W {f.W}→{w} (fixed table, never model-chosen)")
