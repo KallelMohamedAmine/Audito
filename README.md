@@ -49,10 +49,11 @@ preaudit run targets/souk-express --no-llm --offline --i-own-this
 preaudit run targets/souk-express-hardened --no-llm --offline --i-own-this
 ```
 
-With the council available, audit the baseline with the default profile. To use the smaller model, run `ollama pull qwen3.5:4b` and add `--profile lite` to the audit command.
+The demo laptop uses the `lite` profile. Pull its council model and run the baseline once before recording.
 
 ```bash
-preaudit run targets/souk-express --offline --i-own-this
+ollama pull qwen3.5:4b
+preaudit run targets/souk-express --profile lite --offline --i-own-this
 preaudit view
 ```
 
