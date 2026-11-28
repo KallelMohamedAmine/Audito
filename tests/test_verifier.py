@@ -141,3 +141,26 @@ def test_no_llm_path(tmp_path, apply_cap, expected_s):
     assert f.factors.S == expected_s and f.factors.M == 0.0 and f.factors.C == 1.0
     assert f.finding_id == "F-0001" and f.verified and not f.reviewed_by_council
     assert "8.22" in f.judge_summary_fr and f.ancs_domain.startswith("8.")
+
+
+def test_committed_secrets_skip_reach_cap(tmp_path):
+    ev = [Evidence(file="docker-compose.yml", line=12, snippet="api:")]
+    sec = cand("C-0009", "8.12", (60, 80), reachable=False, evidence=ev).model_copy(update={"detector_id": "D-SEC-02"})
+    f = verify(record(sec, 75, 0.0, 1.0, control="8.12", failed=""), ctx(tmp_path), kb=kb())
+    assert f.factors.S == 75 and "reach cap not applied: repository-level exposure (8.12)" in f.verifier_notes
+    g = finding_from_candidate(sec, ctx(tmp_path), kb=kb())
+    assert g.factors.S == 70 and "reach cap not applied: repository-level exposure (8.12)" in g.verifier_notes
+
+
+def test_network_isolation_does_not_mitigate_non_network_controls(tmp_path):
+    iso = [Evidence(file="docker-compose.yml", line=44, snippet='- "127.0.0.1:9000:9000"')]
+    log = cand("C-0010", "8.15", (40, 60), reachable=False,
+               evidence=[Evidence(file="docker-compose.yml", line=12, snippet="api:")])
+    f = verify(record(log, 50, 0.7, 1.0, control="8.15", defender_ev=iso, failed=""), ctx(tmp_path), kb=kb())
+    assert f.factors.M == 0.0 and f.verdict == "CONFIRMED"
+    assert any("network isolation is not a compensating control for 8.15" in n for n in f.verifier_notes)
+    # …but it still mitigates a network-relevant control (the worker false positive, 8.8)
+    dep = cand("C-0011", "8.8", (40, 90), reachable=False,
+               evidence=[Evidence(file="worker/requirements.txt", line=2, snippet="pyyaml==5.3")])
+    g = verify(record(dep, 60, 1.0, 1.0, control="8.8", defender_ev=iso, failed=""), ctx(tmp_path), kb=kb())
+    assert g.factors.M == 1.0 and g.verdict == "DISMISSED"

@@ -94,6 +94,8 @@ def run(
     policy: Optional[Path] = typer.Option(None, "--policy", exists=True, dir_okay=False, help="Policy PDF/MD"),
     ci: bool = typer.Option(False, "--ci", help="Exit 1 if a CONFIRMED Critique/Élevée finding exists"),
     out: Optional[Path] = typer.Option(None, "--out", help=OUT_HELP),
+    max_council: Optional[int] = typer.Option(None, "--max-council", min=0,
+                                              help="Max candidates sent to the AI council (worst first; default 15)"),
     open_browser: bool = typer.Option(True, "--open/--no-open", help="Open the dashboard when done"),
 ) -> None:
     """Audit TARGET and write preaudit-out/<run-id>/. The tool never modifies TARGET."""
@@ -104,7 +106,8 @@ def run(
     from preaudit.pipeline import run_audit
 
     s = load_settings(target=target, profile=profile, mode=mode, no_llm=no_llm or None,
-                      offline=offline or None, i_own_this=True, policy=policy, ci=ci or None, out_dir=out)
+                      offline=offline or None, i_own_this=True, policy=policy, ci=ci or None, out_dir=out,
+                      max_council_findings=max_council)
     with console.status("Auditing…") as status:
         result = run_audit(s, progress=lambda msg: status.update(f"[bold]{msg}"))
     out_dir = Path(s.out_dir) / result.manifest.run_id
