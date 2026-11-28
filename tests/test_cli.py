@@ -93,3 +93,11 @@ def test_stage_warnings_are_kept(tmp_path):
     write_outputs(sample_result(), tmp_path, warnings=["docker-compose.yml: bad YAML at line 3"])
     assert _json.loads((tmp_path / "warnings.json").read_text(encoding="utf-8")) == ["docker-compose.yml: bad YAML at line 3"]
     assert "bad YAML at line 3" in (tmp_path / "dashboard.html").read_text(encoding="utf-8")
+
+
+def test_module_warnings_are_collected(monkeypatch):
+    import preaudit.detectors.base as base
+    from preaudit.pipeline import module_warnings
+
+    monkeypatch.setattr(base, "last_warnings", ["D-X crashed on svc:a"], raising=False)
+    assert "detectors: D-X crashed on svc:a" in module_warnings()

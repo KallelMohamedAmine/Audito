@@ -89,6 +89,19 @@ def _kb_version() -> str:
     return str(data.get("version") or data.get("built_at") or data.get("source") or "")
 
 
+def module_warnings() -> list[str]:
+    """Warnings other stages keep in a module-level `last_warnings` list (detectors, OSV), reset each run."""
+    import importlib
+
+    out: list[str] = []
+    for mod, label in (("preaudit.intel.osv", "osv"), ("preaudit.detectors.base", "detectors")):
+        try:
+            out += [f"{label}: {w}" for w in getattr(importlib.import_module(mod), "last_warnings", []) or []]
+        except Exception:  # noqa: BLE001 — a missing/odd module never breaks the run
+            continue
+    return out
+
+
 def policy_controls(facts) -> set[str]:
     """Controls a --policy chunk was matched to (FR-16): POLICY_CHUNK facts carry attrs["controls"]."""
     out: set[str] = set()
@@ -172,5 +185,5 @@ def run_audit(s: Settings, progress: Progress | None = None) -> RunResult:
         attack_paths=paths, transcripts={cid: rec.model_dump(mode="json") for cid, rec in records.items()},
     )
     say(f"⑩ outputs → {out_dir}")
-    write_outputs(result, out_dir, kb=kb, warnings=list(d.warnings))
+    write_outputs(result, out_dir, kb=kb, warnings=list(d.warnings) + module_warnings())
     return result
