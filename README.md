@@ -102,4 +102,4 @@ The MVP targets 14 of 93 controls. Static inspection cannot establish facts abou
 
 ## Licence
 
-The team is confirming the repository licence. External dependencies retain their own terms.
+Audit Blanc is available under the MIT Licence. Third-party components and dependencies retain their own licence terms. [Licence](LICENSE)
