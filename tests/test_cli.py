@@ -58,3 +58,13 @@ def test_run_refuses_without_attestation(tmp_path):
 def test_view_without_runs_is_a_clear_error(tmp_path):
     res = runner.invoke(app, ["view", "--out", str(tmp_path / "none"), "--no-open"])
     assert res.exit_code == 2 and "No runs found" in res.output
+
+
+def test_policy_controls_from_policy_chunks():
+    from preaudit.models import Evidence, Fact, FactKind
+    from preaudit.pipeline import policy_controls
+
+    ev = Evidence(file="docs/PSSI.md", line=3, snippet="Sauvegardes quotidiennes")
+    facts = [Fact(kind=FactKind.POLICY_CHUNK, subject="policy:§1", attrs={"controls": ["8.13", "5.1"]}, evidence=ev),
+             Fact(kind=FactKind.SERVICE, subject="svc:db", evidence=ev)]
+    assert policy_controls(facts) == {"8.13", "5.1"}

@@ -50,6 +50,15 @@ def _kb_version() -> str:
     return str(data.get("version") or data.get("built_at") or data.get("source") or "")
 
 
+def policy_controls(facts) -> set[str]:
+    """Controls a --policy chunk was matched to (FR-16): POLICY_CHUNK facts carry attrs["controls"]."""
+    out: set[str] = set()
+    for f in facts:
+        if f.kind == FactKind.POLICY_CHUNK:
+            out |= {str(c) for c in (f.attrs.get("controls") or [])}
+    return out
+
+
 def gate(cands: list[CandidateFinding], s: Settings) -> list[CandidateFinding]:
     """Candidates sent to the council: upper severity ≥ threshold, worst first, at most N (latency budget)."""
     eligible = [c for c in cands if c.severity_band[1] >= s.council_min_severity]
@@ -105,7 +114,7 @@ def run_audit(s: Settings, progress: Progress | None = None) -> RunResult:
             findings.append(finding_from_candidate(c, ctx, apply_reach_cap=(s.mode != "detectors"), kb=kb))
     lap("verify")
     say("⑨ scoring")
-    board = score(findings, kb)
+    board = score(findings, kb, policy_controls=policy_controls(r.facts))
     lap("scoring")
 
     run_id, out_dir = new_run(s)
