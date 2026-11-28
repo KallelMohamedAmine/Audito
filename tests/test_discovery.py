@@ -391,3 +391,142 @@ def test_env_debug_flag():
     assert env == {"DEBUG": "True", "FLASK_DEBUG": "1", "NODE_ENV": "production",
                    "SECRET_KEY": "changeme", "NAME": "x"}
     assert envfile.is_example_env(".env.example") and not envfile.is_example_env(".env")
+
+
+# ---------- deps (step 6) ----------
+
+from preaudit.discovery import deps_js, deps_py, js_source, py_source  # noqa: E402
+
+
+def test_requirements_pinned_vs_unpinned():
+    facts = _parse_with(deps_py, read_text(FIXTURE / "api" / "requirements.txt"), "api/requirements.txt")
+    got = {f.attrs["name"]: (f.attrs["version"], f.attrs["pinned"], f.evidence.line) for f in facts}
+    assert got == {"flask": ("2.0.1", True, 2), "requests": (None, False, 3), "psycopg2-binary": ("2.9.1", True, 4)}
+    assert facts[0].subject == "dep:pypi/flask" and facts[0].attrs["ecosystem"] == "PyPI"
+
+
+def test_requirements_edge_cases():
+    text = ("-r base.txt\n-e git+https://x/y.git#egg=y\nDjango[argon2]==4.2.1 ; python_version > '3.8'\n"
+            "Flask_Login===0.6.2\nnumpy==1.*\nrich~=13.0\n  # comment\n")
+    got = {f.attrs["name"]: (f.attrs["version"], f.attrs["pinned"]) for f in _parse_with(deps_py, text, "r.txt")}
+    assert got == {"django": ("4.2.1", True), "flask-login": ("0.6.2", True), "numpy": (None, False),
+                   "rich": (None, False)}
+
+
+def test_pyproject_dependencies():
+    text = ('[project]\nname = "x"\ndependencies = [\n  "fastapi==0.95.0",\n  "pydantic>=2",\n]\n'
+            '[tool.poetry.dependencies]\npython = "^3.11"\nrequests = "2.31.0"\n')
+    facts = deps_py.parse_pyproject("pyproject.toml", text, split_lines(text))
+    got = {f.attrs["name"]: (f.attrs["version"], f.attrs["pinned"], f.evidence.line) for f in facts}
+    assert got == {"fastapi": ("0.95.0", True, 4), "pydantic": (None, False, 5), "requests": ("2.31.0", True, 9)}
+
+
+def test_package_json_pinned_and_ranges():
+    text = ('{\n  "name": "shop",\n  "dependencies": {\n    "express": "4.17.1",\n    "lodash": "^4.17.20",\n'
+            '    "left-pad": "*"\n  },\n  "devDependencies": {\n    "jest": "~29.0.0"\n  }\n}\n')
+    facts = _parse_with(deps_js, text, "package.json")
+    got = {f.attrs["name"]: (f.attrs["version"], f.attrs["pinned"], f.attrs["dev"], f.evidence.line) for f in facts}
+    assert got == {"express": ("4.17.1", True, False, 4), "lodash": ("4.17.20", False, False, 5),
+                   "left-pad": (None, False, False, 6), "jest": ("29.0.0", False, True, 9)}
+    assert facts[0].subject == "dep:npm/express"
+
+
+# ---------- py_source (step 7) ----------
+
+def _app_facts():
+    text = read_text(FIXTURE / "api" / "app.py")
+    lines = split_lines(text)
+    return py_source.parse("api/app.py", text, lines, subject="svc:api"), lines
+
+
+def _line_of(lines: list[str], needle: str) -> int:
+    return next(i + 1 for i, ln in enumerate(lines) if needle in ln)
+
+
+def test_py_source_each_pattern_once_with_lines():
+    facts, lines = _app_facts()
+    routes = {f.subject: (f.attrs["has_auth"], f.evidence.line) for f in _of(facts, FactKind.ROUTE)}
+    assert routes == {
+        "route:GET /admin/orders": (False, _line_of(lines, '"/admin/orders"')),
+        "route:GET /orders/<order_id>": (True, _line_of(lines, '"/orders/<order_id>"')),
+        "route:GET /health": (False, _line_of(lines, '"/health"')),
+    }
+    (sql,) = _of(facts, FactKind.SQL_CONCAT)
+    assert sql.evidence.line == _line_of(lines, "cur.execute(") and sql.attrs["form"] == "fstring"
+    assert sql.subject == "svc:api" and sql.attrs["function"] == "get_order"
+    (weak,) = _of(facts, FactKind.WEAK_HASH)
+    assert weak.evidence.line == _line_of(lines, "hashlib.md5") and weak.attrs["algo"] == "md5"
+    (danger,) = _of(facts, FactKind.DANGEROUS_CALL)
+    assert danger.evidence.line == _line_of(lines, "eval(") and danger.attrs["call"] == "eval"
+    (debug,) = _of(facts, FactKind.DEBUG_FLAG)
+    assert debug.evidence.line == _line_of(lines, "debug=True")
+    (log,) = _of(facts, FactKind.LOGGING)
+    assert log.evidence.line == _line_of(lines, "basicConfig") and log.attrs["configured"] is True
+    for f in facts:
+        assert f.evidence.snippet == lines[f.evidence.line - 1].strip()
+
+
+def test_py_source_safe_patterns_not_flagged():
+    text = (
+        "import hashlib, yaml\n"
+        "def checksum(data):\n"
+        "    return hashlib.md5(data).hexdigest()\n"          # not about passwords
+        "def q(cur, oid):\n"
+        "    cur.execute('SELECT * FROM t WHERE id = %s', (oid,))\n"
+        "    yaml.load(s, Loader=yaml.SafeLoader)\n"
+        "    app.run(debug=False)\n"
+    )
+    assert py_source.parse("x.py", text, split_lines(text)) == []
+
+
+def test_py_source_variants():
+    text = (
+        "from fastapi import Depends\n"
+        "@router.post('/users')\n"
+        "def create(user=Depends(get_current_user)):\n"
+        "    sql = 'DELETE FROM u WHERE id=' + uid\n"
+        "    db.execute(sql)\n"
+        "    pickle.loads(blob)\n"
+        "    yaml.load(blob)\n"
+        "@app.route('/admin', methods=['GET', 'POST'])\n"
+        "def admin():\n"
+        "    pw_hash = hashlib.sha1(pwd.encode())\n"
+        "    cur.execute('SELECT %s' % name)\n"
+    )
+    facts = py_source.parse("x.py", text, split_lines(text))
+    routes = {f.subject: f.attrs["has_auth"] for f in _of(facts, FactKind.ROUTE)}
+    assert routes == {"route:POST /users": True, "route:GET /admin": False, "route:POST /admin": False}
+    sql = [(f.evidence.line, f.attrs["form"], f.attrs["via"]) for f in _of(facts, FactKind.SQL_CONCAT)]
+    assert sql == [(5, "concat", "variable"), (11, "percent", "inline")]
+    assert [f.attrs["call"] for f in _of(facts, FactKind.DANGEROUS_CALL)] == ["pickle.loads", "yaml.load"]
+    assert [f.evidence.line for f in _of(facts, FactKind.WEAK_HASH)] == [10]
+
+
+def test_py_source_syntax_error_warns():
+    warnings: list[str] = []
+    assert py_source.parse("bad.py", "def (:\n", ["def (:"], warnings=warnings) == []
+    assert "syntax error" in warnings[0]
+
+
+# ---------- js_source (step 8) ----------
+
+def test_js_routes_eval_sql():
+    text = (
+        "const app = express();\n"
+        "app.get('/admin/stats', (req, res) => res.json(stats));\n"
+        "app.post('/orders', requireAuth, createOrder);\n"
+        "router.use('/account', verifyToken);\n"
+        "router.get('/account/me', me);\n"
+        "// app.get('/commented', x)\n"
+        "const r = eval(req.query.expr);\n"
+        "db.query(`SELECT * FROM orders WHERE id = ${req.params.id}`);\n"
+        "db.query('SELECT * FROM t WHERE id = ' + id);\n"
+        "db.query('SELECT * FROM t WHERE id = ?', [id]);\n"
+    )
+    facts = _parse_with(js_source, text, "server.js", subject="svc:web")
+    routes = {f.subject: (f.attrs["has_auth"], f.evidence.line) for f in _of(facts, FactKind.ROUTE)}
+    assert routes == {"route:GET /admin/stats": (False, 2), "route:POST /orders": (True, 3),
+                      "route:GET /account/me": (True, 5)}
+    assert [f.evidence.line for f in _of(facts, FactKind.DANGEROUS_CALL)] == [7]
+    assert [(f.evidence.line, f.attrs["form"]) for f in _of(facts, FactKind.SQL_CONCAT)] == \
+        [(8, "template"), (9, "concat")]
