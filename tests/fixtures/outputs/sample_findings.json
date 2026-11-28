@@ -8,8 +8,8 @@
       "title": "Port de la base de données publié sur toutes les interfaces",
       "ancs_control": "8.22",
       "ancs_control_title": "Cloisonnement des réseaux",
-      "ancs_domain": "8. Mesures technologiques",
-      "failed_verification": "Vérifier que les réseaux sont cloisonnés selon les besoins de sécurité…",
+      "ancs_domain": "8. Contrôles de sécurité technologiques",
+      "failed_verification": "Si le réseau est divisé en domaines réseau distincts et en le séparant du réseau public",
       "verdict": "CONFIRMED",
       "factors": {
         "S": 90,
@@ -71,8 +71,8 @@
       "title": "Bibliothèque vulnérable dans le worker",
       "ancs_control": "8.8",
       "ancs_control_title": "Gestion des vulnérabilités techniques",
-      "ancs_domain": "8. Mesures technologiques",
-      "failed_verification": "(fixture) texte de vérification à remplacer par celui du KB",
+      "ancs_domain": "8. Contrôles de sécurité technologiques",
+      "failed_verification": "S'il existe des procédures de gestion de vulnérabilités techniques permettant d'identifier, d'évaluer et de répondre aux vulnérabilités des systèmes, réseaux, base de données et applications",
       "verdict": "DISMISSED",
       "factors": {
         "S": 40,
@@ -133,8 +133,8 @@
       "title": "Aucune configuration de journalisation",
       "ancs_control": "8.15",
       "ancs_control_title": "Journalisation",
-      "ancs_domain": "8. Mesures technologiques",
-      "failed_verification": "(fixture) texte de vérification à remplacer par celui du KB",
+      "ancs_domain": "8. Contrôles de sécurité technologiques",
+      "failed_verification": "Si une analyse spécifique des besoins en termes de journalisation est réalisée: quelles données sont collectées et journalisées et toute exigence spécifique aux journaux pour la protection et le traitement des données de journalisation",
       "verdict": "DOWNGRADED",
       "factors": {
         "S": 60,
@@ -199,8 +199,8 @@
       "title": "Image non figée (tag latest)",
       "ancs_control": "8.9",
       "ancs_control_title": "Gestion des configurations",
-      "ancs_domain": "8. Mesures technologiques",
-      "failed_verification": "(fixture) texte de vérification à remplacer par celui du KB",
+      "ancs_domain": "8. Contrôles de sécurité technologiques",
+      "failed_verification": "Si des modèles standards pour la configuration sécurisée du matériel, des logiciels, des services et des réseaux sont définis",
       "verdict": "CONFIRMED",
       "factors": {
         "S": 25,
@@ -246,7 +246,7 @@
   "scoreboard": {
     "readiness_pct": 92.86,
     "readiness_by_domain": {
-      "8. Mesures technologiques": 92.86
+      "8. Contrôles de sécurité technologiques": 92.86
     },
     "maturity": {
       "8.2": 2,
@@ -265,17 +265,20 @@
       "8.31": 2
     },
     "maturity_notes": {
-      "8.2": "≥ 3 requires documentary evidence",
-      "8.5": "≥ 3 requires documentary evidence",
-      "8.8": "≥ 3 requires documentary evidence",
-      "8.12": "≥ 3 requires documentary evidence",
-      "8.13": "≥ 3 requires documentary evidence",
-      "8.20": "≥ 3 requires documentary evidence",
-      "8.24": "≥ 3 requires documentary evidence",
-      "8.28": "≥ 3 requires documentary evidence",
-      "8.6": "≥ 3 requires documentary evidence",
-      "8.14": "≥ 3 requires documentary evidence",
-      "8.31": "≥ 3 requires documentary evidence"
+      "8.2": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.5": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.8": "Constats faibles ou écartés uniquement ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.12": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.13": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.20": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.22": "Constat Critique (F-001, risque 100).",
+      "8.24": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.28": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.6": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.9": "Constat(s) de criticité Moyenne : pratique informelle.",
+      "8.14": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires.",
+      "8.15": "Constat(s) de criticité Moyenne : pratique informelle.",
+      "8.31": "Aucun constat dans le code ; un niveau ≥ 3 exige des preuves documentaires."
     },
     "coverage": {
       "5.1": "requires_onsite",
@@ -376,7 +379,10 @@
       "Critique": 1,
       "Élevée": 0,
       "Moyenne": 2,
-      "Faible": 1
+      "Faible": 0,
+      "DISMISSED": 1,
+      "unverified": 0,
+      "blocking": 1
     }
   }
 }
