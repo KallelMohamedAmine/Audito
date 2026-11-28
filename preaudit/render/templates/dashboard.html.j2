@@ -1,1 +1,449 @@
-{# TODO (Louay): dashboard.html.j2 — see TASKS.md §6.3 #}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ product }} · {{ run_id }}</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2433; --muted: #667085; --line: #e4e7ec;
+  --red: #d92d20; --red-bg: #fef3f2; --amber: #dc6803; --amber-bg: #fffaeb; --green: #079455; --green-bg: #ecfdf3;
+  --grey: #98a2b3; --blue: #1570ef; --blue-bg: #eff8ff; --teal: #0e9384; --code: #f2f4f7;
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c111d; --panel: #161b26; --ink: #e8eaee; --muted: #94969c; --line: #2a3140;
+          --red-bg: #3b1513; --amber-bg: #3a2408; --green-bg: #0a2e1f; --blue-bg: #102a56; --code: #1f2432; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 18px; margin: 0; }
+header .meta { color: var(--muted); font-size: 13px; }
+header .meta b { color: var(--ink); font-weight: 600; }
+.watermark { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--amber); background: var(--amber-bg); padding: 3px 10px; border-radius: 999px; }
+.lang { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 3px 8px; cursor: pointer; font-weight: 600; }
+main { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 20px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 14px 16px; }
+.card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
+.left { display: flex; flex-direction: column; gap: 16px; }
+.gauge { display: flex; flex-direction: column; align-items: center; }
+.gauge .pct { font-size: 34px; font-weight: 700; margin-top: -46px; }
+.gauge .sub { color: var(--muted); font-size: 12px; text-align: center; margin-top: 4px; }
+.bar { margin: 8px 0; font-size: 12px; }
+.bar .track { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 3px; }
+.bar .fill { height: 100%; background: var(--green); }
+.counts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.count { border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+.count b { display: block; font-size: 20px; }
+.c-Critique { background: var(--red-bg); color: var(--red); }
+.c-Élevée { background: var(--red-bg); color: var(--red); }
+.c-Moyenne { background: var(--amber-bg); color: var(--amber); }
+.c-Faible { background: var(--green-bg); color: var(--green); }
+.c-DISMISSED { background: var(--green-bg); color: var(--green); }
+.c-unverified { background: var(--code); color: var(--muted); }
+.grid93 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.sq { aspect-ratio: 1; border-radius: 3px; background: var(--line); cursor: default; }
+.sq.code { background: var(--green); } .sq.code.m1 { background: var(--amber); } .sq.code.m0 { background: var(--red); }
+.sq.policy { background: var(--teal); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.domain-label { font-size: 11px; color: var(--muted); margin: 8px 0 4px; }
+#graph { height: 520px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.graph-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.full { grid-column: 1 / -1; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 8px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; white-space: nowrap; }
+th[data-sort]::after { content: " ↕"; color: var(--grey); }
+td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr { cursor: pointer; } tbody tr:hover { background: var(--bg); }
+tr.dim td { opacity: .6; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.v-CONFIRMED { background: var(--red-bg); color: var(--red); }
+.v-DOWNGRADED { background: var(--amber-bg); color: var(--amber); }
+.v-DISMISSED { background: var(--green-bg); color: var(--green); }
+.tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.toolbar label { font-size: 12px; color: var(--muted); }
+/* drawer */
+#drawer { position: fixed; top: 0; right: 0; height: 100vh; width: min(720px, 100vw); background: var(--panel); border-left: 1px solid var(--line);
+          box-shadow: -8px 0 24px rgba(16,24,40,.18); transform: translateX(105%); transition: transform .2s ease; display: flex; flex-direction: column; z-index: 10; }
+#drawer.open { transform: none; }
+.d-head { padding: 16px 20px 10px; border-bottom: 1px solid var(--line); }
+.d-head h3 { margin: 0 32px 6px 0; font-size: 17px; }
+.d-head .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.d-close { position: absolute; top: 12px; right: 14px; border: 0; background: none; font-size: 22px; color: var(--muted); cursor: pointer; }
+.d-summary { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 14px; }
+.d-pick { margin-top: 8px; font-size: 12px; }
+.tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button { border: 0; background: none; color: var(--muted); padding: 10px 10px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; font-size: 13px; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--blue); }
+.d-body { padding: 16px 20px 40px; overflow-y: auto; flex: 1; }
+.d-body h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.d-body p { margin: 6px 0; }
+pre, code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12.5px; }
+pre { background: var(--code); padding: 10px 12px; border-radius: 8px; overflow-x: auto; white-space: pre; margin: 6px 0; }
+.ev { border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; overflow: hidden; }
+.ev .loc { font-size: 12px; color: var(--muted); padding: 4px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.ev pre { margin: 0; border-radius: 0; }
+.factors { width: 100%; }
+.factors td:first-child { font-weight: 700; width: 46px; }
+.formula { font-size: 15px; padding: 10px 12px; background: var(--blue-bg); border-radius: 8px; margin-top: 10px; }
+ul.ver { padding-left: 18px; } ul.ver li.hit { background: var(--red-bg); color: var(--red); border-radius: 4px; padding: 1px 4px; }
+.notes li { margin: 4px 0; }
+.copy { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-weight: 600; }
+.diff-add { color: var(--green); } .diff-del { color: var(--red); } .diff-hunk { color: var(--blue); }
+.empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ product }}</h1>
+  <span class="meta" id="hdr-meta"></span>
+  <button class="lang" id="lang" title="FR / EN">FR</button>
+  <span class="watermark" id="watermark">{{ watermark }}</span>
+</header>
+
+<main>
+  <section class="left">
+    <div class="card">
+      <h2 data-i18n="readiness">Préparation ANCS</h2>
+      <div class="gauge">
+        <svg viewBox="0 0 200 110" width="220" aria-hidden="true">
+          <path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>
+          <path id="gauge-arc" d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="var(--green)" stroke-width="16" stroke-linecap="round"/>
+        </svg>
+        <div class="pct" id="gauge-pct">–</div>
+        <div class="sub" data-i18n="readiness_sub">des 14 contrôles évalués sans constat Critique/Élevée confirmé</div>
+      </div>
+      <div id="domain-bars"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="findings_counts">Constats</h2>
+      <div class="counts" id="counts"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="coverage">Couverture des 93 contrôles</h2>
+      <div id="coverage"></div>
+      <div class="legend">
+        <span><i style="background:var(--green)"></i><span data-i18n="cov_ok">code : OK</span></span>
+        <span><i style="background:var(--amber)"></i><span data-i18n="cov_m1">code : à améliorer</span></span>
+        <span><i style="background:var(--red)"></i><span data-i18n="cov_m0">code : critique</span></span>
+        <span><i style="background:var(--teal)"></i><span data-i18n="cov_policy">politique</span></span>
+        <span><i style="background:var(--line)"></i><span data-i18n="cov_onsite">audit sur site requis</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="graph">Graphe d'audit</h2>
+    <div id="graph"></div>
+    <div class="graph-legend">
+      <span><span class="dot" style="background:var(--red)"></span><span data-i18n="lg_red">confirmé Critique/Élevée</span></span>
+      <span><span class="dot" style="background:var(--amber)"></span><span data-i18n="lg_amber">rétrogradé / Moyenne</span></span>
+      <span><span class="dot" style="background:var(--green)"></span><span data-i18n="lg_green">sain / écarté</span></span>
+      <span><span class="dot" style="background:var(--grey)"></span><span data-i18n="lg_grey">structure (réseau, port…)</span></span>
+      <span data-i18n="lg_hover">Survol : chemins d'attaque depuis Internet · Clic : débat du conseil</span>
+    </div>
+  </section>
+
+  <section class="card full">
+    <div class="toolbar">
+      <h2 style="margin:0" data-i18n="table">Constats</h2>
+      <label><input type="checkbox" id="show-dismissed" checked> <span data-i18n="show_dismissed">afficher les faux positifs écartés</span></label>
+    </div>
+    <table id="findings">
+      <thead><tr>
+        <th data-sort="risk_score" data-i18n="th_risk">Risque</th>
+        <th data-sort="criticality" data-i18n="th_crit">Criticité</th>
+        <th data-sort="ancs_control" data-i18n="th_control">Contrôle</th>
+        <th data-sort="title" data-i18n="th_title">Constat</th>
+        <th data-sort="node_id" data-i18n="th_node">Composant</th>
+        <th data-sort="verdict" data-i18n="th_verdict">Verdict</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<aside id="drawer" aria-hidden="true">
+  <button class="d-close" id="d-close" aria-label="close">×</button>
+  <div class="d-head" id="d-head"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="d-body" id="d-body"></div>
+</aside>
+
+<script>{{ cytoscape_js | safe }}</script>
+<script id="data" type="application/json">{{ data | tojson }}</script>
+{% raw %}
+<script>
+(function () {
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const F = D.findings, BY_ID = Object.fromEntries(F.map(f => [f.finding_id, f]));
+let LANG = "fr";
+const T = {
+  fr: { readiness: "Préparation ANCS", readiness_sub: "des 14 contrôles évalués sans constat Critique/Élevée confirmé",
+        findings_counts: "Constats", coverage: "Couverture des 93 contrôles", graph: "Graphe d'audit", table: "Constats",
+        cov_ok: "code : OK", cov_m1: "code : à améliorer", cov_m0: "code : critique", cov_policy: "politique", cov_onsite: "audit sur site requis",
+        lg_red: "confirmé Critique/Élevée", lg_amber: "rétrogradé / Moyenne", lg_green: "sain / écarté", lg_grey: "structure (réseau, port…)",
+        lg_hover: "Survol : chemins d'attaque depuis Internet · Clic : débat du conseil", show_dismissed: "afficher les faux positifs écartés",
+        th_risk: "Risque", th_crit: "Criticité", th_control: "Contrôle", th_title: "Constat", th_node: "Composant", th_verdict: "Verdict",
+        t_auditor: "Auditeur", t_defender: "Défenseur", t_judge: "Juge", t_control: "Contrôle ANCS", t_notes: "Vérificateur", t_fix: "Correctif proposé",
+        dismissed: "écartés", unverified: "non vérifiés", templated: "non revu par le conseil", no_findings: "Aucun constat sur ce composant.",
+        target: "Cible", run: "Exécution", profile: "Profil", mode: "Mode" },
+  en: { readiness: "ANCS readiness", readiness_sub: "of the 14 assessed controls with no confirmed Critique/Élevée finding",
+        findings_counts: "Findings", coverage: "Coverage of the 93 controls", graph: "Audit graph", table: "Findings",
+        cov_ok: "code: OK", cov_m1: "code: to improve", cov_m0: "code: critical", cov_policy: "policy", cov_onsite: "requires on-site audit",
+        lg_red: "confirmed Critique/Élevée", lg_amber: "downgraded / Moyenne", lg_green: "clean / dismissed", lg_grey: "structure (network, port…)",
+        lg_hover: "Hover: attack paths from the Internet · Click: council debate", show_dismissed: "show dismissed false positives",
+        th_risk: "Risk", th_crit: "Criticality", th_control: "Control", th_title: "Finding", th_node: "Component", th_verdict: "Verdict",
+        t_auditor: "Auditor", t_defender: "Defender", t_judge: "Judge", t_control: "ANCS control", t_notes: "Verifier", t_fix: "Proposed fix",
+        dismissed: "dismissed", unverified: "unverified", templated: "not reviewed by the council", no_findings: "No finding on this component.",
+        target: "Target", run: "Run", profile: "Profile", mode: "Mode" }
+};
+const t = k => (T[LANG][k] || k);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COLORS = { red: "--red", amber: "--amber", green: "--green" };
+const CRIT_ORDER = { "Critique": 4, "Élevée": 3, "Moyenne": 2, "Faible": 1 };
+
+// ---------- header ----------
+function header() {
+  const m = D.manifest, name = (m.target_root || "").split(/[\\/]/).pop();
+  document.getElementById("hdr-meta").innerHTML =
+    `${t("target")}: <b>${esc(name)}</b> · ${t("run")}: <b>${esc(m.run_id)}</b> · ${t("profile")}: <b>${esc(m.profile)}</b> · ${t("mode")}: <b>${esc(m.mode)}</b>`;
+  document.getElementById("watermark").textContent = D.watermark[LANG];
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.getElementById("lang").textContent = LANG.toUpperCase();
+  document.documentElement.lang = LANG;
+}
+
+// ---------- left column ----------
+function gauge() {
+  const pct = D.scoreboard.readiness_pct || 0, arc = document.getElementById("gauge-arc");
+  const len = arc.getTotalLength();
+  arc.style.strokeDasharray = `${len}`;
+  arc.style.strokeDashoffset = `${len * (1 - pct / 100)}`;
+  arc.setAttribute("stroke", css(pct >= 80 ? "--green" : pct >= 50 ? "--amber" : "--red"));
+  document.getElementById("gauge-pct").textContent = `${Math.round(pct)}%`;
+  const bars = Object.entries(D.scoreboard.readiness_by_domain || {}).map(([d, v]) =>
+    `<div class="bar">${esc(d)} — <b>${Math.round(v)}%</b><div class="track"><div class="fill" style="width:${v}%;background:${css(v >= 80 ? "--green" : v >= 50 ? "--amber" : "--red")}"></div></div></div>`);
+  document.getElementById("domain-bars").innerHTML = bars.join("");
+}
+function counts() {
+  const c = D.scoreboard.counts || {};
+  const keys = ["Critique", "Élevée", "Moyenne", "Faible", "DISMISSED", "unverified"];
+  document.getElementById("counts").innerHTML = keys.map(k =>
+    `<div class="count c-${k}"><b>${c[k] || 0}</b>${k === "DISMISSED" ? t("dismissed") : k === "unverified" ? t("unverified") : k}</div>`).join("");
+}
+function coverage() {
+  const cov = D.scoreboard.coverage || {}, mat = D.scoreboard.maturity || {};
+  const byDomain = {};
+  D.control_ids.forEach(id => { (byDomain[id.split(".")[0]] = byDomain[id.split(".")[0]] || []).push(id); });
+  const domName = p => (D.domains.find(d => d.startsWith(p + ".")) || p);
+  document.getElementById("coverage").innerHTML = Object.keys(byDomain).sort().map(p =>
+    `<div class="domain-label">${esc(domName(p))}</div><div class="grid93">` + byDomain[p].map(id => {
+      const kind = cov[id] || "requires_onsite";
+      let cls = kind === "assessed_code" ? "code" : kind === "assessed_policy" ? "policy" : "";
+      if (kind === "assessed_code" && mat[id] === 0) cls += " m0";
+      if (kind === "assessed_code" && mat[id] === 1) cls += " m1";
+      const title = `${id} ${D.control_titles[id] || ""} — ${kind}${mat[id] != null ? " · maturité " + mat[id] : ""}`;
+      return `<div class="sq ${cls}" title="${esc(title)}"></div>`;
+    }).join("") + "</div>").join("");
+}
+
+// ---------- graph ----------
+let cy = null;
+function graph() {
+  if (typeof cytoscape === "undefined") { document.getElementById("graph").innerHTML = '<p class="empty" style="padding:16px">cytoscape.min.js missing</p>'; return; }
+  const structural = new Set(["network", "port", "internet", "dependency", "policy"]);
+  const els = [];
+  (D.graph.nodes || []).forEach(n => {
+    const type = n.type || String(n.id).split(":")[0];
+    const hasF = (n.findings || []).length > 0;
+    const color = hasF || !structural.has(type) ? css(COLORS[n.color] || "--green") : css("--grey");
+    els.push({ data: { id: n.id, label: n.label || n.id, type, color, sev: n.color, hasF } });
+  });
+  const ids = new Set(els.map(e => e.data.id));
+  (D.graph.links || D.graph.edges || []).forEach((l, i) => {
+    if (ids.has(l.source) && ids.has(l.target))
+      els.push({ data: { id: "e" + i, source: l.source, target: l.target, label: l.type || l.edge_type || "" } });
+  });
+  cy = cytoscape({
+    container: document.getElementById("graph"), elements: els, wheelSensitivity: 0.25,
+    layout: { name: "breadthfirst", directed: true, roots: ids.has("internet") ? ["internet"] : undefined, spacingFactor: 1.1, padding: 20 },
+    style: [
+      { selector: "node", style: { "background-color": "data(color)", "label": "data(label)", "font-size": 11, "color": css("--ink"),
+        "text-valign": "bottom", "text-margin-y": 5, "width": 34, "height": 34, "border-width": 2, "border-color": css("--panel"),
+        "text-background-color": css("--panel"), "text-background-opacity": .8, "text-background-padding": 2 } },
+      { selector: 'node[type = "internet"]', style: { "shape": "diamond", "background-color": css("--ink"), "width": 40, "height": 40 } },
+      { selector: 'node[type = "datastore"], node[type = "db"]', style: { "shape": "barrel", "width": 40, "height": 40 } },
+      { selector: 'node[type = "service"], node[type = "svc"]', style: { "shape": "round-rectangle", "width": 44, "height": 32 } },
+      { selector: 'node[type = "network"], node[type = "net"]', style: { "shape": "ellipse", "border-style": "dashed", "border-color": css("--grey"), "background-opacity": .35, "width": 26, "height": 26 } },
+      { selector: 'node[type = "port"]', style: { "shape": "tag", "width": 22, "height": 18, "font-size": 9 } },
+      { selector: 'node[type = "dependency"], node[type = "dep"]', style: { "shape": "rectangle", "width": 18, "height": 14, "font-size": 9 } },
+      { selector: 'node[type = "secret"]', style: { "shape": "star", "width": 22, "height": 22 } },
+      { selector: "node[?hasF]", style: { "border-color": css("--ink"), "border-width": 2 } },
+      { selector: "edge", style: { "width": 1.5, "line-color": css("--line"), "target-arrow-color": css("--line"), "target-arrow-shape": "triangle", "curve-style": "bezier", "arrow-scale": .8 } },
+      { selector: ".path", style: { "line-color": css("--red"), "target-arrow-color": css("--red"), "width": 3.5, "z-index": 9 } },
+      { selector: ".faded", style: { "opacity": .25 } },
+      { selector: ".pulse", style: { "border-width": 7, "border-color": css("--red"), "border-opacity": .35 } }
+    ]
+  });
+  // pulse red nodes (FINAL_IDEA §7.1)
+  const reds = cy.nodes('[sev = "red"][?hasF]');
+  if (reds.length) setInterval(() => reds.toggleClass("pulse"), 700);
+  // hover: highlight the attack paths that go through the node
+  cy.on("mouseover", "node", ev => {
+    const id = ev.target.id(), paths = D.attack_paths.filter(p => p.nodes.includes(id));
+    if (!paths.length) return;
+    cy.elements().addClass("faded");
+    paths.forEach(p => {
+      for (let i = 0; i < p.nodes.length; i++) {
+        cy.getElementById(p.nodes[i]).removeClass("faded");
+        if (i) cy.edges(`[source = "${CSS.escape(p.nodes[i - 1])}"][target = "${CSS.escape(p.nodes[i])}"]`).removeClass("faded").addClass("path");
+      }
+    });
+  });
+  cy.on("mouseout", "node", () => cy.elements().removeClass("faded path"));
+  cy.on("tap", "node", ev => {
+    const fs = F.filter(f => f.node_id === ev.target.id()).sort(worstFirst);
+    if (fs.length) openDrawer(fs[0].finding_id, fs.map(f => f.finding_id));
+  });
+}
+
+// ---------- findings table ----------
+let sortKey = "risk_score", sortDir = -1;
+const worstFirst = (a, b) => (b.verified - a.verified) || (b.risk_score - a.risk_score);
+function table() {
+  const show = document.getElementById("show-dismissed").checked;
+  const rows = F.filter(f => show || f.verdict !== "DISMISSED").slice().sort((a, b) => {
+    let x = a[sortKey], y = b[sortKey];
+    if (sortKey === "criticality") { x = CRIT_ORDER[x] || 0; y = CRIT_ORDER[y] || 0; }
+    if (sortKey === "ancs_control") { x = x.split(".").map(Number); y = y.split(".").map(Number); x = x[0] * 100 + (x[1] || 0); y = y[0] * 100 + (y[1] || 0); }
+    return (x > y ? 1 : x < y ? -1 : 0) * sortDir;
+  });
+  document.querySelector("#findings tbody").innerHTML = rows.map(f => `
+    <tr data-id="${esc(f.finding_id)}" class="${f.verdict === "DISMISSED" || !f.verified ? "dim" : ""}">
+      <td><b>${Math.round(f.risk_score)}</b></td>
+      <td><span class="chip c-${esc(f.criticality)}">${esc(f.criticality)}</span></td>
+      <td>${esc(f.ancs_control)}</td>
+      <td>${esc(f.title)}${f.verified ? "" : `<span class="tag">${t("unverified")}</span>`}${f.reviewed_by_council ? "" : `<span class="tag">${t("templated")}</span>`}</td>
+      <td><code>${esc(f.node_id)}</code></td>
+      <td><span class="chip v-${esc(f.verdict)}">${esc(f.verdict)}</span></td>
+    </tr>`).join("") || `<tr><td colspan="6" class="empty">—</td></tr>`;
+}
+document.querySelector("#findings thead").addEventListener("click", e => {
+  const k = e.target.dataset.sort; if (!k) return;
+  sortDir = sortKey === k ? -sortDir : (k === "risk_score" || k === "criticality" ? -1 : 1); sortKey = k; table();
+});
+document.querySelector("#findings tbody").addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-id]"); if (tr) openDrawer(tr.dataset.id);
+});
+document.getElementById("show-dismissed").addEventListener("change", table);
+
+// ---------- drawer ----------
+let current = null, currentTab = "auditor", siblings = [];
+const TABS = ["auditor", "defender", "judge", "control", "notes", "fix"];
+function evidence(list) {
+  if (!list || !list.length) return `<p class="empty">—</p>`;
+  return list.map(e => `<div class="ev"><div class="loc">${esc(e.file)}:${e.line}</div><pre>${esc(e.snippet)}</pre></div>`).join("");
+}
+function diffHtml(patch) {
+  return patch.split("\n").map(l => {
+    const cls = l.startsWith("+") && !l.startsWith("+++") ? "diff-add" : l.startsWith("-") && !l.startsWith("---") ? "diff-del" : l.startsWith("@@") ? "diff-hunk" : "";
+    return cls ? `<span class="${cls}">${esc(l)}</span>` : esc(l);
+  }).join("\n");
+}
+function tabBody(f, tab) {
+  const tr = D.transcripts[f.finding_id] || {};
+  if (tab === "auditor") return `
+    <h4>${LANG === "fr" ? "Vérification échouée" : "Failed verification"} (${esc(f.ancs_control)})</h4><p>${esc(f.failed_verification) || '<span class="empty">—</span>'}</p>
+    <h4>${LANG === "fr" ? "Argument" : "Argument"}</h4><p>${esc(f.auditor_argument) || `<span class="empty">${t("templated")}</span>`}</p>
+    <h4>${LANG === "fr" ? "Lignes citées (vérifiées)" : "Cited lines (verified)"}</h4>${evidence(f.evidence)}
+    ${f.attack_path && f.attack_path.length ? `<h4>${LANG === "fr" ? "Chemin d'attaque" : "Attack path"}</h4><p><code>${f.attack_path.map(esc).join(" → ")}</code></p>` : ""}`;
+  if (tab === "defender") {
+    const q = (tr.defender_queries && tr.defender_queries.queries) || [], res = tr.tool_results || [];
+    return `
+    <h4>${LANG === "fr" ? "Recherches du défenseur" : "Defender searches"}</h4>
+    ${q.length ? `<pre>${esc(q.map(x => JSON.stringify(x)).join("\n"))}</pre>` : '<p class="empty">—</p>'}
+    ${res.length ? `<h4>${LANG === "fr" ? "Résultats des outils" : "Tool results"}</h4><pre>${esc(res.map(x => JSON.stringify(x)).join("\n"))}</pre>` : ""}
+    <h4>${LANG === "fr" ? "Argument" : "Argument"}</h4><p>${esc(f.defender_argument) || '<span class="empty">—</span>'}</p>
+    <h4>${LANG === "fr" ? "Preuves de mesure compensatoire (vérifiées)" : "Compensating-control evidence (verified)"}</h4>${evidence(f.defender_evidence)}`;
+  }
+  if (tab === "judge") {
+    const x = f.factors, raw = x.S * x.W * (1 - x.M) * x.C;
+    const row = (k, v, r) => `<tr><td>${k}</td><td><b>${v}</b></td><td>${esc(r)}</td></tr>`;
+    return `
+    <table class="factors">${row("S", x.S, x.S_reason)}${row("W", x.W, x.W_reason)}${row("M", x.M, x.M_reason)}${row("C", x.C, x.C_reason)}</table>
+    <div class="formula">Risk = min(100, ${x.S} × ${x.W} × (1 − ${x.M}) × ${x.C}) = min(100, ${raw.toFixed(1)}) = <b>${f.risk_score}</b> → <b>${esc(f.criticality)}</b> · <b>${esc(f.verdict)}</b></div>
+    <h4>${LANG === "fr" ? "Synthèse" : "Summary"}</h4><p>${esc(LANG === "fr" ? f.judge_summary_fr : f.judge_summary_en)}</p>
+    <p class="empty">${LANG === "fr" ? "Les facteurs sont bornés et le score recalculé par le code (onglet Vérificateur)." : "Factors are bounded and the score recomputed by code (Verifier tab)."}</p>`;
+  }
+  if (tab === "control") {
+    const c = D.controls[f.ancs_control];
+    if (!c) return `<p><b>${esc(f.ancs_control)}</b> ${esc(f.ancs_control_title)}</p><p class="empty">${LANG === "fr" ? "Texte du contrôle indisponible (KB absente)." : "Control text unavailable (KB missing)."}</p>`;
+    const list = (arr, hit) => `<ul class="ver">${(arr || []).map(v => `<li class="${hit && v === hit ? "hit" : ""}">${esc(v)}</li>`).join("")}</ul>`;
+    return `
+    <p><b>${esc(c.id)} · ${esc(c.title)}</b><br><span class="empty">${esc(c.domain)}${c.source_pages && c.source_pages.length ? " · Référentiel 3.1 p. " + c.source_pages.join(", ") : ""}</span></p>
+    <h4>Description</h4><p>${esc(c.description)}</p>
+    <h4>Vérifications à effectuer</h4>${list(c.verifications, f.failed_verification)}
+    <h4>Moyens de vérification</h4>${list(c.moyens)}
+    <h4>Preuves</h4>${list(c.preuves)}`;
+  }
+  if (tab === "notes") return (f.verifier_notes && f.verifier_notes.length)
+    ? `<ul class="notes">${f.verifier_notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`
+    : `<p class="empty">${LANG === "fr" ? "Aucune correction : la sortie du conseil a passé toutes les vérifications." : "No correction: the council output passed every check."}</p>`;
+  if (tab === "fix") {
+    const r = f.remediation || {};
+    return `
+    <p>${esc(r.summary)}</p>
+    <p><span class="chip v-DOWNGRADED">${esc(r.priority || "")}</span> <span class="tag">${LANG === "fr" ? "Charge" : "Effort"} ${r.effort_hj ?? "?"} H/J</span></p>
+    ${r.proposed_patch ? `<div class="toolbar"><h4 style="margin:0">Diff</h4><button class="copy" id="copy">${LANG === "fr" ? "Copier" : "Copy"}</button></div><pre id="patch">${diffHtml(r.proposed_patch)}</pre>` : ""}
+    <p class="empty">${LANG === "fr" ? "Correctif proposé uniquement : l'outil ne modifie jamais votre code. Appliquez-le, puis relancez preaudit et comparez." : "Proposed only: the tool never modifies your code. Apply it, re-run preaudit, then compare."}</p>`;
+  }
+  return "";
+}
+function renderDrawer() {
+  const f = BY_ID[current]; if (!f) return;
+  const pick = siblings.length > 1 ? `<div class="d-pick">${siblings.map(id => {
+    const s = BY_ID[id]; return `<button class="copy" data-pick="${esc(id)}" ${id === current ? 'style="border-color:var(--blue)"' : ""}>${esc(s.ancs_control)} · ${Math.round(s.risk_score)}</button>`;
+  }).join(" ")}</div>` : "";
+  document.getElementById("d-head").innerHTML = `
+    <h3>${esc(f.title)}</h3>
+    <div class="row"><span class="chip c-${esc(f.criticality)}">${esc(f.criticality)} · ${f.risk_score}</span>
+      <span class="chip v-${esc(f.verdict)}">${esc(f.verdict)}</span>
+      <span>ANCS ${esc(f.ancs_control)} ${esc(f.ancs_control_title)}</span><code>${esc(f.node_id)}</code>
+      ${f.verified ? "" : `<span class="tag">${t("unverified")}</span>`}</div>
+    <div class="d-summary">${esc(LANG === "fr" ? f.judge_summary_fr : f.judge_summary_en)}</div>${pick}`;
+  document.getElementById("tabs").innerHTML = TABS.map(k => `<button data-tab="${k}" class="${k === currentTab ? "on" : ""}">${t("t_" + k)}</button>`).join("");
+  document.getElementById("d-body").innerHTML = tabBody(f, currentTab);
+  const copy = document.getElementById("copy");
+  if (copy) copy.onclick = () => {
+    const text = f.remediation.proposed_patch;
+    const done = () => { copy.textContent = LANG === "fr" ? "Copié ✓" : "Copied ✓"; };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }
+  };
+}
+function openDrawer(id, sibs) {
+  current = id; siblings = sibs || [id];
+  const d = document.getElementById("drawer"); d.classList.add("open"); d.setAttribute("aria-hidden", "false");
+  renderDrawer();
+}
+document.getElementById("tabs").addEventListener("click", e => { if (e.target.dataset.tab) { currentTab = e.target.dataset.tab; renderDrawer(); } });
+document.getElementById("d-head").addEventListener("click", e => { if (e.target.dataset.pick) { current = e.target.dataset.pick; renderDrawer(); } });
+document.getElementById("d-close").onclick = () => { const d = document.getElementById("drawer"); d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("d-close").click(); });
+document.getElementById("lang").onclick = () => { LANG = LANG === "fr" ? "en" : "fr"; header(); counts(); table(); if (current) renderDrawer(); };
+
+header(); gauge(); counts(); coverage(); table(); graph();
+window.__preaudit = { data: D, open: openDrawer };
+})();
+</script>
+{% endraw %}
+</body>
+</html>

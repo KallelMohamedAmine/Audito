@@ -1,9 +1,14 @@
-"""Tests for the outputs side (render/). Starts with the hand-written sample_findings.json fixture."""
+"""Tests for the outputs side (render/): the sample fixture, graph colours, dashboard, report."""
 import json
+import re
 from pathlib import Path
 
+import networkx as nx
+
 from preaudit.config import MVP_CONTROLS, W_TABLE
-from preaudit.models import Finding, ScoreBoard
+from preaudit.models import AttackPath, Finding, NodeType, RunManifest, RunResult, ScoreBoard
+from preaudit.render import graph_json, write_outputs
+from preaudit.render.dashboard import render_dashboard
 
 FIXTURE = Path(__file__).parent / "fixtures" / "outputs" / "sample_findings.json"
 
@@ -11,6 +16,35 @@ FIXTURE = Path(__file__).parent / "fixtures" / "outputs" / "sample_findings.json
 def load_sample() -> tuple[list[Finding], ScoreBoard]:
     data = json.loads(FIXTURE.read_text(encoding="utf-8"))
     return [Finding(**f) for f in data["findings"]], ScoreBoard(**data["scoreboard"])
+
+
+def sample_graph() -> nx.DiGraph:
+    """The souk-express shape from ARCHITECTURE §13.1 (hand-made until Swizzy's graph builder lands)."""
+    g = nx.DiGraph()
+    g.add_node("internet", type="internet")
+    for n, t in [("port:80", "port"), ("svc:nginx", "service"), ("net:default", "network"), ("svc:api", "service"),
+                 ("svc:db", "datastore"), ("port:5432", "port"), ("svc:redis", "datastore"),
+                 ("net:backend_internal", "network"), ("svc:worker", "service")]:
+        g.add_node(n, type=t)
+    for a, b, t in [("internet", "port:80", "EXPOSES"), ("port:80", "svc:nginx", "ROUTES_TO"),
+                    ("svc:nginx", "net:default", "SHARES_NET"), ("net:default", "svc:api", "SHARES_NET"),
+                    ("net:default", "svc:db", "SHARES_NET"), ("internet", "port:5432", "EXPOSES"),
+                    ("port:5432", "svc:db", "ROUTES_TO"), ("net:default", "svc:redis", "SHARES_NET"),
+                    ("svc:api", "net:backend_internal", "SHARES_NET"), ("net:backend_internal", "svc:worker", "SHARES_NET")]:
+        g.add_edge(a, b, type=t)
+    return g
+
+
+def sample_result() -> RunResult:
+    findings, board = load_sample()
+    g = sample_graph()
+    paths = [AttackPath(path_id="P-01", nodes=["internet", "port:80", "svc:nginx", "net:default", "svc:db"],
+                        target_type=NodeType.DATASTORE),
+             AttackPath(path_id="P-02", nodes=["internet", "port:5432", "svc:db"], target_type=NodeType.DATASTORE)]
+    manifest = RunManifest(run_id="2026-11-28T14-05-11_souk-express", product="Audit Blanc",
+                           target_root="targets/souk-express", attested_by_user=True, profile="standard")
+    return RunResult(manifest=manifest, findings=findings, scoreboard=board, graph=graph_json(g, findings),
+                     attack_paths=paths)
 
 
 def test_sample_findings_match_contract_and_formula():
@@ -25,3 +59,31 @@ def test_sample_findings_match_contract_and_formula():
     assert len(board.coverage) == 93
     assert sum(v == "assessed_code" for v in board.coverage.values()) == len(MVP_CONTROLS)
     assert board.readiness_pct == round(13 / 14 * 100, 2)
+
+
+def test_graph_colours_follow_worst_finding():
+    nodes = {n["id"]: n for n in sample_result().graph["nodes"]}
+    assert nodes["svc:db"]["color"] == "red" and nodes["svc:db"]["worst_finding"] == "F-001"
+    assert nodes["svc:worker"]["color"] == "green"      # dismissed false positive stays green
+    assert nodes["svc:api"]["color"] == "amber"         # downgraded logging finding
+    assert nodes["svc:redis"]["color"] == "amber"       # Moyenne, not reviewed
+    assert nodes["net:default"]["color"] == "green" and nodes["net:default"]["findings"] == []
+
+
+def test_dashboard_is_self_contained_and_carries_the_story():
+    html = render_dashboard(sample_result())
+    assert "Cytoscape Consortium" in html                              # library inlined (offline)
+    assert not re.search(r"<script[^>]+src=", html)                    # no CDN
+    assert not re.search(r"<link[^>]+href=\"https?:", html)
+    data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
+    assert {f["finding_id"] for f in data["findings"]} == {"F-001", "F-002", "F-003", "F-004"}
+    assert data["findings"][0]["remediation"]["proposed_patch"].startswith("--- a/docker-compose.yml")
+    assert "Pré-audit — ne remplace pas" in html
+
+
+def test_write_outputs_writes_every_file(tmp_path):
+    write_outputs(sample_result(), tmp_path)
+    for name in ("manifest.json", "findings.json", "graph.json", "dashboard.html"):
+        assert (tmp_path / name).is_file(), name
+    text = (tmp_path / "findings.json").read_text(encoding="utf-8")
+    assert "Contrôles de sécurité technologiques" in text  # accents kept (ensure_ascii=False)
