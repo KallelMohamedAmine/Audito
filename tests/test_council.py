@@ -124,3 +124,17 @@ def test_fake_auditor_quotes_real_kb_verification(tmp_path):
         rec = judge_candidate(make_cand(True), make_ctx(tmp_path))
     kb = KB.load(KB_DIR)
     assert rec.auditor.failed_verification in kb.controls["8.20"].verifications
+
+
+def test_search_hits_tagged_with_owner_service(tmp_path):
+    from preaudit.models import Fact, FactKind
+    ctx = make_ctx(tmp_path)
+    ctx.facts = [
+        Fact(kind=FactKind.SERVICE, subject="svc:redis", evidence=Evidence(file="docker-compose.yml", line=24, snippet="redis:")),
+        Fact(kind=FactKind.SERVICE, subject="svc:worker", evidence=Evidence(file="docker-compose.yml", line=30, snippet="worker:")),
+    ]
+    with use_fake_llm():
+        rec = judge_candidate(make_cand(True, ("8.22",), "svc:redis"), ctx)
+    hit = next(r for r in rec.tool_results if r["tool"] == "search_config" and r["result"])
+    assert hit["result"][0]["belongs_to"] == "svc:worker"
+    assert "NOT evidence for svc:redis" in hit["summary"]
