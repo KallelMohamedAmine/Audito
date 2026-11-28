@@ -1,0 +1,16 @@
+# Synthetic audit fixture. Images are fictional, and replicas are disabled.
+services:
+  api:
+    image: market.invalid/catalog:latest
+    ports:
+      - target: 3000
+        published: "8300"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    networks: [catalog_private]
+    user: "10002:10002"
+    deploy:
+      replicas: 0
+networks:
+  catalog_private:
+    internal: true

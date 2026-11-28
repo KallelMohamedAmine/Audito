@@ -1,0 +1,96 @@
+# Static audit snapshot. All image references use the reserved .invalid domain.
+name: souk-express-hardened
+x-operating-defaults: &operating-defaults
+  restart: unless-stopped
+  deploy:
+    resources:
+      limits:
+        cpus: "0.50"
+        memory: 256M
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+services:
+  nginx:
+    <<: *operating-defaults
+    image: fixture.invalid/souk/nginx:1.28.0
+    user: "101:101"
+    ports:
+      - "8080:80"
+      - "8443:443"
+    networks:
+      - frontend
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "/evidence/healthcheck"]
+  api:
+    <<: *operating-defaults
+    image: fixture.invalid/souk/api:1.0.0
+    build:
+      context: ./api
+    environment:
+      FLASK_DEBUG: "0"
+    user: "10001:10001"
+    networks:
+      - frontend
+      - data_private
+    depends_on:
+      - db
+    healthcheck:
+      test: ["CMD", "/evidence/healthcheck"]
+  db:
+    <<: *operating-defaults
+    image: fixture.invalid/souk/postgres:16.8
+    user: "999:999"
+    ports:
+      - target: 5432
+        published: "5432"
+        host_ip: "127.0.0.1"
+    networks:
+      - data_private
+    volumes:
+      - orders:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "/evidence/healthcheck"]
+  redis:
+    <<: *operating-defaults
+    image: fixture.invalid/souk/redis:7.4.3
+    user: "999:999"
+    networks:
+      - data_private
+    healthcheck:
+      test: ["CMD", "/evidence/healthcheck"]
+  worker:
+    <<: *operating-defaults
+    image: fixture.invalid/souk/worker:1.0.0
+    build:
+      context: ./worker
+    user: "10001:10001"
+    networks:
+      - worker_private
+    ports:
+      - "127.0.0.1:9000:9000"
+    healthcheck:
+      test: ["CMD", "/evidence/healthcheck"]
+  backup:
+    <<: *operating-defaults
+    image: fixture.invalid/souk/backup:1.0.0
+    user: "10002:10002"
+    networks:
+      - data_private
+    volumes:
+      - backups:/evidence/backups
+    healthcheck:
+      test: ["CMD", "/evidence/healthcheck"]
+networks:
+  frontend: {}
+  data_private:
+    internal: true
+  worker_private:
+    internal: true
+volumes:
+  orders: {}
+  backups: {}
