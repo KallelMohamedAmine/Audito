@@ -28,12 +28,18 @@ def _dump(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=1)
 
 
+def _isolation_relevant(cand: CandidateFinding) -> bool:
+    from preaudit.council.loop import network_isolation_relevant  # late import: loop imports roles
+    return network_isolation_relevant(cand)
+
+
 def candidate_block(cand: CandidateFinding) -> str:
     data = {
         "candidate_id": cand.candidate_id, "detector_id": cand.detector_id, "node_id": cand.node_id,
         "title": cand.title, "candidate_controls": cand.candidate_controls,
         "severity_band": list(cand.severity_band), "reachable_from_internet": cand.reachable_from_internet,
         "attack_path_ids": cand.attack_path_ids, "remediation_hint": cand.remediation_hint,
+        "network_isolation_can_mitigate": _isolation_relevant(cand),
         "evidence": [e.model_dump() for e in cand.evidence],
     }
     evidence = "\n".join(f'{e.file}:{e.line}: {e.snippet}' for e in cand.evidence)
