@@ -4,6 +4,8 @@ Built by `scripts/build_kb.py` from the ANCS Référentiel d'Audit v3.1 (page ta
 
 **Automatic checks (tests/test_kb.py): passed.** 93 controls, 37/8/14/34 per domain, every record has a title, description and verifications, and the 14 MVP controls have moyens and preuves. 10 titles had words split by a line break and are fixed in `kb/title_overrides.json` (spaces removed, wording unchanged).
 
+**Automatic verbatim check (28/11, against the full PDF text): 293/309 items (95%) of the 14 MVP controls appear word for word in the PDF.** The other 16 are sentences that continue across a table row or a page break: their start is verbatim and their last words sit on the next row (e.g. 8.15 "…se trouve dans une partition … système"). They are in 8.5, 8.6, 8.8, 8.13 and 8.15; check those first.
+
 **Human check: pending.** Open the PDF at the listed pages and compare the title, the description and the first and last verification. Tick the box or write the fix. Reviewers: Kallel + one other (Azouz).
 
 | ✓ | Control | Title | Pages | #verif / #moyens / #preuves | First verification (as extracted) |
