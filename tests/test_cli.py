@@ -1,0 +1,60 @@
+"""Tests for cli.py + pipeline.py: the commands exist and a deterministic run works end to end."""
+import hashlib
+import json
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from preaudit.cli import app
+
+runner = CliRunner()
+
+
+def _tree_hash(root: Path) -> str:
+    h = hashlib.sha1()
+    for p in sorted(root.rglob("*")):
+        h.update(str(p.relative_to(root)).encode())
+        if p.is_file():
+            h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def _repo(tmp_path: Path) -> Path:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "docker-compose.yml").write_text("services:\n  db:\n    image: postgres:16\n", encoding="utf-8")
+    return repo
+
+
+def test_help_lists_four_commands():
+    out = runner.invoke(app, ["--help"]).output
+    for cmd in ("run", "view", "compare", "doctor"):
+        assert cmd in out
+
+
+def test_run_no_llm_writes_outputs_and_never_touches_target(tmp_path):
+    repo, out = _repo(tmp_path), tmp_path / "out"
+    before = _tree_hash(repo)
+    res = runner.invoke(app, ["run", str(repo), "--no-llm", "--i-own-this", "--offline", "--no-open", "--out", str(out)])
+    assert res.exit_code == 0, res.output
+    assert _tree_hash(repo) == before  # NFR-02 read-only
+    run_dir = next(out.iterdir())
+    for name in ("manifest.json", "findings.json", "graph.json"):
+        assert (run_dir / name).is_file()
+    data = json.loads((run_dir / "findings.json").read_text(encoding="utf-8"))
+    assert set(data) == {"findings", "scoreboard", "attack_paths"}
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["attested_by_user"] is True and "discovery" in manifest["timings_s"]
+    graph = json.loads((run_dir / "graph.json").read_text(encoding="utf-8"))
+    assert all("color" in n for n in graph["nodes"])
+
+
+def test_run_refuses_without_attestation(tmp_path):
+    res = runner.invoke(app, ["run", str(_repo(tmp_path)), "--no-llm", "--no-open", "--out", str(tmp_path / "o")],
+                        input="n\n")
+    assert res.exit_code == 2 and not (tmp_path / "o").exists()
+
+
+def test_view_without_runs_is_a_clear_error(tmp_path):
+    res = runner.invoke(app, ["view", "--out", str(tmp_path / "none"), "--no-open"])
+    assert res.exit_code == 2 and "No runs found" in res.output
