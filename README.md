@@ -49,11 +49,11 @@ preaudit run targets/souk-express --no-llm --offline --i-own-this
 preaudit run targets/souk-express-hardened --no-llm --offline --i-own-this
 ```
 
-The demo laptop uses the `lite` profile. Pull its council model and run the baseline once before recording.
+The demo laptop uses the `lite` profile. Pull its council model and run the baseline once with up to six model reviews before recording.
 
 ```bash
 ollama pull qwen3.5:4b
-preaudit run targets/souk-express --profile lite --offline --i-own-this
+preaudit run targets/souk-express --profile lite --max-council 6 --offline --i-own-this
 preaudit view
 ```
 
