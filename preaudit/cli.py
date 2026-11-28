@@ -4,6 +4,7 @@ Owner: Louay (TASKS.md §6.3 step 4).
 """
 from __future__ import annotations
 
+import sys
 import webbrowser
 from pathlib import Path
 from typing import Optional
@@ -15,6 +16,16 @@ from rich.table import Table
 from preaudit.config import CRITICAL_LEVELS, PRODUCT_NAME, WATERMARK_EN, load_settings
 from preaudit.models import Finding, RunResult
 
+def _utf8_streams() -> None:
+    """Windows consoles default to cp1252: force UTF-8 (with replacement) so accents and arrows never crash."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
+_utf8_streams()
 app = typer.Typer(help=f"{PRODUCT_NAME}: AI pre-audit against the ANCS Référentiel d'Audit v3.1",
                   no_args_is_help=True, add_completion=False)
 console = Console()
