@@ -43,8 +43,8 @@ def _apply(line: str, hits: list[SecretHit]) -> str:
     return line
 
 
-def tracked_env_files(root: str, candidates: list[str]) -> set[str]:
-    """Which of `candidates` are tracked by git. Any error (no git, not a repo) -> empty set.
+def tracked_env_files(root: str, candidates: list[str]) -> set[str] | None:
+    """Which of `candidates` are tracked by git; None if unknown (no git, or not a repository).
 
     fsmonitor is disabled so a hostile repository config cannot make git run a command.
     """
@@ -55,9 +55,9 @@ def tracked_env_files(root: str, candidates: list[str]) -> set[str]:
             ["git", "-c", "core.fsmonitor=false", "-C", root, "ls-files", "--", *candidates],
             capture_output=True, text=True, timeout=10, check=False)
     except (OSError, subprocess.SubprocessError):
-        return set()
+        return None
     if out.returncode != 0:
-        return set()
+        return None
     listed = {ln.strip() for ln in out.stdout.splitlines() if ln.strip()}
     return {c for c in candidates if c in listed}
 
@@ -127,7 +127,12 @@ def redact(d: DiscoveryResult) -> RedactionResult:
     # committed .env files (D-SEC-02)
     env_files = [rel for rel in d.raw_lines if classify(rel) == "env" and not is_example_env(rel)
                  and any(ln.strip() for ln in d.raw_lines[rel])]
-    for rel in sorted(tracked_env_files(d.root, env_files)):
+    tracked = tracked_env_files(d.root, env_files)
+    for s in secret_facts:
+        if s.attrs.get("file_kind") == "env":
+            rel = s.attrs["file"]
+            s.attrs["git_status"] = "unknown" if tracked is None else ("tracked" if rel in tracked else "untracked")
+    for rel in sorted(tracked or ()):
         first = next(i for i, ln in enumerate(files[rel], start=1) if ln.strip())
         secret_facts.append(Fact(
             kind=FactKind.SECRET, subject=f"file:{rel}",

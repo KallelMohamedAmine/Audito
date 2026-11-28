@@ -65,6 +65,9 @@ def _owners(rel: str, kind: str, services: dict[str, dict], compose_facts: list[
                and f.attrs.get("source_rel") and (f.attrs["source_rel"] == rel or is_under(rel, f.attrs["source_rel"]))]
         if hit:
             return sorted(set(hit))
+        proxies = [n for n, a in services.items() if a.get("proxy")]
+        if len(proxies) == 1:
+            return proxies
     if kind == "env":
         hit = [n for n, a in services.items() if rel in (a.get("env_files") or [])]
         for f in compose_facts:  # compose `${KEY}` substitution from a .env next to the compose file

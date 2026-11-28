@@ -304,7 +304,8 @@ def _parse_service(name: str, svc_line: int, svc, base: str, rel: str, add, warn
     if log_key is not None:
         conf = yl.to_plain(yl.get(svc, "logging")) or {}
         driver = conf.get("driver") if isinstance(conf, dict) else None
-        add(FactKind.LOGGING, subject, yl.line(log_key), driver=driver,
+        driver_node = yl.get(yl.get(svc, "logging"), "driver")
+        add(FactKind.LOGGING, subject, yl.line(driver_node) if driver_node is not None else yl.line(log_key), driver=driver,
             configured=(driver or "json-file") != "none", source="compose")
 
     # backup job (a service that dumps / backs up data)
