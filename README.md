@@ -72,6 +72,8 @@ python -m benchmark.run_eval --set dev --all-modes --profile lite
 
 Run from the checkout root. The development split is for iteration. The independently authored unseen split is evaluated at the evaluation freeze. Completed evaluations write `metrics.json` and `tables.md` under `benchmark/results/<UTC timestamp>_<set>_<mode>/`. The report records the objective and the current evidence. [Benchmark protocol](benchmark/README.md) · [Results directory](benchmark/results/) · [Submission report](docs/report/submission.md)
 
+The integrated development check matched all 12 labelled weaknesses in both deterministic modes. Each mode produced no unmatched positive findings and had 12 of 12 valid output citations. The offline advisory cache had no entries for the four fixtures' dependencies. [Detectors results](benchmark/results/2026-11-28T221748329744Z_dev_detectors/tables.md) · [Graph results](benchmark/results/2026-11-28T221748336906Z_dev_graph/tables.md)
+
 ## External models, APIs, and datasets
 
 | Resource | Role | Terms |
@@ -100,4 +102,4 @@ The MVP targets 14 of 93 controls. Static inspection cannot establish facts abou
 
 ## Licence
 
-The team is confirming the repository licence. External dependencies retain their own terms.
+Audit Blanc is available under the MIT Licence. Third-party components and dependencies retain their own licence terms. [Licence](LICENSE)

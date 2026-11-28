@@ -14,7 +14,7 @@ Configuration and dependency weaknesses can accumulate as a small software team 
 
 ## 4. Objective
 
-For one frozen evaluation on **14 unseen synthetic repositories**, including **five hardened twins**, the proposed targets are at least **80% recall** on labelled weaknesses within the MVP scope, at most **15% of hardened repositories with an unmatched positive finding**, and **100% validity among checked output citations**. A positive finding is confirmed or downgraded with criticality of Moyenne or higher. These thresholds are proposed before the evaluation and await team agreement. Report the counts and denominators alongside every percentage.
+The team set the objective before the held-out run. On an independently labelled set of **14 unseen synthetic repositories**, including **five hardened twins**, Audit Blanc aims for at least **80% recall** on labelled weaknesses within the 14 MVP ANCS controls, at most **15% of hardened repositories with an unmatched positive finding**, and **100% validity among checked output citations**. The verifier checks cited source lines and ANCS controls. A positive finding is confirmed or downgraded with criticality of Moyenne or higher.
 
 ## 5. Solution and role of AI
 
@@ -36,9 +36,17 @@ Use the development set for iteration. The benchmark owner authors the held-out 
 
 Run the four ablation modes on the development split first. Hold the target set and profile fixed across modes. For the frozen result, report precision, recall, and F1 overall and per control, false-positive rates on mitigated labels and hardened repositories, citation and JSON validity, latency, model calls, and cache use. Use a missing value when a measurement has no observations or the runtime does not expose it.
 
+### Development check
+
+On integrated revision `39a7c82`, the detectors and graph modes each matched 12 of 12 labelled weaknesses across four development repositories. Each had zero unmatched positive findings, zero flagged mitigation labels out of six, and 12 valid output citations out of 12. The offline advisory cache was empty for the dependencies in these fixtures, so the runs skipped the advisory lookup rule. The two modes used deterministic findings. [Detectors results](../../benchmark/results/2026-11-28T221748329744Z_dev_detectors/tables.md) · [Graph results](../../benchmark/results/2026-11-28T221748336906Z_dev_graph/tables.md)
+
+The first real-model development comparison used the lite profile on revision `ebed89d`. The single model matched all 12 labels. The council matched 4 of 12, with eight false negatives, zero unmatched positive findings, 33.3% recall, and 50% F1. Those four fixtures were available during development. [Initial development comparison](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7247427466)
+
+The `clinic-sync` transcripts showed why four findings fell below the scoring threshold. The Defender treated network isolation as a mitigation for missing resource limits, restart policy, and logging, and for an unpinned image tag. The Judge also reduced confidence in findings with direct file evidence. Revision `0d449a7` restricts isolation-based mitigation to relevant controls and directs the Judge to retain full confidence in direct detector evidence. A targeted real-model rerun recovered all four findings on that fixture. [Diagnosis and targeted rerun](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7247427466)
+
 ### Results on unseen targets
 
-The frozen run is pending. This draft therefore has no measured performance figures, false-positive list, false-negative list, or finding about the council's improvement over a single model. The final report should cite [the generated benchmark artifacts](../../benchmark/results/) and discuss a specific observed false positive or state the measured count of zero, plus at least one observed false negative and its cause.
+The frozen run is pending. The held-out comparison will report observed false positives and false negatives with their evidence locations. [Benchmark results](../../benchmark/results/)
 
 ### Expected gaps to check
 
