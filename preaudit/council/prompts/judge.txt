@@ -9,3 +9,5 @@ Weigh the Auditor's claim against the Defender's answer and return the verdict a
 - "judge_summary_fr" and "judge_summary_en": one or two plain sentences a non-expert manager understands.
 - "remediation": "summary" (one sentence), "proposed_patch" (a short unified diff of the fix, as TEXT; it will never be applied automatically; "" if not applicable), "priority" P1/P2/P3, "effort_hj" in person-days.
 - "rag_sources": the control sections you relied on.
+- S must stay inside the candidate's "severity_band" (±15). If "reachable_from_internet" is false, S must not exceed 40, and S_reason must say so.
+- "proposed_patch": change ONLY the lines shown in <evidence>, keep the file's existing keys, and never combine conflicting settings (for example `network_mode` together with `networks`). If you are not sure the patch is valid, leave it "" and describe the fix in "summary" instead.
