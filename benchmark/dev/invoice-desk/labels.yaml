@@ -1,0 +1,28 @@
+target: invoice-desk
+hardened: false
+findings:
+  - control: "8.9"
+    node: "svc:billing"
+    file: docker-compose.yml
+    line: 4
+    kind: vulnerable
+  - control: "8.2"
+    node: "svc:billing"
+    file: docker-compose.yml
+    line: 3
+    kind: vulnerable
+  - control: "8.6"
+    node: "svc:billing"
+    file: docker-compose.yml
+    line: 3
+    kind: vulnerable
+  - control: "8.15"
+    node: "svc:billing"
+    file: docker-compose.yml
+    line: 3
+    kind: vulnerable
+  - control: "8.20"
+    node: "svc:billing"
+    file: docker-compose.yml
+    line: 6
+    kind: must_not_flag
