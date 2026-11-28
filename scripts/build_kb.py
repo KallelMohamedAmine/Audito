@@ -136,6 +136,12 @@ def parse_referentiel(pdf_path: Path) -> tuple[list[dict], dict[str, str]]:
                     field = cmap[idx] if idx < len(cmap) else cmap[-1]
                     if field in FIELDS and cell.strip():
                         rec[field].append(cell)
+    # Fallback: a domain heading row that is not inside a parsed table (domain 6 in v3.1)
+    # is taken from the page text: a line "6" followed by "Contrôles ...".
+    if len(domains) < len(EXPECTED):
+        full = "\n".join(doc[p].get_text() for p in range(doc.page_count))
+        for m in re.finditer(r"(?m)^\s*([5-8])\s*\n\s*(Contr[ôo]les[^\n]+)", full):
+            domains.setdefault(m.group(1), f"{m.group(1)}. {clean(m.group(2))}")
     out = []
     for cid in order:
         rec = controls[cid]

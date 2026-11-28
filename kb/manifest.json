@@ -4,7 +4,7 @@
     "referentiel_v3.1": "https://www.ancs.tn/sites/default/files/2024-04/Referentiel_Audit%203.1.pdf",
     "modele_rapport_v2.1": "https://www.ancs.tn/sites/default/files/2024-04/Modele%20rapport%202.1.pdf"
   },
-  "controls_sha256": "1e2c2515bf333a6b8fdef98c44d2a06376a09e1938e15be2abff7efc2bf9c73d",
+  "controls_sha256": "a861680a8b40cbaf50dc972fb78811903bc7107f0fd227fbc010a6f359d72b36",
   "counts": {
     "5": 37,
     "6": 8,
@@ -14,7 +14,8 @@
   "domains": {
     "5": "5. Contrôles de sécurité organisationnels",
     "7": "7. Contrôles de sécurité physique",
-    "8": "8. Contrôles de sécurité technologiques"
+    "8": "8. Contrôles de sécurité technologiques",
+    "6": "6. Contrôles de sécurité applicables aux personnes"
   },
   "embeddings": {
     "model": "bge-m3",

@@ -1122,7 +1122,7 @@
   {
     "id": "6.1",
     "title": "Sélection des candidats",
-    "domain": "6",
+    "domain": "6. Contrôles de sécurité applicables aux personnes",
     "description": "Des vérifications doivent être effectuées sur tous les candidats à l'embauche conformément aux lois, aux règlements et à l'éthique et être proportionnées aux exigences métier, à la classification des informations accessibles et aux risques identifiés.",
     "verifications": [
       "Si un processus de sélection du personnel à plein temps, à temps partiel et temporaire est établi",
@@ -1154,7 +1154,7 @@
   {
     "id": "6.2",
     "title": "Termes et conditions du contrat de travail",
-    "domain": "6",
+    "domain": "6. Contrôles de sécurité applicables aux personnes",
     "description": "Les contrats de travail doivent préciser les responsabilités du personnel et celles de l'organisme en matière de sécurité de l'information.",
     "verifications": [
       "Si le personnel est invité à signer un accord de confidentialité ou de non-divulgation avant d'obtenir l'accès aux informations confidentielles et autres actifs associés",
@@ -1174,7 +1174,7 @@
   {
     "id": "6.3",
     "title": "Sensibilisation, enseignement et formation en sécurité de l'information",
-    "domain": "6",
+    "domain": "6. Contrôles de sécurité applicables aux personnes",
     "description": "L'ensemble des salariés de l'organisme et les parties intéressées doit bénéficier d'une sensibilisation, d'un enseignement et des formations en sécurité de l'information appropriés et recevoir régulièrement les mises à jour des politiques et procédures de l'organisme s'appliquant à leurs fonctions.",
     "verifications": [
       "Si les nouvelles recrues de l'audité reçoivent systématiquement des sessions de sensibilisation, d'enseignement et de formation à la sécurité de l'information",
@@ -1199,7 +1199,7 @@
   {
     "id": "6.4",
     "title": "Processus disciplinaire",
-    "domain": "6",
+    "domain": "6. Contrôles de sécurité applicables aux personnes",
     "description": "Un processus disciplinaire formel et communiqué doit exister pour prendre des mesures à l'encontre du personnel et d'autres parties intéressées qui ont commis une violation de la politique de sécurité de l'information.",
     "verifications": [
       "S'il existe un processus disciplinaire formel pour les utilisateurs du SI qui ont commis une violation de la politique de sécurité",
@@ -1220,7 +1220,7 @@
   {
     "id": "6.5",
     "title": "Responsabilités après la fin ou le changement d'un emploi",
-    "domain": "6",
+    "domain": "6. Contrôles de sécurité applicables aux personnes",
     "description": "Les responsabilités et les obligations liées à la sécurité de l'information qui restent valables après la fin ou le changement d'un emploi doivent être définies, appliquées et communiquées au personnel et autres parties intéressées pertinents.",
     "verifications": [
       "Si les responsabilités et les obligations relatives à la sécurité de l'information à maintenir après la fin ou le changement de l'emploi ou du contrat sont définies et figurent dans les termes et conditions d'embauche du contrat ou de l'accord de la personne",
@@ -1249,7 +1249,7 @@
   {
     "id": "6.6",
     "title": "Accords de confidentialité ou de non- divulgation",
-    "domain": "6",
+    "domain": "6. Contrôles de sécurité applicables aux personnes",
     "description": "Les exigences en matière d'accords de confidentialité ou de non-divulgation, doivent être identifiées, documentées vérifiées régulièrement et signées par le personnel et les autres parties intéressées pertinentes conformément aux besoins de l'organisme.",
     "verifications": [
       "Si le personnel et les parties intéressées signent des accords de confidentialité ou de non-divulgation",
@@ -1273,7 +1273,7 @@
   {
     "id": "6.7",
     "title": "Travail à distance",
-    "domain": "6",
+    "domain": "6. Contrôles de sécurité applicables aux personnes",
     "description": "Des mesures de sécurité doivent être mises en œuvre lorsque le personnel travaille à distance, pour protéger les informations accessibles, traitées ou stockées en dehors des locaux de l'audité.",
     "verifications": [
       "Pour les organismes autorisant les activités de travail à distance:",
@@ -1303,7 +1303,7 @@
   {
     "id": "6.8",
     "title": "Déclaration des événements de sécurité de l'information",
-    "domain": "6",
+    "domain": "6. Contrôles de sécurité applicables aux personnes",
     "description": "L'organisme doit fournir un mécanisme au personnel pour déclarer rapidement les événements de sécurité de l'information observés ou suspectés, à travers des canaux appropriés.",
     "verifications": [
       "Si l'ensemble du personnel et des utilisateurs sont informés de leur responsabilité de déclarer le plus rapidement possible les événements de sécurité de l'information afin de prévenir ou de minimiser les conséquences des incidents de sécurité de l'information",

@@ -61,3 +61,13 @@ def test_scales_maturity_0_to_5():
     scales = json.loads((KB_DIR / "scales.json").read_text(encoding="utf-8"))
     assert [k for k in ("0", "1", "2", "3", "4", "5", "N/A") if k in scales["maturity"]] == ["0", "1", "2", "3", "4", "5", "N/A"]
     assert scales["action_plan_fields"] == ["Projet", "Action", "Priorité", "Responsable", "Charge H/J", "Planification"]
+
+
+def test_every_domain_has_its_full_name():
+    names = {r["domain"] for r in CONTROLS}
+    assert names == {
+        "5. Contrôles de sécurité organisationnels",
+        "6. Contrôles de sécurité applicables aux personnes",
+        "7. Contrôles de sécurité physique",
+        "8. Contrôles de sécurité technologiques",
+    }
