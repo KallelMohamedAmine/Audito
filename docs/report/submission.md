@@ -14,7 +14,7 @@ Configuration and dependency weaknesses can accumulate as a small software team 
 
 ## 4. Objective
 
-For one frozen evaluation on **14 unseen synthetic repositories**, including **five hardened twins**, the proposed targets are at least **80% recall** on labelled weaknesses within the MVP scope, at most **15% of hardened repositories with an unmatched positive finding**, and **100% validity among checked output citations**. A positive finding is confirmed or downgraded with criticality of Moyenne or higher. These thresholds are proposed before the evaluation and await team agreement. Report the counts and denominators alongside every percentage.
+The team set the objective before the held-out run. On an independently labelled set of **14 unseen synthetic repositories**, including **five hardened twins**, Audit Blanc aims for at least **80% recall** on labelled weaknesses within the 14 MVP ANCS controls, at most **15% of hardened repositories with an unmatched positive finding**, and **100% validity among checked output citations**. The verifier checks cited source lines and ANCS controls. A positive finding is confirmed or downgraded with criticality of Moyenne or higher.
 
 ## 5. Solution and role of AI
 
