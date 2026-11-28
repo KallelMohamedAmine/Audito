@@ -14,7 +14,7 @@ from preaudit.config import Settings
 from preaudit.detectors import REGISTRY
 from preaudit.discovery import discover
 from preaudit.llm import client
-from preaudit.models import FactKind, RunResult
+from preaudit.models import Evidence, FactKind, Factors, Finding, Remediation, RunResult
 from preaudit.pipeline import run_audit
 
 TARGETS = Path(__file__).resolve().parents[1] / "targets"
@@ -199,3 +199,67 @@ def test_souk_express_snapshots() -> None:
     ]
     assert catalogs[0] == catalogs[1]
     assert all(item["currency"] == "TND" and item["price_millimes"] > 0 for item in catalogs[0])
+
+
+def test_benchmark_matches_overlapping_labels_and_checks_mitigations() -> None:
+    from benchmark.run_eval import Label, TargetLabels, evaluate_findings
+
+    def finding(identifier: str, control: str, file: str, criticality: str, verdict: str) -> Finding:
+        return Finding(
+            finding_id=identifier,
+            fingerprint=identifier,
+            detector_id="test-rule",
+            node_id="svc:api",
+            title=identifier,
+            ancs_control=control,
+            ancs_control_title="",
+            ancs_domain="",
+            failed_verification="",
+            verdict=verdict,
+            factors=Factors(
+                S=60,
+                S_reason="Fixture",
+                W=1.0,
+                W_reason="Fixture",
+                M=0.0,
+                M_reason="Fixture",
+                C=1.0,
+                C_reason="Fixture",
+            ),
+            risk_score=60,
+            criticality=criticality,
+            evidence=[Evidence(file=file, line=1, snippet="fixture")],
+            remediation=Remediation(summary="Review the declaration"),
+        )
+
+    labels = TargetLabels(
+        target="shop",
+        findings=[
+            Label(control="8.9", node="svc:api", kind="vulnerable"),
+            Label(control="8.9", node="svc:api", kind="vulnerable", file="Dockerfile"),
+            Label(control="8.20", node="svc:api", kind="must_not_flag"),
+            Label(control="8.6", node="svc:api", kind="vulnerable"),
+        ],
+    )
+    cases = [
+        finding("first", "8.9", "Dockerfile", "Élevée", "CONFIRMED"),
+        finding("second", "8.9", COMPOSE, "Moyenne", "DOWNGRADED"),
+        finding("mitigation", "8.20", COMPOSE, "Élevée", "CONFIRMED"),
+        finding("dismissed", "8.6", COMPOSE, "Moyenne", "DISMISSED"),
+    ]
+
+    result = evaluate_findings(cases, labels)
+
+    assert result["counts"] == {"tp": {"8.9": 2}, "fp": {"8.20": 1}, "fn": {"8.6": 1}}
+    assert result["must_not_flag"]["violations"][0]["findings"][0]["finding_id"] == "mitigation"
+    assert result["false_negatives"][0]["control"] == "8.6"
+
+
+def test_benchmark_development_labels_agree_with_fixture_paths() -> None:
+    from benchmark.run_eval import BENCHMARK_DIR, load_targets
+
+    targets = load_targets(BENCHMARK_DIR / "dev")
+
+    assert len(targets) == 4
+    assert sum(labels.hardened for _, labels in targets) == 1
+    assert all(labels.findings for _, labels in targets)
