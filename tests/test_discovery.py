@@ -133,3 +133,157 @@ def test_yaml_merge_keys_followed():
     assert yl.scalar(yl.get(root, "y", "image")) == "b"          # own key wins
     assert yl.scalar(yl.get(root, "y", "restart")) == "always"   # merged key found
     assert yl.line(yl.get(root, "y", "restart")) == 2            # line of the anchor's value
+
+
+# ---------- compose (step 3) ----------
+
+from preaudit.discovery import compose  # noqa: E402
+from preaudit.discovery.common import read_text, split_lines  # noqa: E402
+from preaudit.models import FactKind  # noqa: E402
+
+
+def _compose_facts(text: str, rel: str = "docker-compose.yml"):
+    warnings: list[str] = []
+    facts = compose.parse(rel, text, split_lines(text), warnings)
+    return facts, warnings
+
+
+def _fixture_compose():
+    text = read_text(FIXTURE / "docker-compose.yml")
+    return compose.parse("docker-compose.yml", text, split_lines(text)), split_lines(text)
+
+
+def _of(facts, kind, subject=None):
+    return [f for f in facts if f.kind == kind and (subject is None or f.subject == subject)]
+
+
+def test_compose_spec_example_db():
+    facts, _ = _fixture_compose()
+    (svc,) = _of(facts, FactKind.SERVICE, "svc:db")
+    assert svc.attrs["datastore"] is True and svc.evidence.line == 28
+    (img,) = _of(facts, FactKind.IMAGE, "svc:db")
+    assert (img.attrs["name"], img.attrs["tag"], img.evidence.line) == ("postgres", "15", 29)
+    (port,) = _of(facts, FactKind.PORT_PUBLISHED, "svc:db")
+    assert port.attrs.items() >= {"host_ip": "0.0.0.0", "host_port": 5432, "container_port": 5432}.items()
+    assert port.evidence.line == 31 and port.evidence.snippet == '- "5432:5432"'
+    (net,) = _of(facts, FactKind.SERVICE_NETWORK, "svc:db")
+    assert net.attrs["network"] == "default" and net.attrs["implicit"] is True and net.evidence.line == 28
+
+
+def test_compose_ports_forms():
+    text = (
+        "services:\n"
+        "  a:\n"
+        "    image: x:1\n"
+        "    ports:\n"
+        '      - "5432:5432"\n'
+        '      - "127.0.0.1:9000:9000"\n'
+        '      - "3000"\n'
+        "      - target: 80\n"
+        "        published: 8080\n"
+        "        host_ip: 10.0.0.5\n"
+        "      - 22:22\n"
+        '      - "[::1]:6379:6379/tcp"\n'
+        "    expose:\n"
+        '      - "7000"\n'
+    )
+    facts, _ = _compose_facts(text)
+    got = [(f.attrs["host_ip"], f.attrs["host_port"], f.attrs["container_port"], f.evidence.line)
+           for f in _of(facts, FactKind.PORT_PUBLISHED)]
+    assert got == [
+        ("0.0.0.0", 5432, 5432, 5),
+        ("127.0.0.1", 9000, 9000, 6),
+        ("0.0.0.0", None, 3000, 7),
+        ("10.0.0.5", 8080, 80, 8),
+        ("0.0.0.0", 22, 22, 11),
+        ("::1", 6379, 6379, 12),
+    ]  # expose: never becomes PORT_PUBLISHED
+
+
+def test_compose_implicit_default_network():
+    facts, _ = _fixture_compose()
+    nets = {f.subject: f.attrs["network"] for f in _of(facts, FactKind.SERVICE_NETWORK)}
+    assert nets == {"svc:nginx": "default", "svc:api": "default", "svc:redis": "default",
+                    "svc:db": "default", "svc:worker": "backend_internal"}
+
+
+def test_compose_internal_network():
+    facts, lines = _fixture_compose()
+    (net,) = _of(facts, FactKind.NETWORK)
+    assert net.subject == "net:backend_internal" and net.attrs["internal"] is True
+    assert lines[net.evidence.line - 1].strip() == "backend_internal:"
+
+
+def test_compose_line_numbers_exact():
+    facts, lines = _fixture_compose()
+    assert facts
+    for f in facts:
+        assert f.evidence.snippet == lines[f.evidence.line - 1].strip(), f
+
+
+def test_compose_service_attrs_and_other_facts():
+    facts, _ = _fixture_compose()
+    (api,) = _of(facts, FactKind.SERVICE, "svc:api")
+    assert api.attrs["build_context"] == "api" and api.attrs["dockerfile"] == "api/Dockerfile"
+    assert api.attrs["env_files"] == [".env"]
+    (nginx,) = _of(facts, FactKind.SERVICE, "svc:nginx")
+    assert nginx.attrs["proxy"] is True and nginx.attrs["datastore"] is False
+    (redis_img,) = _of(facts, FactKind.IMAGE, "svc:redis")
+    assert redis_img.attrs["tag"] == "latest" and redis_img.attrs["tag_explicit"] is True
+    assert {f.attrs["target"] for f in _of(facts, FactKind.DEPENDS_ON, "svc:api")} == {"svc:db", "svc:redis"}
+    env = {f.attrs["key"]: f.attrs["value"] for f in _of(facts, FactKind.ENV_VAR, "svc:api")}
+    assert env["DB_HOST"] == "db"
+    assert [f.attrs["key"] for f in _of(facts, FactKind.DEBUG_FLAG)] == ["FLASK_DEBUG"]
+    (vol,) = _of(facts, FactKind.VOLUME, "svc:nginx")
+    assert vol.attrs["source_rel"] == "nginx/nginx.conf" and vol.attrs["type"] == "bind"
+    (limits,) = _of(facts, FactKind.RESOURCE_LIMITS)
+    assert limits.subject == "svc:worker" and limits.evidence.snippet == "limits:"
+    assert [f.subject for f in _of(facts, FactKind.RESTART_POLICY)] == ["svc:worker"]
+    assert [f.subject for f in _of(facts, FactKind.HEALTHCHECK)] == ["svc:worker"]
+    assert _of(facts, FactKind.PRIVILEGED) == [] and _of(facts, FactKind.LOGGING) == []
+
+
+def test_compose_privileged_socket_user_logging_backup():
+    text = (
+        "services:\n"
+        "  agent:\n"
+        "    image: agent\n"
+        "    privileged: true\n"
+        "    user: root\n"
+        "    volumes:\n"
+        "      - /var/run/docker.sock:/var/run/docker.sock\n"
+        "    logging:\n"
+        "      driver: none\n"
+        "    environment:\n"
+        "      NODE_ENV: development\n"
+        "      EMPTY:\n"
+        "  backup:\n"
+        "    image: postgres:15\n"
+        '    command: ["sh", "-c", "pg_dump -h db > /b/dump.sql"]\n'
+    )
+    facts, _ = _compose_facts(text)
+    assert [f.evidence.line for f in _of(facts, FactKind.PRIVILEGED)] == [4]
+    (user,) = _of(facts, FactKind.USER)
+    assert user.attrs["root"] is True
+    (vol,) = _of(facts, FactKind.VOLUME)
+    assert vol.attrs["docker_sock"] is True
+    (log,) = _of(facts, FactKind.LOGGING)
+    assert log.attrs == log.attrs | {"driver": "none", "configured": False}
+    env = {f.attrs["key"]: f.attrs["value"] for f in _of(facts, FactKind.ENV_VAR)}
+    assert env == {"NODE_ENV": "development", "EMPTY": None}
+    assert [f.subject for f in _of(facts, FactKind.DEBUG_FLAG)] == ["svc:agent"]
+    (bk,) = _of(facts, FactKind.BACKUP_JOB)
+    assert bk.subject == "svc:backup" and bk.attrs["how"] == "backup"
+
+
+def test_compose_bad_yaml_warns_not_crash():
+    facts, warnings = _compose_facts("services: [unclosed\n")
+    assert facts == [] and warnings and "invalid YAML" in warnings[0]
+
+
+def test_parse_image_forms():
+    assert compose.parse_image("redis")["tag"] == "latest"
+    assert compose.parse_image("registry:5000/org/app:1.2").items() >= {"name": "registry:5000/org/app", "tag": "1.2"}.items()
+    assert compose.parse_image("registry:5000/org/app")["tag_explicit"] is False
+    d = compose.parse_image("nginx@sha256:abc")
+    assert d["digest"] == "sha256:abc" and d["name"] == "nginx"
