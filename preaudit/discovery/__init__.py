@@ -30,7 +30,7 @@ __all__ = ["discover"]
 
 MAX_FILES = 5000
 TEXT_EXTS = {".yml", ".yaml", ".toml", ".ini", ".cfg", ".conf", ".json", ".sh", ".bash", ".properties",
-             ".xml", ".tf", ".service", ".cron", ".txt", ".sql"}
+             ".xml", ".tf", ".service", ".cron", ".txt", ".sql", ".pem", ".key", ".env"}
 TEXT_NAMES = {"makefile", "procfile", "crontab", "jenkinsfile"}
 LOCK_FILES = {
     "PyPI": ("poetry.lock", "Pipfile.lock", "uv.lock", "pdm.lock", "requirements.lock"),
