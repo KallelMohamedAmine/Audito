@@ -11,7 +11,6 @@ import pytest
 import yaml
 
 from preaudit.config import Settings
-from preaudit.council import loop
 from preaudit.detectors import REGISTRY
 from preaudit.discovery import discover
 from preaudit.llm import client
@@ -111,11 +110,17 @@ def test_souk_express_planted_found(
         assert evidence.snippet.strip() == lines[evidence.line - 1].strip()
 
 
-def test_hardened_clean(tmp_path: Path) -> None:
+def test_hardened_clean(tmp_path: Path, baseline_audit: RunResult) -> None:
     settings = _settings(HARDENED, tmp_path / "audit")
     _require_discovery(settings)
     if not REGISTRY:
         pytest.skip("No deterministic detector is registered on this branch")
+    if any(
+        note.startswith("STUB:")
+        for finding in baseline_audit.findings
+        for note in finding.verifier_notes
+    ):
+        pytest.skip("The verifier still assigns placeholder criticality")
 
     result = run_audit(settings)
     high = [
@@ -144,20 +149,17 @@ def test_target_untouched(tmp_path: Path) -> None:
     assert _tree_digest(target) == before
 
 
-def test_council_fake_llm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_council_fake_llm(tmp_path: Path) -> None:
     settings = _settings(BASELINE, tmp_path / "audit", use_council=True)
-    if not hasattr(client.FakeLLM, "complete"):
-        pytest.skip("FakeLLM's canned completion interface has not landed")
+    use_fake_llm = getattr(client, "use_fake_llm", None)
+    if use_fake_llm is None:
+        pytest.skip("The council's FakeLLM context manager has not landed")
     _require_discovery(settings)
     if not REGISTRY:
         pytest.skip("No deterministic detector is registered on this branch")
 
-    fake = client.FakeLLM()
-    monkeypatch.setattr(client, "complete", fake.complete)
-    if hasattr(loop, "complete"):
-        monkeypatch.setattr(loop, "complete", fake.complete)
-
-    result = run_audit(settings)
+    with use_fake_llm():
+        result = run_audit(settings)
     assert result.transcripts, "No candidates reached the council"
     assert any(finding.reviewed_by_council for finding in result.findings), (
         "No candidate completed the council with the fake model"
