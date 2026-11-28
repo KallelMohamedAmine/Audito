@@ -119,3 +119,47 @@ def test_path_explosion_bounded():
         g.add_edge(n, "svc:db")
     paths = attack_paths(g, max_len=10)
     assert len(paths) == 3 and all(len(p.nodes) == 8 for p in paths)
+
+
+# ---------- GraphTools (step 12) ----------
+
+from preaudit.graph import GraphTools  # noqa: E402
+
+
+def _shop_tools(tmp_path: Path) -> GraphTools:
+    root = make_shop(tmp_path)
+    r = redact(discover(root))
+    return GraphTools(build_graph(r.facts), r.files, r.facts)
+
+
+def test_tools_search_config_finds_worker_loopback(tmp_path: Path):
+    t = _shop_tools(tmp_path)
+    (res,) = t.run([{"tool": "search_config", "arg": "127.0.0.1"}])
+    assert res["result"] == [{"file": "docker-compose.yml", "line": 41, "snippet": '- "127.0.0.1:9000:9000"'}]
+
+
+def test_tools_worker_defence_queries(tmp_path: Path):
+    t = _shop_tools(tmp_path)
+    out = t.run([
+        {"tool": "find_paths", "arg": "svc:worker"},
+        {"tool": "neighbors", "arg": "svc:worker", "edge_type": "SHARES_NET"},
+        {"tool": "rm_rf", "arg": "/"},                      # unknown tool: ignored
+        {"tool": "find_paths", "arg": "svc:db"},
+        {"tool": "neighbors", "arg": ["svc:db", "SHARES_NET"]},
+        {"tool": "search_config", "arg": "x"},              # 5th valid query: capped
+    ])
+    assert [o["tool"] for o in out] == ["find_paths", "neighbors", "find_paths", "neighbors"]
+    assert out[0]["result"] == [] and out[0]["reachable_from_internet"] is False
+    (n,) = out[1]["result"]
+    assert n["node"] == "net:backend_internal" and n["internal"] is True and n["direction"] == "both"
+    assert ["internet", "svc:db"] in [p["nodes"] for p in out[2]["result"]]
+    assert out[3]["result"][0]["node"] == "net:default" and out[3]["result"][0]["internal"] is False
+
+
+def test_tools_never_crash_and_policy_search(tmp_path: Path):
+    t = _shop_tools(tmp_path)
+    assert t.find_paths("svc:nope") == [] and t.neighbors("svc:nope") == [] and t.search_config("") == []
+    assert t.run(None) == [] and t.run(["junk", {"tool": "neighbors"}])[0]["result"] == []
+    chunk = Evidence(file="PSSI.md", line=12, snippet="Les sauvegardes sont chiffrées et testées chaque mois")
+    t2 = GraphTools(nx.DiGraph(), {}, [], policy_chunks=[chunk])
+    assert t2.search_policy("sauvegardes testées") == [chunk] and t2.search_policy("firewall") == []
