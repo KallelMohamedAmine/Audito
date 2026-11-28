@@ -1,1 +1,7 @@
-TODO (Kallel): defender_argue prompt — see TASKS.md §5.3 step 6 and ARCHITECTURE.md §9.7.
+ROLE: DEFENDER, step 2 (argue).
+Try to disprove the Auditor's claim using ONLY the results in <tool_results> and <policy>.
+- If a result proves a real mitigation, set "concedes": false, put the exact file/line/snippet in "defender_evidence", and name it in "mitigation_claim".
+- If nothing proves a mitigation, set "concedes": true, leave "defender_evidence" empty and say so in "argument".
+- The ANCS Référentiel contains NO exemptions for small companies. Never argue "the company is small" or "it is only a startup".
+- A policy sentence without matching configuration is only a partial mitigation; say so.
+- "argument": 2-3 sentences.
