@@ -1,1 +1,125 @@
-{# TODO (Louay): report.html.j2 — see TASKS.md §6.3 #}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport de pré-audit — {{ target }}</title>
+<style>
+body { font-family: sans-serif; font-size: 9.5pt; color: #1d2433; line-height: 1.35; }
+h1 { font-size: 17pt; margin: 0 0 6pt; }
+h2 { font-size: 13pt; margin: 14pt 0 6pt; color: #1d2433; border-bottom: 1px solid #c9ced6; padding-bottom: 2pt; }
+h3 { font-size: 11pt; margin: 10pt 0 4pt; }
+h4 { font-size: 10pt; margin: 8pt 0 4pt; }
+p { margin: 3pt 0; }
+.wm { color: #b54708; font-weight: bold; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; }
+th, td { border: 1px solid #c9ced6; padding: 3pt 4pt; vertical-align: top; text-align: left; font-size: 8.5pt; }
+th { background-color: #eef1f5; }
+td.k { font-weight: bold; background-color: #f7f8fa; }
+code, pre { font-family: monospace; font-size: 8pt; }
+pre { background-color: #f2f4f7; padding: 4pt; white-space: pre-wrap; }
+.Critique, .Élevée { color: #b42318; font-weight: bold; }
+.Moyenne { color: #b54708; font-weight: bold; }
+.Faible { color: #067647; font-weight: bold; }
+.small { font-size: 8pt; color: #555e6e; }
+</style>
+</head>
+<body>
+<h1>Rapport de pré-audit de sécurité — {{ target }}</h1>
+<p class="wm">{{ watermark_fr }}.</p>
+<p class="small">Produit automatiquement par {{ product }} à partir du code et de la configuration du dépôt. Prépare l'audit réglementaire (décret-loi n° 2023-17, art. 7) sans le remplacer.</p>
+
+<table>
+<tr><th>Élément</th><th>Valeur</th></tr>
+<tr><td class="k">Cible auditée</td><td><code>{{ m.target_root }}</code></td></tr>
+<tr><td class="k">Exécution</td><td>{{ m.run_id }} ({{ date }})</td></tr>
+<tr><td class="k">Dépôt git</td><td>{{ m.git_remote or "—" }} @ {{ (m.git_commit or "—")[:12] }}</td></tr>
+<tr><td class="k">Attestation de propriété</td><td>{{ "oui" if m.attested_by_user else "non" }}</td></tr>
+<tr><td class="k">Profil / mode</td><td>{{ m.profile }} / {{ m.mode }}</td></tr>
+<tr><td class="k">Référentiel</td><td>ANCS Référentiel d'Audit v3.1 · structure du Modèle de Rapport v2.1</td></tr>
+</table>
+
+<h2>8. Synthèse</h2>
+<p><b>Préparation ANCS : {{ "%.0f" % board.readiness_pct }} %</b> des {{ n_code }} contrôles évalués à partir du code ne présentent aucun constat Critique/Élevée confirmé.</p>
+<p>Constats retenus : <b>{{ live | length }}</b> ({{ board.counts.get("Critique", 0) }} Critique, {{ board.counts.get("Élevée", 0) }} Élevée, {{ board.counts.get("Moyenne", 0) }} Moyenne, {{ board.counts.get("Faible", 0) }} Faible) · faux positifs écartés : <b>{{ dismissed | length }}</b> · non vérifiés (exclus) : <b>{{ unverified | length }}</b> · revus par le conseil IA : {{ council_reviewed }}.</p>
+<p><b>Couverture :</b> {{ n_code }} contrôles sur {{ n_total }} évalués à partir du code{% if n_policy %}, {{ n_policy }} à partir de la politique{% endif %} ; <b>{{ n_onsite }} exigent un audit sur site</b>. Un score élevé ne signifie pas la conformité.</p>
+{% if blocking %}
+<h4>Points bloquants à traiter en priorité</h4>
+<ul>
+{% for f in blocking %}<li><b>{{ ref[f.finding_id] }}</b> · <span class="{{ f.criticality }}">{{ f.criticality }}</span> · {{ f.ancs_control }} {{ f.ancs_control_title }} — {{ f.judge_summary_fr }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<h2>9. Résultats par domaine</h2>
+{% for d in domains %}
+<h3>{{ d.name }}</h3>
+<h4>9.1 Bonnes pratiques constatées</h4>
+{% if d.good %}<ul>{% for c in d.good %}<li>{{ c.id }} {{ c.title }} : aucun constat dans le code analysé.</li>{% endfor %}</ul>{% else %}<p><i>Aucune.</i></p>{% endif %}
+<h4>9.2 Vulnérabilités</h4>
+{% if not d.vulns %}<p><i>Aucune vulnérabilité retenue.</i></p>{% endif %}
+{% for f in d.vulns %}
+<p><b>Fiche de vulnérabilité {{ ref[f.finding_id] }}</b></p>
+<table>
+<tr><th>Champ</th><th>Contenu</th></tr>
+<tr><td class="k">Référence de la vulnérabilité</td><td>{{ ref[f.finding_id] }} · ANCS {{ f.ancs_control }} {{ f.ancs_control_title }} · détecteur {{ f.detector_id }}</td></tr>
+<tr><td class="k">Description</td><td>{{ f.title }}. {{ f.judge_summary_fr }}</td></tr>
+<tr><td class="k">Vérification non satisfaite</td><td>{{ f.failed_verification or "—" }}</td></tr>
+<tr><td class="k">Criticité</td><td><span class="{{ f.criticality }}">{{ f.criticality }}</span> — risque {{ "%.1f" % f.risk_score }} = min(100, {{ f.factors.S }} × {{ f.factors.W }} × (1 − {{ f.factors.M }}) × {{ f.factors.C }}) · verdict {{ f.verdict }}</td></tr>
+<tr><td class="k">Preuve(s) d'audit</td><td>{% for e in f.evidence %}<code>{{ e.file }}:{{ e.line }}</code> <code>{{ e.snippet }}</code>{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>
+<tr><td class="k">Composante(s) du SI impactée(s)</td><td><code>{{ f.node_id }}</code>{% if f.attack_path %} · chemin : {{ f.attack_path | join(" → ") }}{% endif %}</td></tr>
+<tr><td class="k">Recommandation</td><td>{{ f.remediation.summary }} (priorité {{ f.remediation.priority }}, {{ f.remediation.effort_hj }} H/J)</td></tr>
+</table>
+{% if f.remediation.proposed_patch %}<p class="small">Correctif proposé (non appliqué par l'outil) :</p><pre>{{ f.remediation.proposed_patch }}</pre>{% endif %}
+{% if f.verifier_notes %}<p class="small">Contrôles du vérificateur : {{ f.verifier_notes | join(" ; ") }}.</p>{% endif %}
+{% endfor %}
+{% endfor %}
+
+<h3>9.3 Faux positifs écartés</h3>
+{% if dismissed %}
+<table>
+<tr><th>Constat</th><th>Composant</th><th>Contrôle</th><th>Justification du défenseur</th><th>Preuve</th></tr>
+{% for f in dismissed %}<tr><td>{{ f.title }}</td><td><code>{{ f.node_id }}</code></td><td>{{ f.ancs_control }}</td><td>{{ f.defender_argument or f.factors.M_reason }}</td><td>{% for e in f.defender_evidence %}<code>{{ e.file }}:{{ e.line }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+{% endfor %}
+</table>
+{% else %}<p><i>Aucun.</i></p>{% endif %}
+{% if unverified %}
+<h3>9.4 Constats non vérifiés (exclus du score)</h3>
+<table>
+<tr><th>Constat</th><th>Composant</th><th>Raison</th></tr>
+{% for f in unverified %}<tr><td>{{ f.title }}</td><td><code>{{ f.node_id }}</code></td><td>{{ f.verifier_notes | join(" ; ") }}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+
+<h2>10. Scénarios de risque</h2>
+{% if scenarios %}
+<table>
+<tr><th>Scénario</th><th>Chemin depuis Internet</th><th>Vuln.</th><th>Impact</th><th>Complexité</th><th>Gravité</th><th>Recommandation</th></tr>
+{% for s in scenarios %}<tr><td>{{ s.id }}</td><td>{{ s.path }}</td><td>{{ s.refs | join(", ") }}</td><td>{{ s.impact_fr }}</td><td>{{ s.complexity_fr }} ({{ s.hops }} sauts)</td><td><span class="{{ s.gravity }}">{{ s.gravity }}</span></td><td>{{ s.recommendation }}</td></tr>
+{% endfor %}
+</table>
+<p class="small">Complexité d'exploitation estimée par le nombre de sauts du chemin (notre convention).</p>
+{% else %}<p><i>Aucun chemin d'attaque depuis Internet n'atteint un constat retenu.</i></p>{% endif %}
+
+<h2>11. Plan d'action (Annexe 9)</h2>
+{% if actions %}
+<table>
+<tr><th>Réf.</th><th>Projet</th><th>Action</th><th>Priorité</th><th>Responsable</th><th>Charge H/J</th><th>Planification</th></tr>
+{% for a in actions %}<tr><td>{{ a.ref }}</td><td>{{ a.project }}</td><td>{{ a.action }}</td><td>{{ a.priority }}</td><td>à désigner</td><td>{{ a.effort }}</td><td>{{ a.plan_fr }}</td></tr>
+{% endfor %}
+</table>
+<p class="small">Planification indicative, calée sur le délai d'un an de l'art. 25 du décret-loi 2023-17.</p>
+{% else %}<p><i>Aucune action requise sur le périmètre évalué.</i></p>{% endif %}
+
+<h2>Annexe 6 — État de maturité de la sécurité (contrôles évalués)</h2>
+<table>
+<tr><th>Contrôle</th><th>Intitulé</th><th>Niveau</th><th>Libellé</th><th>Remarque</th></tr>
+{% for r in maturity %}<tr><td>{{ r.id }}</td><td>{{ r.title }}</td><td>{{ r.level if r.level is not none else "N/A" }}</td><td>{{ r.label }}</td><td>{{ r.note }}</td></tr>
+{% endfor %}
+</table>
+<p class="small">À partir du seul code, le niveau est plafonné à 2 ; les niveaux 3 à 5 exigent des preuves documentaires.</p>
+
+<h2>Méthode et limites</h2>
+<p class="small">Risque = min(100, S × W × (1 − M) × C). S borné par la règle du détecteur (± 15) et plafonné à 40 hors d'atteinte d'Internet ; W = 1,2 pour les contrôles « cœur », 1,0 sinon (notre choix documenté) ; M = atténuation prouvée par le défenseur ; C = confiance dans la preuve. Verdict et criticité recalculés par le code ; toute citation introuvable est rejetée. Seuils de criticité 75 / 50 / 25 : notre convention. L'outil ne modifie jamais le dépôt. Limites : logique métier (IDOR) invisible dans la configuration ; contrôles organisationnels, humains et physiques à évaluer sur site.</p>
+</body>
+</html>

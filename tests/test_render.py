@@ -87,3 +87,23 @@ def test_write_outputs_writes_every_file(tmp_path):
         assert (tmp_path / name).is_file(), name
     text = (tmp_path / "findings.json").read_text(encoding="utf-8")
     assert "Contrôles de sécurité technologiques" in text  # accents kept (ensure_ascii=False)
+
+
+def test_reports_fr_en_and_pdf(tmp_path):
+    import pymupdf
+
+    write_outputs(sample_result(), tmp_path)
+    fr = (tmp_path / "rapport_preaudit_ANCS.fr.md").read_text(encoding="utf-8")
+    en = (tmp_path / "preaudit_report.en.md").read_text(encoding="utf-8")
+    for heading in ("## 8. Synthèse", "## 9. Résultats par domaine", "## 10. Scénarios de risque",
+                    "## 11. Plan d'action (Annexe 9)", "## Annexe 6"):
+        assert heading in fr
+    assert fr.count("**Fiche de vulnérabilité V-") == 3 and en.count("**Vulnerability sheet V-") == 3  # CONFIRMED + DOWNGRADED
+    assert "9.3 Faux positifs écartés" in fr and "docker-compose.yml:44" in fr  # dismissed FP kept with its evidence
+    assert "| V-01 | 8.22" in fr and "à désigner" in fr                        # action plan row
+    assert "\n\n\n" not in fr                                                   # tables not broken by blank lines
+    doc = pymupdf.open(tmp_path / "rapport_preaudit_ANCS.fr.pdf")
+    assert doc.page_count >= 2
+    for page in doc:
+        assert "Pré-audit" in page.get_text()                                   # watermark on every page
+    assert "Contrôles de sécurité technologiques" in "".join(p.get_text() for p in doc)  # accents survive
