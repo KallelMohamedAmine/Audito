@@ -1,0 +1,199 @@
+"""Check Souk Express evidence and run Audit Blanc end to end as stages land."""
+
+from __future__ import annotations
+
+import json
+from hashlib import sha256
+from pathlib import Path
+from shutil import copytree
+
+import pytest
+import yaml
+
+from preaudit.config import Settings
+from preaudit.council import loop
+from preaudit.detectors import REGISTRY
+from preaudit.discovery import discover
+from preaudit.llm import client
+from preaudit.models import FactKind, RunResult
+from preaudit.pipeline import run_audit
+
+TARGETS = Path(__file__).resolve().parents[1] / "targets"
+BASELINE = TARGETS / "souk-express"
+HARDENED = TARGETS / "souk-express-hardened"
+COMPOSE = "docker-compose.yml"
+
+
+def _settings(target: Path, output: Path, *, use_council: bool = False) -> Settings:
+    return Settings(
+        target=target,
+        out_dir=output,
+        no_llm=not use_council,
+        offline=True,
+        i_own_this=True,
+        profile="lite",
+    )
+
+
+def _require_discovery(settings: Settings) -> None:
+    scanned = discover(settings.target, settings)
+    if any(warning.startswith("STUB: discovery") for warning in scanned.warnings):
+        pytest.skip("The integration branch still uses the discovery stub")
+    assert any(fact.kind == FactKind.SERVICE for fact in scanned.facts), (
+        "The fixture's Compose service declarations must reach the audit pipeline"
+    )
+
+
+@pytest.fixture(scope="module")
+def baseline_audit(tmp_path_factory: pytest.TempPathFactory) -> RunResult:
+    settings = _settings(BASELINE, tmp_path_factory.mktemp("souk-baseline-audit"))
+    _require_discovery(settings)
+    return run_audit(settings)
+
+
+def _planted(
+    detector: str,
+    control: str | tuple[str, ...],
+    node: str,
+    evidence_paths: tuple[str, ...] = (COMPOSE,),
+) -> object:
+    mark = pytest.mark.xfail(
+        detector not in {rule.id for rule in REGISTRY},
+        reason=f"{detector} is not registered on this branch",
+        run=False,
+    )
+    controls = (control,) if isinstance(control, str) else control
+    return pytest.param(detector, controls, node, evidence_paths, marks=mark, id=f"{detector}-{node}")
+
+
+@pytest.mark.parametrize(
+    "detector,controls,node,evidence_paths",
+    [
+        _planted("D-NET-02", "8.22", "svc:db"),
+        _planted("D-NET-02", "8.22", "svc:redis"),
+        _planted("D-NET-03", ("8.20", "8.24"), "svc:nginx", ("nginx/nginx.conf",)),
+        _planted("D-PRIV-01", "8.2", "svc:api", (COMPOSE, "api/Dockerfile")),
+        _planted("D-CFG-01", ("8.9", "8.31"), "svc:api"),
+        _planted("D-CFG-02", "8.9", "svc:redis"),
+        _planted("D-CAP-01", "8.6", "svc:api"),
+        _planted("D-CAP-01", "8.6", "svc:db"),
+        _planted("D-RED-01", "8.14", "svc:api"),
+        _planted("D-RED-01", "8.14", "svc:db"),
+        _planted("D-BAK-01", "8.13", "svc:db"),
+        _planted("D-LOG-01", "8.15", "svc:api"),
+    ],
+)
+def test_souk_express_planted_found(
+    baseline_audit: RunResult,
+    detector: str,
+    controls: tuple[str, ...],
+    node: str,
+    evidence_paths: tuple[str, ...],
+) -> None:
+    matching = [
+        finding
+        for finding in baseline_audit.findings
+        if finding.detector_id == detector and finding.node_id == node
+        and finding.ancs_control in controls
+    ]
+    assert matching, f"{detector} was absent for {node} on controls {controls}"
+
+    citations = [
+        evidence
+        for finding in matching
+        for evidence in finding.evidence
+        if evidence.file in evidence_paths
+    ]
+    assert citations, f"{detector} did not cite any of {evidence_paths}"
+    for evidence in citations:
+        lines = (BASELINE / evidence.file).read_text(encoding="utf-8").splitlines()
+        assert 1 <= evidence.line <= len(lines)
+        assert evidence.snippet.strip() == lines[evidence.line - 1].strip()
+
+
+def test_hardened_clean(tmp_path: Path) -> None:
+    settings = _settings(HARDENED, tmp_path / "audit")
+    _require_discovery(settings)
+    if not REGISTRY:
+        pytest.skip("No deterministic detector is registered on this branch")
+
+    result = run_audit(settings)
+    high = [
+        (finding.detector_id, finding.node_id)
+        for finding in result.findings
+        if finding.verdict == "CONFIRMED" and finding.criticality in {"Critique", "Élevée"}
+    ]
+    assert not high
+
+
+def _tree_digest(root: Path) -> dict[Path, str]:
+    return {
+        path.relative_to(root): sha256(path.read_bytes()).hexdigest()
+        for path in root.rglob("*")
+        if path.is_file() and "preaudit-out" not in path.relative_to(root).parts
+    }
+
+
+def test_target_untouched(tmp_path: Path) -> None:
+    target = tmp_path / "souk-express"
+    copytree(BASELINE, target)
+    before = _tree_digest(target)
+    output = tmp_path / "audit"
+    result = run_audit(_settings(target, output))
+    assert (output / result.manifest.run_id / "findings.json").is_file()
+    assert _tree_digest(target) == before
+
+
+def test_council_fake_llm(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    settings = _settings(BASELINE, tmp_path / "audit", use_council=True)
+    if not hasattr(client.FakeLLM, "complete"):
+        pytest.skip("FakeLLM's canned completion interface has not landed")
+    _require_discovery(settings)
+    if not REGISTRY:
+        pytest.skip("No deterministic detector is registered on this branch")
+
+    fake = client.FakeLLM()
+    monkeypatch.setattr(client, "complete", fake.complete)
+    if hasattr(loop, "complete"):
+        monkeypatch.setattr(loop, "complete", fake.complete)
+
+    result = run_audit(settings)
+    assert result.transcripts, "No candidates reached the council"
+    assert any(finding.reviewed_by_council for finding in result.findings), (
+        "No candidate completed the council with the fake model"
+    )
+
+
+def test_souk_express_snapshots() -> None:
+    vulnerable = yaml.safe_load((BASELINE / COMPOSE).read_text(encoding="utf-8"))
+    mitigated = yaml.safe_load((HARDENED / COMPOSE).read_text(encoding="utf-8"))
+    baseline_services = vulnerable["services"]
+    hardened_services = mitigated["services"]
+
+    for target, compose in ((BASELINE, vulnerable), (HARDENED, mitigated)):
+        for service in compose["services"].values():
+            assert service["image"].startswith("fixture.invalid/")
+        for dockerfile in target.rglob("Dockerfile"):
+            assert any(
+                line.startswith("FROM fixture.invalid/")
+                for line in dockerfile.read_text(encoding="utf-8").splitlines()
+            )
+        worker = compose["services"]["worker"]
+        assert worker["ports"] == ["127.0.0.1:9000:9000"]
+        assert compose["networks"][worker["networks"][0]]["internal"] is True
+
+    assert baseline_services["redis"]["image"].endswith(":latest")
+    assert not hardened_services["redis"]["image"].endswith(":latest")
+    assert hardened_services["db"]["ports"][0]["host_ip"] == "127.0.0.1"
+    assert set(hardened_services["db"]["networks"]).isdisjoint(hardened_services["nginx"]["networks"])
+    for service in hardened_services.values():
+        assert service["healthcheck"] and service["restart"]
+        assert service["deploy"]["resources"]["limits"]
+        assert service["logging"]["driver"] == "json-file"
+
+    catalogs = [
+        json.loads((target / "api" / "catalog.json").read_text(encoding="utf-8"))
+        for target in (BASELINE, HARDENED)
+    ]
+    assert catalogs[0] == catalogs[1]
+    assert all(item["currency"] == "TND" and item["price_millimes"] > 0 for item in catalogs[0])
