@@ -287,3 +287,107 @@ def test_parse_image_forms():
     assert compose.parse_image("registry:5000/org/app")["tag_explicit"] is False
     d = compose.parse_image("nginx@sha256:abc")
     assert d["digest"] == "sha256:abc" and d["name"] == "nginx"
+
+
+# ---------- nginx (step 4) ----------
+
+from preaudit.discovery import dockerfile, envfile, nginx  # noqa: E402
+
+
+def _parse_with(mod, text: str, rel: str, **kw):
+    return mod.parse(rel, text, split_lines(text), **kw)
+
+
+def test_nginx_plain_http_no_redirect():
+    facts = _parse_with(nginx, read_text(FIXTURE / "nginx" / "nginx.conf"), "nginx/nginx.conf")
+    (listen,) = _of(facts, FactKind.LISTEN)
+    assert listen.attrs["port"] == 80 and listen.attrs["ssl"] is False
+    assert listen.attrs["redirect_https"] is False and listen.evidence.line == 4
+    assert _of(facts, FactKind.TLS) == []
+    assert listen.subject == "svc:nginx"
+
+
+def test_nginx_proxy_pass_host():
+    text = read_text(FIXTURE / "nginx" / "nginx.conf")
+    facts = _parse_with(nginx, text, "nginx/nginx.conf", subject="svc:web")
+    (pp,) = _of(facts, FactKind.PROXY_PASS)
+    assert (pp.attrs["host"], pp.attrs["port"], pp.evidence.line, pp.subject) == ("api", 8000, 7, "svc:web")
+
+
+def test_nginx_tls_redirect_and_upstream():
+    text = (
+        "upstream backend {\n"
+        "    server api:8000;\n"
+        "    server api2:8001;\n"
+        "}\n"
+        "server {\n"
+        "    listen 80;\n"
+        "    return 301 https://$host$request_uri;\n"
+        "}\n"
+        "server {\n"
+        "    listen 443 ssl http2;   # tls\n"
+        "    listen [::]:443 ssl;\n"
+        "    ssl_certificate /etc/ssl/cert.pem;\n"
+        "    location / { proxy_pass http://backend; }\n"
+        "}\n"
+    )
+    facts = _parse_with(nginx, text, "nginx.conf")
+    listens = [(f.attrs["port"], f.attrs["ssl"], f.attrs["redirect_https"], f.evidence.line)
+               for f in _of(facts, FactKind.LISTEN)]
+    assert listens == [(80, False, True, 6), (443, True, False, 10), (443, True, False, 11)]
+    assert [f.evidence.line for f in _of(facts, FactKind.TLS)] == [12]
+    assert [(f.attrs["host"], f.attrs["port"], f.evidence.line) for f in _of(facts, FactKind.PROXY_PASS)] == \
+        [("api", 8000, 13), ("api2", 8001, 13)]
+
+
+# ---------- dockerfile + envfile (step 5) ----------
+
+def test_dockerfile_no_user():
+    text = read_text(FIXTURE / "api" / "Dockerfile")
+    facts = _parse_with(dockerfile, text, "api/Dockerfile", subject="svc:api")
+    (user,) = _of(facts, FactKind.USER)
+    assert user.attrs["has_user"] is False and user.attrs["root"] is True
+    assert user.evidence.line == 1 and user.subject == "svc:api"
+    (img,) = _of(facts, FactKind.IMAGE)
+    assert (img.attrs["name"], img.attrs["tag"], img.attrs["exposed"]) == ("python", "3.11-slim", ["8000"])
+
+
+def test_dockerfile_multistage_user_env_healthcheck():
+    text = (
+        "FROM node:20 AS build\n"
+        "USER node\n"
+        "RUN npm ci && \\\n"
+        "    npm run build\n"
+        "FROM build\n"
+        "ENV NODE_ENV=development PORT=3000\n"
+        "ENV LEGACY some value\n"
+        "HEALTHCHECK CMD curl -f http://localhost/ || exit 1\n"
+        "USER 1000\n"
+    )
+    facts = _parse_with(dockerfile, text, "Dockerfile")
+    imgs = _of(facts, FactKind.IMAGE)
+    assert [i.attrs["final"] for i in imgs] == [False, True] and imgs[1].attrs["from_stage"] is True
+    (user,) = _of(facts, FactKind.USER)
+    assert (user.attrs["user"], user.attrs["root"], user.evidence.line) == ("1000", False, 9)
+    env = {f.attrs["key"]: f.attrs["value"] for f in _of(facts, FactKind.ENV_VAR)}
+    assert env == {"NODE_ENV": "development", "PORT": "3000", "LEGACY": "some value"}
+    assert [f.evidence.line for f in _of(facts, FactKind.DEBUG_FLAG)] == [6]
+    assert _of(facts, FactKind.HEALTHCHECK)[0].attrs["disabled"] is False
+
+
+def test_dockerfile_final_stage_user_root_even_if_builder_has_user():
+    facts = _parse_with(dockerfile, "FROM a AS b\nUSER app\nFROM python:3.12\nCMD x\n", "Dockerfile")
+    (user,) = _of(facts, FactKind.USER)
+    assert user.attrs["has_user"] is False and user.evidence.line == 3
+
+
+def test_env_debug_flag():
+    text = ("# comment\nDEBUG=True\nexport FLASK_DEBUG=1\nNODE_ENV=production\n"
+            "SECRET_KEY='changeme'  \nNAME=x # trailing\n")
+    facts = _parse_with(envfile, text, ".env", subject="svc:api")
+    assert [(f.attrs["key"], f.evidence.line) for f in _of(facts, FactKind.DEBUG_FLAG)] == \
+        [("DEBUG", 2), ("FLASK_DEBUG", 3)]
+    env = {f.attrs["key"]: f.attrs["value"] for f in _of(facts, FactKind.ENV_VAR)}
+    assert env == {"DEBUG": "True", "FLASK_DEBUG": "1", "NODE_ENV": "production",
+                   "SECRET_KEY": "changeme", "NAME": "x"}
+    assert envfile.is_example_env(".env.example") and not envfile.is_example_env(".env")
