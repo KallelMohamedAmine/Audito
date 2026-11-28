@@ -1,0 +1,53 @@
+# Audit Blanc — TuniHack 12.0 submission report
+
+## 1. Team and project title
+
+**Audit Blanc (`preaudit`)** by Swizzy, Kallel, Louay, and Azouz.
+
+## 2. Track
+
+Smart Auditing.
+
+## 3. Threat and affected parties
+
+Configuration and dependency weaknesses can accumulate as a small software team ships changes. A team preparing for a cybersecurity audit needs to know which findings the repository actually supports, where to find the evidence, and which change to make first. Audit Blanc is designed for Tunisian software teams that have to prepare an evidence pack with limited security staff. Articles 6 and 7 of Tunisia's Decree-Law 2023-17 define the scope and frequency of mandatory audits. [Official text](https://www.ancs.tn/sites/default/files/D%C3%A9cret-loi2023_17-fr.pdf)
+
+## 4. Objective
+
+For one frozen evaluation on a planned 12–15 unseen synthetic repositories, including 4–5 hardened twins, the proposed targets are at least **80% recall** on labelled weaknesses within the MVP scope, at most **15% of hardened repositories with an unmatched positive finding**, and **100% validity among checked output citations**. A positive finding is confirmed or downgraded with criticality of Moyenne or higher. These thresholds are proposed before the evaluation and await team agreement. Report the counts and denominators alongside every percentage.
+
+## 5. Solution and role of AI
+
+The CLI parses repository files, redacts secret values, and builds a graph of services, networks, configuration, code facts, and dependencies. Deterministic rules nominate findings. Retrieval supplies the relevant ANCS control text to the council. The Auditor makes the case for a finding, the Defender looks for supporting evidence of a mitigation, and the Judge explains the decision and proposes a change. A deterministic verifier checks citations and bounds the factors in `min(100, S × W × (1 − M) × C)`. The developer can inspect the evidence and re-audit after applying a change.
+
+The team's work includes the file-to-graph pipeline, the proposed finding rules, the council workflow, evidence verification, scoring, ANCS-shaped outputs, and the labelled evaluation. The benchmark tests whether the Defender and Judge improve outcomes relative to a single model given the same labelled targets.
+
+## 6. Data, models, and tools
+
+The team created the Souk Express examples and benchmark repositories as synthetic static evidence. ANCS Référentiel d’Audit v3.1 supplies the control catalog and Modèle de Rapport d’Audit v2.1 supplies the report structure. OSV.dev supplies dependency advisories when available. [ANCS control catalog](https://www.ancs.tn/sites/default/files/2024-04/Referentiel_Audit%203.1.pdf) · [ANCS report model](https://www.ancs.tn/sites/default/files/2024-04/Modele%20rapport%202.1.pdf) · [OSV.dev](https://google.github.io/osv.dev/)
+
+The configured standard and lite council models are Qwen3.5 9B and 4B (Apache 2.0), served by Ollama (MIT). The retrieval layer uses BGE-M3 (MIT). `council+` lists gpt-oss-20b (Apache 2.0) and Cisco Foundation-Sec-8B-Reasoning (see publisher terms) as optional models. Record the exact tags and versions that the evaluation actually uses alongside the run results. [Full dependency and resource disclosure](../../README.md#external-models-apis-and-datasets)
+
+## 7. Evidence
+
+### Method
+
+Use the development set for iteration. The benchmark owner authors the held-out targets independently of detector and prompt development. Once the integrator freezes the code and opens the unseen split, record the exact revision, dataset revision, mode, model tags, hardware, and advisory cache state. Evaluate once under the agreed protocol. Classify matches by control, node, and file when the label gives one, following the benchmark's verdict and criticality rules. Publish every false positive and false negative with evidence locations. [Benchmark protocol](../../benchmark/README.md)
+
+Run the four ablation modes on the development split first. Hold the target set and profile fixed across modes. For the frozen result, report precision, recall, and F1 overall and per control, false-positive rates on mitigated labels and hardened repositories, citation and JSON validity, latency, model calls, and cache use. Use a missing value when a measurement has no observations or the runtime does not expose it.
+
+### Results on unseen targets
+
+The frozen run is pending. This draft therefore has no measured performance figures, false-positive list, false-negative list, or finding about the council's improvement over a single model. The final report should cite [the generated benchmark artifacts](../../benchmark/results/) and discuss a specific observed false positive or state the measured count of zero, plus at least one observed false negative and its cause.
+
+### Expected gaps to check
+
+Authorization at the level of individual records depends on the relationships between an authenticated user and the application object they may access. File-level configuration checks and syntactic route heuristics cannot establish that relationship. Treat this as an unmeasured scope limit. Use an actual missed label from the frozen run as the reported false-negative example.
+
+## 8. Limitations and responsible AI
+
+The prototype targets 14 technical controls from a catalog of 93. A clean result covers only checked evidence. Review organization-wide practices, runtime state, and application authorization separately as part of an accredited assessment. Check the citations and compensating controls behind high-severity findings. The intended local workflow redacts secrets before inference and sends only the package name, ecosystem, and version for online advisory lookup. A human approves and applies remediation. French control references and English summaries make the evidence usable by both auditors and developers.
+
+## 9. Future work
+
+Expand technical coverage with evidence-preserving parsers for common infrastructure formats. Add authorization-aware analysis and separately measure how it performs against application-specific access policies. Assess organizational controls using policy documents with explicit retention rules. Track remediation across audits and validate that the report structure helps authorized auditors reuse evidence.
