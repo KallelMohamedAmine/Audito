@@ -14,7 +14,7 @@ Target duration **2:55**, including titles and end frame. Voice-over in English.
 ## Recording checklist
 
 1. Run a real baseline and hardened audit in advance. Choose a finding with a valid citation and a remediation you can demonstrate. Choose a legitimate case with a result you can show honestly. Confirm that the selected model really reviewed any verdict you attribute to the council.
-2. From the repository root, run `preaudit run targets/souk-express --profile lite --offline --i-own-this` and keep the printed run ID. Repeat with `targets/souk-express-hardened`. Open a specific result with `preaudit view --run RUN_ID`. After the manual edit, compare the two runs on the edited target using `preaudit compare BASELINE_RUN UPDATED_RUN`.
+2. From the repository root, run `preaudit run targets/souk-express --profile lite --max-council 6 --offline --i-own-this` and keep the printed run ID. Repeat with `targets/souk-express-hardened`. Open a specific result with `preaudit view --run RUN_ID`. After the manual edit, compare the two runs on the edited target using `preaudit compare BASELINE_RUN UPDATED_RUN`.
 3. Warm Ollama and verify the available advisory cache, run artifacts, graph and report. If you show a previous real run, say when it was recorded. If the output is deterministic, use “deterministic finding” and omit the council voice-over. Replace any unavailable evidence scene with a factual status statement.
 4. Before using the reset helper, run `./scripts/demo_reset.ps1 -WhatIf` from PowerShell. Use a disposable recording checkout. To retain a prior run in the active output directory, run `./scripts/demo_reset.ps1 -KeepRun RUN_ID`.
 5. Rehearse in OBS at readable terminal and browser sizes. Check the export duration and keep it at or under 3:00.

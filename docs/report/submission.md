@@ -44,6 +44,8 @@ The first real-model development comparison used the lite profile on revision `e
 
 The `clinic-sync` transcripts showed why four findings fell below the scoring threshold. The Defender treated network isolation as a mitigation for missing resource limits, restart policy, and logging, and for an unpinned image tag. The Judge also reduced confidence in findings with direct file evidence. Revision `0d449a7` restricts isolation-based mitigation to relevant controls and directs the Judge to retain full confidence in direct detector evidence. A targeted real-model rerun recovered all four findings on that fixture. [Diagnosis and targeted rerun](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7247427466)
 
+The verifier also enforces the isolation rule in revision `18b4d83`. [Verifier guardrail](https://github.com/MohammedAmine-dev/TuniHack12.0/commit/e663b69)
+
 ### Results on unseen targets
 
 The frozen run is pending. The held-out comparison will report observed false positives and false negatives with their evidence locations. [Benchmark results](../../benchmark/results/)
