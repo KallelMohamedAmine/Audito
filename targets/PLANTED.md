@@ -15,6 +15,7 @@ service or file where a reviewer would expect the setting.
 | D-RED-01 | 8.14 | [Compose L11](souk-express/docker-compose.yml#L11), [L19](souk-express/docker-compose.yml#L19) | The API and database omit restart policies and health checks. |
 | D-BAK-01 | 8.13 | [Compose L23](souk-express/docker-compose.yml#L23) | The database has a persistent volume and the snapshot has no backup declaration. |
 | D-LOG-01 | 8.15 | [Compose L11](souk-express/docker-compose.yml#L11) | The snapshot omits API logging configuration. |
+| D-SEC-01 / D-SEC-02 | 8.12 | [Baseline environment sample](souk-express/.env#L2) | Redact the synthetic sentinel value and report the checked-in environment file. |
 
 The isolated worker is the legitimate publication case. Its
 [binding](souk-express/docker-compose.yml#L35) is on loopback and its
@@ -24,6 +25,7 @@ direct Internet-to-worker edge. The hardened twin adds a second example using a
 Both configurations require separate operational evidence for TLS, logging,
 backup and restore.
 
-The snapshots have placeholder images and no application runtime, credentials,
-or dependency manifests. The demo measures static configuration checks. It
-does not measure ownership authorization or advisory-based findings.
+The snapshots have placeholder images and no application runtime or dependency
+manifests. The baseline environment value is an unconsumed redaction sentinel.
+The demo measures static configuration checks. Ownership authorization and
+advisory-based findings are outside the demo's coverage.

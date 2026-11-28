@@ -16,6 +16,7 @@ from preaudit.discovery import discover
 from preaudit.llm import client
 from preaudit.models import Evidence, FactKind, Factors, Finding, Remediation, RunResult
 from preaudit.pipeline import run_audit
+from preaudit.privacy import redact
 
 TARGETS = Path(__file__).resolve().parents[1] / "targets"
 BASELINE = TARGETS / "souk-express"
@@ -147,6 +148,18 @@ def test_target_untouched(tmp_path: Path) -> None:
     result = run_audit(_settings(target, output))
     assert (output / result.manifest.run_id / "findings.json").is_file()
     assert _tree_digest(target) == before
+
+
+def test_demo_environment_sentinel_is_redacted(tmp_path: Path) -> None:
+    settings = _settings(BASELINE, tmp_path / "audit")
+    _require_discovery(settings)
+    scanned = discover(settings.target, settings)
+    key, value = scanned.raw_lines[".env"][1].split("=", 1)
+
+    result = redact(scanned)
+
+    assert result.files[".env"][1] == f"{key}=<REDACTED:password>"
+    assert value not in result.model_dump_json()
 
 
 def test_council_fake_llm(tmp_path: Path) -> None:
