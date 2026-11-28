@@ -95,3 +95,41 @@ def test_walker_classifies_compose(path: str, kind: str):
 ])
 def test_classify_ignores_other_files(path: str):
     assert classify(Path(path)) is None
+
+
+# ---------- yaml_lines (step 2) ----------
+
+from preaudit.discovery import yaml_lines as yl  # noqa: E402
+
+FIXTURE = Path(__file__).parent / "fixtures" / "core" / "shop"
+
+
+def test_yaml_ports_item_line_is_exact():
+    root = yl.load((FIXTURE / "docker-compose.yml").read_text(encoding="utf-8"))
+    ports = yl.get(root, "services", "db", "ports")
+    assert isinstance(ports, yl.SequenceNode)
+    item = yl.seq(ports)[0]
+    assert yl.line(item) == 31
+    assert yl.scalar(item) == "5432:5432"
+    assert yl.line(yl.get_key(yl.get(root, "services"), "db")) == 28
+
+
+def test_yaml_scalar_keeps_raw_text_not_sexagesimal():
+    root = yl.load("ports:\n  - 22:22\n")
+    assert yl.scalar(yl.seq(yl.get(root, "ports"))[0]) == "22:22"   # safe_load would give 1342
+
+
+def test_yaml_to_plain_and_missing_keys():
+    root = yl.load("a:\n  b: [1, 2]\n  c: {d: true}\n")
+    assert yl.to_plain(root) == {"a": {"b": [1, 2], "c": {"d": True}}}
+    assert yl.get(root, "a", "zzz") is None
+    assert yl.get(root, "a", "b", "c") is None
+    assert yl.load("") is None
+
+
+def test_yaml_merge_keys_followed():
+    text = "x: &base\n  restart: always\n  image: a\ny:\n  <<: *base\n  image: b\n"
+    root = yl.load(text)
+    assert yl.scalar(yl.get(root, "y", "image")) == "b"          # own key wins
+    assert yl.scalar(yl.get(root, "y", "restart")) == "always"   # merged key found
+    assert yl.line(yl.get(root, "y", "restart")) == 2            # line of the anchor's value
