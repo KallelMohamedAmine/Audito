@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# preaudit outputs and caches
+preaudit-out/
+.preaudit-cache/
+preaudit.toml
+
+# secrets (real ones never go in git)
+.env
+.env.*
+!targets/**/.env
+!targets/**/.env.*
+!benchmark/**/.env
+!benchmark/**/.env.*
+
+# source PDFs (ANCS documents are downloaded, not committed)
+*.pdf
+!docs/**/*.pdf
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
