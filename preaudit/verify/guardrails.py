@@ -9,8 +9,10 @@ from typing import Any
 
 from preaudit.config import (CRITICALITY_THRESHOLDS, DOMAIN_NAMES, SEVERITY_TOLERANCE, UNREACHABLE_S_CAP,
                              W_TABLE)
-from preaudit.models import (AuditContext, CandidateFinding, ControlRecord, CouncilRecord, Evidence, Factors,
-                             Finding, Remediation)
+import re
+
+from preaudit.models import (AuditContext, CandidateFinding, ControlRecord, CouncilRecord, Evidence, FactKind,
+                             Factors, Finding, Remediation)
 from preaudit.verify.citations import check, check_policy, closest, policy_files, text_in
 
 CODE_MATURITY_CAP = 2  # code alone evidences at most maturity 2 (FINAL_IDEA §6.3)
@@ -30,6 +32,37 @@ def criticality_of(risk: float) -> str:
         if risk >= threshold:
             return label
     return "Faible"
+
+
+REPO_EXPOSURE_NOTE = "reach cap not applied: repository-level exposure (8.12)"
+
+
+def repo_exposed(cand: CandidateFinding) -> bool:
+    """Committed secrets (detector family SEC) are exposed through the repository, not the network,
+    so the unreachable-node S cap does not apply to them (agreed with Swizzy/Kallel on PR #2)."""
+    return cand.detector_id.startswith("D-SEC-")
+
+
+NETWORK_FACT_KINDS = {FactKind.NETWORK, FactKind.SERVICE_NETWORK, FactKind.PORT_PUBLISHED}
+_NETWORK_LINE = re.compile(r"^\s*(-\s*)?[\"']?(networks?\s*:|internal\s*:\s*true|ports?\s*:|expose\s*:|"
+                           r"(127\.0\.0\.1|\[?::1\]?|localhost)\b)", re.I)
+
+
+def isolation_relevant(cand: CandidateFinding) -> bool:
+    """Same rule as the council (council/loop.py): isolation only mitigates network-relevant controls."""
+    try:
+        from preaudit.council.loop import network_isolation_relevant
+    except ImportError:  # council not importable: fall back to the same control set
+        return any(c in {"8.20", "8.22", "8.8", "8.2", "8.5"} for c in cand.candidate_controls)
+    return network_isolation_relevant(cand)
+
+
+def is_network_evidence(ev: Evidence, ctx: AuditContext) -> bool:
+    """A line that only proves network placement: a network/port fact, `internal: true`, a loopback bind…"""
+    for f in ctx.facts:
+        if f.kind in NETWORK_FACT_KINDS and f.evidence.file == ev.file and f.evidence.line == ev.line:
+            return True
+    return bool(_NETWORK_LINE.search(ev.snippet or ""))
 
 
 def verdict_of(m: float) -> str:
@@ -90,7 +123,9 @@ def finding_from_candidate(cand: CandidateFinding, ctx: AuditContext, apply_reac
     lo, hi = cand.severity_band
     s = (lo + hi) // 2
     s_reason = f"Midpoint of detector band ({lo}, {hi})."
-    if apply_reach_cap and not cand.reachable_from_internet and s > UNREACHABLE_S_CAP:
+    if apply_reach_cap and not cand.reachable_from_internet and s > UNREACHABLE_S_CAP and repo_exposed(cand):
+        notes.append(REPO_EXPOSURE_NOTE)
+    elif apply_reach_cap and not cand.reachable_from_internet and s > UNREACHABLE_S_CAP:
         notes.append(f"S clamped {s}→{UNREACHABLE_S_CAP} (unreachable)")
         s, s_reason = UNREACHABLE_S_CAP, s_reason + f" Capped at {UNREACHABLE_S_CAP}: node unreachable from Internet."
     w = W_TABLE.get(control, 1.0)
@@ -170,8 +205,11 @@ def verify(record: CouncilRecord, ctx: AuditContext, kb: Any = None) -> Finding:
     if s != f.S:
         notes.append(f"S clamped {f.S}→{s} (detector band {lo}–{hi} ±{SEVERITY_TOLERANCE})")
     if not cand.reachable_from_internet and s > UNREACHABLE_S_CAP:
-        notes.append(f"S clamped {s}→{UNREACHABLE_S_CAP} (unreachable)")
-        s = UNREACHABLE_S_CAP
+        if repo_exposed(cand):
+            notes.append(REPO_EXPOSURE_NOTE)
+        else:
+            notes.append(f"S clamped {s}→{UNREACHABLE_S_CAP} (unreachable)")
+            s = UNREACHABLE_S_CAP
     w = W_TABLE.get(control, 1.0)
     if w != f.W:
         notes.append(f"W {f.W}→{w} (fixed table, never model-chosen)")
@@ -182,6 +220,9 @@ def verify(record: CouncilRecord, ctx: AuditContext, kb: Any = None) -> Finding:
     elif m > 0.3 and d_ok and not d_config:
         notes.append(f"M capped {m}→0.3 (policy-only evidence)")
         m = 0.3
+    if m > 0 and d_config and not isolation_relevant(cand) and all(is_network_evidence(ev, ctx) for ev in d_config):
+        notes.append(f"M forced {m}→0.0 (network isolation is not a compensating control for {control})")
+        m = 0.0
     c = f.C
     if not a_config and c > 0.8:
         notes.append(f"C capped {c}→0.8 (no verified file:line evidence)")

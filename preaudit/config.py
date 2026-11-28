@@ -34,7 +34,7 @@ ALL_CONTROL_IDS: list[str] = (
     + [f"7.{i}" for i in range(1, 15)] + [f"8.{i}" for i in range(1, 35)]
 )
 # Fallback domain labels when the KB is absent or a record has a bare domain number.
-# 5, 7, 8 are copied from kb/controls.json; 6 is our label until the KB carries the full name.
+# All four are copied from kb/controls.json (Référentiel 3.1 domain names).
 DOMAIN_NAMES: dict[str, str] = {
     "5": "5. Contrôles de sécurité organisationnels",
     "6": "6. Contrôles de sécurité applicables aux personnes",
