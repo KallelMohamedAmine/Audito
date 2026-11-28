@@ -1,0 +1,18 @@
+target: invoice-desk-hardened
+hardened: true
+findings:
+  - control: "8.9"
+    node: "svc:billing"
+    file: docker-compose.yml
+    line: 4
+    kind: must_not_flag
+  - control: "8.2"
+    node: "svc:billing"
+    file: docker-compose.yml
+    line: 8
+    kind: must_not_flag
+  - control: "8.20"
+    node: "svc:billing"
+    file: docker-compose.yml
+    line: 6
+    kind: must_not_flag
