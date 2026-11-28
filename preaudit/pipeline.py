@@ -5,8 +5,9 @@ ARCHITECTURE §8 interface; until a real one is merged, its M0 stub answers inst
 """
 from __future__ import annotations
 
+import configparser
 import json
-import subprocess
+import re
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -28,15 +29,53 @@ from preaudit.verify import finding_from_candidate, verify
 Progress = Callable[[str], None]
 
 
+def _git_dir(target: Path) -> Path | None:
+    """The .git directory of the repo containing target (handles worktree/submodule 'gitdir:' files)."""
+    for d in [target, *target.parents]:
+        g = d / ".git"
+        if g.is_dir():
+            return g
+        if g.is_file():
+            text = g.read_text(encoding="utf-8", errors="replace").strip()
+            if text.startswith("gitdir:"):
+                p = Path(text[7:].strip())
+                return p if p.is_absolute() else (d / p).resolve()
+    return None
+
+
 def git_info(target: Path) -> tuple[str | None, str | None]:
-    """(remote url, commit hash) of the target, or (None, None) if it is not a git repo (FR-02)."""
-    def _git(*args: str) -> str | None:
-        try:
-            out = subprocess.run(["git", "-C", str(target), *args], capture_output=True, text=True, timeout=5)
-            return out.stdout.strip() or None if out.returncode == 0 else None
-        except (OSError, subprocess.SubprocessError):
-            return None
-    return _git("config", "--get", "remote.origin.url"), _git("rev-parse", "HEAD")
+    """(origin url, HEAD commit) of the target for the attestation log (FR-02), or (None, None).
+
+    Reads the .git files directly and never runs `git`: a hostile repository config (core.fsmonitor,
+    aliases, hooks…) could otherwise make the auditor execute code (ARCHITECTURE §15, NFR-09).
+    """
+    try:
+        g = _git_dir(Path(target).resolve())
+        if g is None:
+            return None, None
+        common = g
+        if (g / "commondir").is_file():  # linked worktree: config and refs live in the main .git
+            common = (g / (g / "commondir").read_text(encoding="utf-8").strip()).resolve()
+        cfg = configparser.ConfigParser(strict=False, interpolation=None)
+        cfg.read(common / "config", encoding="utf-8")
+        remote = cfg.get('remote "origin"', "url", fallback=None)
+        head = (g / "HEAD").read_text(encoding="utf-8").strip()
+        commit: str | None = head if re.fullmatch(r"[0-9a-f]{40,64}", head) else None
+        if head.startswith("ref:"):
+            ref = head[4:].strip()
+            for base in (g, common):
+                if (base / ref).is_file():
+                    commit = (base / ref).read_text(encoding="utf-8").strip()
+                    break
+            else:
+                packed = common / "packed-refs"
+                if packed.is_file():
+                    for line in packed.read_text(encoding="utf-8").splitlines():
+                        if line.endswith(" " + ref):
+                            commit = line.split()[0]
+        return remote, commit
+    except (OSError, configparser.Error, UnicodeDecodeError):
+        return None, None
 
 
 def _kb_version() -> str:
@@ -133,5 +172,5 @@ def run_audit(s: Settings, progress: Progress | None = None) -> RunResult:
         attack_paths=paths, transcripts={cid: rec.model_dump(mode="json") for cid, rec in records.items()},
     )
     say(f"⑩ outputs → {out_dir}")
-    write_outputs(result, out_dir, kb=kb)
+    write_outputs(result, out_dir, kb=kb, warnings=list(d.warnings))
     return result

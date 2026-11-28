@@ -68,3 +68,28 @@ def test_policy_controls_from_policy_chunks():
     facts = [Fact(kind=FactKind.POLICY_CHUNK, subject="policy:§1", attrs={"controls": ["8.13", "5.1"]}, evidence=ev),
              Fact(kind=FactKind.SERVICE, subject="svc:db", evidence=ev)]
     assert policy_controls(facts) == {"8.13", "5.1"}
+
+
+def test_git_info_reads_files_without_running_git(tmp_path):
+    from preaudit.pipeline import git_info
+
+    g = tmp_path / "repo" / ".git"
+    (g / "refs" / "heads").mkdir(parents=True)
+    (g / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+    (g / "refs" / "heads" / "main").write_text("a" * 40 + "\n", encoding="utf-8")
+    (g / "config").write_text('[core]\n\tfsmonitor = "calc.exe"\n[remote "origin"]\n\turl = https://example.invalid/r.git\n',
+                              encoding="utf-8")
+    (tmp_path / "repo" / "sub").mkdir()
+    assert git_info(tmp_path / "repo" / "sub") == ("https://example.invalid/r.git", "a" * 40)
+    assert git_info(tmp_path / "nothing") == (None, None)
+
+
+def test_stage_warnings_are_kept(tmp_path):
+    import json as _json
+
+    from preaudit.render import write_outputs
+    from tests.test_render import sample_result
+
+    write_outputs(sample_result(), tmp_path, warnings=["docker-compose.yml: bad YAML at line 3"])
+    assert _json.loads((tmp_path / "warnings.json").read_text(encoding="utf-8")) == ["docker-compose.yml: bad YAML at line 3"]
+    assert "bad YAML at line 3" in (tmp_path / "dashboard.html").read_text(encoding="utf-8")

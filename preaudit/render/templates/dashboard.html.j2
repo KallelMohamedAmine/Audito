@@ -96,6 +96,8 @@ ul.ver { padding-left: 18px; } ul.ver li.hit { background: var(--red-bg); color:
 .copy { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-weight: 600; }
 .diff-add { color: var(--green); } .diff-del { color: var(--red); } .diff-hunk { color: var(--blue); }
 .empty { color: var(--muted); font-style: italic; }
+.warnbar { margin: 12px 20px 0; padding: 8px 12px; border-radius: 8px; background: var(--amber-bg); color: var(--amber); font-size: 13px; }
+.warnbar summary { cursor: pointer; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -106,6 +108,7 @@ ul.ver { padding-left: 18px; } ul.ver li.hit { background: var(--red-bg); color:
   <span class="watermark" id="watermark">{{ watermark }}</span>
 </header>
 
+<div id="warn" class="warnbar" hidden></div>
 <main>
   <section class="left">
     <div class="card">
@@ -440,6 +443,10 @@ document.getElementById("d-close").onclick = () => { const d = document.getEleme
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("d-close").click(); });
 document.getElementById("lang").onclick = () => { LANG = LANG === "fr" ? "en" : "fr"; header(); counts(); table(); if (current) renderDrawer(); };
 
+if ((D.warnings || []).length) {
+  const w = document.getElementById("warn"); w.hidden = false;
+  w.innerHTML = `<details><summary>${D.warnings.length} warning(s) during the audit</summary><ul>${D.warnings.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+}
 header(); gauge(); counts(); coverage(); table(); graph();
 window.__preaudit = { data: D, open: openDrawer };
 })();

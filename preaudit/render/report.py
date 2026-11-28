@@ -150,7 +150,7 @@ def html_to_pdf(html: str, pdf_path: Path, watermark: str = WATERMARK_FR) -> Non
     doc.close()
 
 
-def write_reports(result: RunResult, out_dir: Path, kb: Any = None) -> list[str]:
+def write_reports(result: RunResult, out_dir: Path, kb: Any = None, warnings: list[str] | None = None) -> list[str]:
     out_dir = Path(out_dir)
     warnings: list[str] = []
     (out_dir / "rapport_preaudit_ANCS.fr.md").write_text(render_md(result, kb, "fr"), encoding="utf-8")

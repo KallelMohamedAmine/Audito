@@ -43,7 +43,7 @@ def control_texts(result: RunResult, kb: Any = None) -> dict[str, dict]:
     return out
 
 
-def build_data(result: RunResult, kb: Any = None) -> dict[str, Any]:
+def build_data(result: RunResult, kb: Any = None, warnings: list[str] | None = None) -> dict[str, Any]:
     controls = getattr(kb, "controls", None) or {}
     ids = list(controls) or ALL_CONTROL_IDS
     return {
@@ -60,17 +60,18 @@ def build_data(result: RunResult, kb: Any = None) -> dict[str, Any]:
         "control_ids": ids,
         "mvp_controls": MVP_CONTROLS,
         "domains": sorted({domain_of(c, kb) for c in ids}),
+        "warnings": list(warnings or []),
     }
 
 
-def render_dashboard(result: RunResult, kb: Any = None) -> str:
+def render_dashboard(result: RunResult, kb: Any = None, warnings: list[str] | None = None) -> str:
     js = VENDOR_JS.read_text(encoding="utf-8") if VENDOR_JS.is_file() else ""
     return env().get_template("dashboard.html.j2").render(
-        data=build_data(result, kb), cytoscape_js=js, product=PRODUCT_NAME,
+        data=build_data(result, kb, warnings), cytoscape_js=js, product=PRODUCT_NAME,
         run_id=result.manifest.run_id, watermark=WATERMARK_FR)
 
 
-def write_dashboard(result: RunResult, out_dir: Path, kb: Any = None) -> list[str]:
-    warnings = [] if VENDOR_JS.is_file() else ["cytoscape.min.js missing: dashboard graph will not draw"]
-    (Path(out_dir) / "dashboard.html").write_text(render_dashboard(result, kb), encoding="utf-8")
-    return warnings
+def write_dashboard(result: RunResult, out_dir: Path, kb: Any = None, warnings: list[str] | None = None) -> list[str]:
+    out = [] if VENDOR_JS.is_file() else ["cytoscape.min.js missing: dashboard graph will not draw"]
+    (Path(out_dir) / "dashboard.html").write_text(render_dashboard(result, kb, warnings), encoding="utf-8")
+    return out

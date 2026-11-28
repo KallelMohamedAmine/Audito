@@ -70,6 +70,19 @@ def print_summary(result: RunResult, out_dir: Path) -> None:
     console.print(f"[dim]{WATERMARK_EN}[/]")
 
 
+def print_warnings(out_dir: Path, limit: int = 5) -> None:
+    import json
+
+    try:
+        warnings = json.loads((out_dir / "warnings.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if warnings:
+        console.print(f"[yellow]{len(warnings)} warning(s)[/] (all in warnings.json and the dashboard):")
+        for w in warnings[:limit]:
+            console.print(f"  [yellow]•[/] {w}")
+
+
 @app.command()
 def run(
     target: Path = typer.Argument(..., exists=True, file_okay=False, help="Repository to audit (read-only)"),
@@ -96,6 +109,7 @@ def run(
         result = run_audit(s, progress=lambda msg: status.update(f"[bold]{msg}"))
     out_dir = Path(s.out_dir) / result.manifest.run_id
     print_summary(result, out_dir)
+    print_warnings(out_dir)
     _open(out_dir / "dashboard.html", open_browser and not s.ci)
     if s.ci and blocking(result.findings):
         console.print(f"[bold red]CI gate: {len(blocking(result.findings))} confirmed Critique/Élevée finding(s)[/]")
