@@ -1,0 +1,382 @@
+{
+  "findings": [
+    {
+      "finding_id": "F-001",
+      "fingerprint": "fp-dnet01-svc-db",
+      "detector_id": "D-NET-01",
+      "node_id": "svc:db",
+      "title": "Port de la base de données publié sur toutes les interfaces",
+      "ancs_control": "8.22",
+      "ancs_control_title": "Cloisonnement des réseaux",
+      "ancs_domain": "8. Mesures technologiques",
+      "failed_verification": "Vérifier que les réseaux sont cloisonnés selon les besoins de sécurité…",
+      "verdict": "CONFIRMED",
+      "factors": {
+        "S": 90,
+        "S_reason": "Customer database directly reachable; full data exposure if credentials leak.",
+        "W": 1.2,
+        "W_reason": "8.22 is a core segmentation control.",
+        "M": 0.0,
+        "M_reason": "Defender searched networks, nginx.conf and policy: no allowlist, no internal-only network.",
+        "C": 1.0,
+        "C_reason": "Exact line cited and confirmed by deterministic detector D-NET-01."
+      },
+      "risk_score": 100.0,
+      "criticality": "Critique",
+      "maturity_estimate": 0,
+      "evidence": [
+        {
+          "file": "docker-compose.yml",
+          "line": 31,
+          "snippet": "- \"5432:5432\""
+        }
+      ],
+      "defender_evidence": [],
+      "attack_path": [
+        "internet",
+        "svc:nginx",
+        "net:default",
+        "svc:db"
+      ],
+      "auditor_argument": "Database port published on all interfaces; reachable from the Internet node via path P-01; fails the segmentation check of 8.22.",
+      "defender_argument": "No compensating control found in config or policy. Conceding.",
+      "judge_summary_fr": "Votre base de données clients est joignable depuis Internet. Un auditeur relèvera une vulnérabilité au titre de 8.22.",
+      "judge_summary_en": "Your customer database is reachable from the Internet. An auditor will record this as a vulnerability under 8.22.",
+      "remediation": {
+        "summary": "Remove the public port mapping and attach db to an internal-only network.",
+        "proposed_patch": "--- a/docker-compose.yml\n+++ b/docker-compose.yml\n@@ -29,4 +29,4 @@\n-    ports:\n-      - \"5432:5432\"\n+    networks:\n+      - backend_internal",
+        "priority": "P1",
+        "effort_hj": 0.5
+      },
+      "rag_sources": [
+        {
+          "control": "8.22",
+          "section": "verifications"
+        },
+        {
+          "control": "8.20",
+          "section": "description"
+        }
+      ],
+      "verified": true,
+      "verifier_notes": [],
+      "reviewed_by_council": true,
+      "model_profile": "standard"
+    },
+    {
+      "finding_id": "F-002",
+      "fingerprint": "fp-ddep01-svc-worker",
+      "detector_id": "D-DEP-01",
+      "node_id": "svc:worker",
+      "title": "Bibliothèque vulnérable dans le worker",
+      "ancs_control": "8.8",
+      "ancs_control_title": "Gestion des vulnérabilités techniques",
+      "ancs_domain": "8. Mesures technologiques",
+      "failed_verification": "(fixture) texte de vérification à remplacer par celui du KB",
+      "verdict": "DISMISSED",
+      "factors": {
+        "S": 40,
+        "S_reason": "Known advisory in a worker dependency; node unreachable from Internet.",
+        "W": 1.2,
+        "W_reason": "8.8 is a core vulnerability-management control.",
+        "M": 1.0,
+        "M_reason": "Worker sits on an internal-only network and binds 127.0.0.1 only: no path from Internet.",
+        "C": 1.0,
+        "C_reason": "Exact dependency line cited."
+      },
+      "risk_score": 0.0,
+      "criticality": "Faible",
+      "maturity_estimate": 2,
+      "evidence": [
+        {
+          "file": "worker/requirements.txt",
+          "line": 2,
+          "snippet": "pyyaml==5.3"
+        }
+      ],
+      "defender_evidence": [
+        {
+          "file": "docker-compose.yml",
+          "line": 44,
+          "snippet": "- \"127.0.0.1:9000:9000\""
+        }
+      ],
+      "attack_path": [],
+      "auditor_argument": "The worker pins a library with a published advisory; this fails the vulnerability-management check of 8.8.",
+      "defender_argument": "The worker is bound to 127.0.0.1 and attached only to an internal network; graph search finds no path from Internet.",
+      "judge_summary_fr": "La bibliothèque est ancienne, mais le worker n'est pas joignable depuis Internet : faux positif écarté.",
+      "judge_summary_en": "The library is outdated, but the worker is not reachable from the Internet: false positive dismissed.",
+      "remediation": {
+        "summary": "Upgrade the library at the next maintenance window.",
+        "proposed_patch": "",
+        "priority": "P3",
+        "effort_hj": 0.25
+      },
+      "rag_sources": [
+        {
+          "control": "8.8",
+          "section": "verifications"
+        }
+      ],
+      "verified": true,
+      "verifier_notes": [
+        "S clamped 95→40 (unreachable)"
+      ],
+      "reviewed_by_council": true,
+      "model_profile": "standard"
+    },
+    {
+      "finding_id": "F-003",
+      "fingerprint": "fp-dlog01-svc-api",
+      "detector_id": "D-LOG-01",
+      "node_id": "svc:api",
+      "title": "Aucune configuration de journalisation",
+      "ancs_control": "8.15",
+      "ancs_control_title": "Journalisation",
+      "ancs_domain": "8. Mesures technologiques",
+      "failed_verification": "(fixture) texte de vérification à remplacer par celui du KB",
+      "verdict": "DOWNGRADED",
+      "factors": {
+        "S": 60,
+        "S_reason": "Without logs, incidents on the API cannot be investigated.",
+        "W": 1.0,
+        "W_reason": "8.15 is a secondary control in our table.",
+        "M": 0.3,
+        "M_reason": "Policy says logs are centralised, but no config proves it.",
+        "C": 0.8,
+        "C_reason": "Inferred from the absence of a logging section."
+      },
+      "risk_score": 33.6,
+      "criticality": "Moyenne",
+      "maturity_estimate": 1,
+      "evidence": [
+        {
+          "file": "docker-compose.yml",
+          "line": 12,
+          "snippet": "api:"
+        }
+      ],
+      "defender_evidence": [
+        {
+          "file": "docs/PSSI.md",
+          "line": 18,
+          "snippet": "Les journaux sont centralisés."
+        }
+      ],
+      "attack_path": [
+        "internet",
+        "svc:nginx",
+        "svc:api"
+      ],
+      "auditor_argument": "The api service declares no logging driver and no log volume; fails the logging check of 8.15.",
+      "defender_argument": "The policy states that logs are centralised. No matching config was found.",
+      "judge_summary_fr": "La politique annonce des journaux centralisés, mais aucune configuration ne le prouve.",
+      "judge_summary_en": "The policy claims logs are centralised, but no configuration proves it.",
+      "remediation": {
+        "summary": "Add a logging driver and persist logs to a dedicated volume.",
+        "proposed_patch": "",
+        "priority": "P2",
+        "effort_hj": 0.5
+      },
+      "rag_sources": [
+        {
+          "control": "8.15",
+          "section": "verifications"
+        }
+      ],
+      "verified": true,
+      "verifier_notes": [
+        "M capped 0.5→0.3 (policy-only evidence)"
+      ],
+      "reviewed_by_council": true,
+      "model_profile": "standard"
+    },
+    {
+      "finding_id": "F-004",
+      "fingerprint": "fp-dcfg02-svc-redis",
+      "detector_id": "D-CFG-02",
+      "node_id": "svc:redis",
+      "title": "Image non figée (tag latest)",
+      "ancs_control": "8.9",
+      "ancs_control_title": "Gestion des configurations",
+      "ancs_domain": "8. Mesures technologiques",
+      "failed_verification": "(fixture) texte de vérification à remplacer par celui du KB",
+      "verdict": "CONFIRMED",
+      "factors": {
+        "S": 25,
+        "S_reason": "Midpoint of detector band (15, 35).",
+        "W": 1.0,
+        "W_reason": "W_TABLE[8.9]",
+        "M": 0.0,
+        "M_reason": "Not reviewed by the council.",
+        "C": 1.0,
+        "C_reason": "Deterministic detector evidence."
+      },
+      "risk_score": 25.0,
+      "criticality": "Moyenne",
+      "maturity_estimate": 1,
+      "evidence": [
+        {
+          "file": "docker-compose.yml",
+          "line": 22,
+          "snippet": "image: redis:latest"
+        }
+      ],
+      "defender_evidence": [],
+      "attack_path": [],
+      "auditor_argument": "",
+      "defender_argument": "",
+      "judge_summary_fr": "L'image redis utilise le tag latest : la version déployée n'est pas maîtrisée.",
+      "judge_summary_en": "The redis image uses the latest tag: the deployed version is not controlled.",
+      "remediation": {
+        "summary": "Pin the image to an explicit version tag.",
+        "proposed_patch": "",
+        "priority": "P3",
+        "effort_hj": 0.1
+      },
+      "rag_sources": [],
+      "verified": true,
+      "verifier_notes": [
+        "templated (below council severity gate)"
+      ],
+      "reviewed_by_council": false,
+      "model_profile": "standard"
+    }
+  ],
+  "scoreboard": {
+    "readiness_pct": 92.86,
+    "readiness_by_domain": {
+      "8. Mesures technologiques": 92.86
+    },
+    "maturity": {
+      "8.2": 2,
+      "8.5": 2,
+      "8.8": 2,
+      "8.12": 2,
+      "8.13": 2,
+      "8.20": 2,
+      "8.22": 0,
+      "8.24": 2,
+      "8.28": 2,
+      "8.6": 2,
+      "8.9": 1,
+      "8.14": 2,
+      "8.15": 1,
+      "8.31": 2
+    },
+    "maturity_notes": {
+      "8.2": "≥ 3 requires documentary evidence",
+      "8.5": "≥ 3 requires documentary evidence",
+      "8.8": "≥ 3 requires documentary evidence",
+      "8.12": "≥ 3 requires documentary evidence",
+      "8.13": "≥ 3 requires documentary evidence",
+      "8.20": "≥ 3 requires documentary evidence",
+      "8.24": "≥ 3 requires documentary evidence",
+      "8.28": "≥ 3 requires documentary evidence",
+      "8.6": "≥ 3 requires documentary evidence",
+      "8.14": "≥ 3 requires documentary evidence",
+      "8.31": "≥ 3 requires documentary evidence"
+    },
+    "coverage": {
+      "5.1": "requires_onsite",
+      "5.2": "requires_onsite",
+      "5.3": "requires_onsite",
+      "5.4": "requires_onsite",
+      "5.5": "requires_onsite",
+      "5.6": "requires_onsite",
+      "5.7": "requires_onsite",
+      "5.8": "requires_onsite",
+      "5.9": "requires_onsite",
+      "5.10": "requires_onsite",
+      "5.11": "requires_onsite",
+      "5.12": "requires_onsite",
+      "5.13": "requires_onsite",
+      "5.14": "requires_onsite",
+      "5.15": "requires_onsite",
+      "5.16": "requires_onsite",
+      "5.17": "requires_onsite",
+      "5.18": "requires_onsite",
+      "5.19": "requires_onsite",
+      "5.20": "requires_onsite",
+      "5.21": "requires_onsite",
+      "5.22": "requires_onsite",
+      "5.23": "requires_onsite",
+      "5.24": "requires_onsite",
+      "5.25": "requires_onsite",
+      "5.26": "requires_onsite",
+      "5.27": "requires_onsite",
+      "5.28": "requires_onsite",
+      "5.29": "requires_onsite",
+      "5.30": "requires_onsite",
+      "5.31": "requires_onsite",
+      "5.32": "requires_onsite",
+      "5.33": "requires_onsite",
+      "5.34": "requires_onsite",
+      "5.35": "requires_onsite",
+      "5.36": "requires_onsite",
+      "5.37": "requires_onsite",
+      "6.1": "requires_onsite",
+      "6.2": "requires_onsite",
+      "6.3": "requires_onsite",
+      "6.4": "requires_onsite",
+      "6.5": "requires_onsite",
+      "6.6": "requires_onsite",
+      "6.7": "requires_onsite",
+      "6.8": "requires_onsite",
+      "7.1": "requires_onsite",
+      "7.2": "requires_onsite",
+      "7.3": "requires_onsite",
+      "7.4": "requires_onsite",
+      "7.5": "requires_onsite",
+      "7.6": "requires_onsite",
+      "7.7": "requires_onsite",
+      "7.8": "requires_onsite",
+      "7.9": "requires_onsite",
+      "7.10": "requires_onsite",
+      "7.11": "requires_onsite",
+      "7.12": "requires_onsite",
+      "7.13": "requires_onsite",
+      "7.14": "requires_onsite",
+      "8.1": "requires_onsite",
+      "8.2": "assessed_code",
+      "8.3": "requires_onsite",
+      "8.4": "requires_onsite",
+      "8.5": "assessed_code",
+      "8.6": "assessed_code",
+      "8.7": "requires_onsite",
+      "8.8": "assessed_code",
+      "8.9": "assessed_code",
+      "8.10": "requires_onsite",
+      "8.11": "requires_onsite",
+      "8.12": "assessed_code",
+      "8.13": "assessed_code",
+      "8.14": "assessed_code",
+      "8.15": "assessed_code",
+      "8.16": "requires_onsite",
+      "8.17": "requires_onsite",
+      "8.18": "requires_onsite",
+      "8.19": "requires_onsite",
+      "8.20": "assessed_code",
+      "8.21": "requires_onsite",
+      "8.22": "assessed_code",
+      "8.23": "requires_onsite",
+      "8.24": "assessed_code",
+      "8.25": "requires_onsite",
+      "8.26": "requires_onsite",
+      "8.27": "requires_onsite",
+      "8.28": "assessed_code",
+      "8.29": "requires_onsite",
+      "8.30": "requires_onsite",
+      "8.31": "assessed_code",
+      "8.32": "requires_onsite",
+      "8.33": "requires_onsite",
+      "8.34": "requires_onsite"
+    },
+    "counts": {
+      "Critique": 1,
+      "Élevée": 0,
+      "Moyenne": 2,
+      "Faible": 1
+    }
+  }
+}
