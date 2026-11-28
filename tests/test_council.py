@@ -117,3 +117,10 @@ def test_prompts_carry_injection_guard_and_data_tags(tmp_path):
     assert "<evidence>" in user and "<ancs_controls>" in user and "8.22" in user
     jmsgs = roles.judge(c, None, None, ctx.retriever.context_for(c, "judge"))
     assert "Pratique inexistante" in jmsgs[1]["content"]
+
+
+def test_fake_auditor_quotes_real_kb_verification(tmp_path):
+    with use_fake_llm():
+        rec = judge_candidate(make_cand(True), make_ctx(tmp_path))
+    kb = KB.load(KB_DIR)
+    assert rec.auditor.failed_verification in kb.controls["8.20"].verifications
