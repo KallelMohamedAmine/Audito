@@ -530,3 +530,69 @@ def test_js_routes_eval_sql():
     assert [f.evidence.line for f in _of(facts, FactKind.DANGEROUS_CALL)] == [7]
     assert [(f.evidence.line, f.attrs["form"]) for f in _of(facts, FactKind.SQL_CONCAT)] == \
         [(8, "template"), (9, "concat")]
+
+
+# ---------- discover() end to end (step 15) ----------
+
+import shutil  # noqa: E402
+
+from preaudit.config import Settings  # noqa: E402
+from preaudit.discovery import discover  # noqa: E402
+
+SHOP_ENV = "# fake values for tests only\nSECRET_KEY=changeme\nDB_PASSWORD=souk123\nDEBUG=True\n"
+
+
+def make_shop(tmp_path: Path) -> Path:
+    """Copy the fixture stack to tmp_path and add its (gitignored) .env at runtime."""
+    root = tmp_path / "shop"
+    shutil.copytree(FIXTURE, root)
+    (root / ".env").write_text(SHOP_ENV, encoding="utf-8")
+    return root
+
+
+def test_discover_fixture_links_files_to_services(tmp_path: Path):
+    root = make_shop(tmp_path)
+    r = discover(root, Settings(target=root))
+    assert r.warnings == []
+    assert {"docker-compose.yml", "api/app.py", "api/Dockerfile", "nginx/nginx.conf", ".env"} <= set(r.files)
+    by = lambda kind: [f for f in r.facts if f.kind == kind]  # noqa: E731
+    (api_user,) = [f for f in by(FactKind.USER) if f.subject == "svc:api"]
+    assert api_user.attrs["has_user"] is False and api_user.evidence.file == "api/Dockerfile"
+    assert {f.subject for f in by(FactKind.LISTEN)} == {"svc:nginx"}
+    deps = {(f.attrs["name"], tuple(f.attrs["services"])) for f in by(FactKind.DEPENDENCY)}
+    assert ("flask", ("svc:api",)) in deps and ("pyyaml", ("svc:worker",)) in deps
+    routes = [f for f in by(FactKind.ROUTE)]
+    assert routes and all(f.attrs["services"] == ["svc:api"] for f in routes)
+    env = [f for f in by(FactKind.ENV_VAR) if f.evidence.file == ".env"]
+    assert env and all(f.subject == "svc:api" for f in env)
+    assert all(f.attrs["locked"] is False for f in by(FactKind.DEPENDENCY))
+    for f in r.facts:  # exact lines everywhere
+        assert f.evidence.snippet == r.raw_lines[f.evidence.file][f.evidence.line - 1].strip()
+
+
+def test_discover_without_compose_uses_implicit_app(tmp_path: Path):
+    (tmp_path / "app.py").write_text("@app.route('/admin')\ndef a():\n    pass\n", encoding="utf-8")
+    (tmp_path / "requirements.txt").write_text("flask==2.0.1\n", encoding="utf-8")
+    (tmp_path / "poetry.lock").write_text("", encoding="utf-8")
+    r = discover(tmp_path)
+    (route,) = [f for f in r.facts if f.kind == FactKind.ROUTE]
+    assert route.attrs["services"] == ["svc:app"] and route.attrs["implicit_app"] is True
+    (dep,) = [f for f in r.facts if f.kind == FactKind.DEPENDENCY]
+    assert dep.attrs["locked"] is True
+
+
+def test_discover_never_crashes_on_bad_files(tmp_path: Path):
+    (tmp_path / "docker-compose.yml").write_text("services: [\n", encoding="utf-8")
+    (tmp_path / "bad.py").write_text("def (:\n", encoding="utf-8")
+    (tmp_path / "package.json").write_text("{nope", encoding="utf-8")
+    r = discover(tmp_path)
+    assert r.facts == [] and len(r.warnings) == 3
+
+
+def test_discover_backup_script(tmp_path: Path):
+    (tmp_path / "docker-compose.yml").write_text("services:\n  db:\n    image: postgres:16\n", encoding="utf-8")
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "nightly.sh").write_text("#!/bin/sh\npg_dump -h db shop > /backups/x.sql\n", encoding="utf-8")
+    r = discover(tmp_path)
+    (bk,) = [f for f in r.facts if f.kind == FactKind.BACKUP_JOB]
+    assert bk.evidence.file == "scripts/nightly.sh" and bk.evidence.line == 2 and bk.attrs["how"] == "pg_dump"
