@@ -24,6 +24,23 @@ MVP_CONTROLS: list[str] = list(W_TABLE)
 CRITICALITY_THRESHOLDS = [(75, "Critique"), (50, "Élevée"), (25, "Moyenne"), (0, "Faible")]
 UNREACHABLE_S_CAP = 40
 SEVERITY_TOLERANCE = 15
+CRITICAL_LEVELS = ("Critique", "Élevée")  # what blocks readiness and fails --ci
+WATERMARK_FR = "Pré-audit — ne remplace pas l'audit réglementaire"
+WATERMARK_EN = "Pre-audit — does not replace the regulatory audit"
+
+# All 93 Référentiel 3.1 control ids (37 / 8 / 14 / 34). Used for the coverage map when the KB is absent.
+ALL_CONTROL_IDS: list[str] = (
+    [f"5.{i}" for i in range(1, 38)] + [f"6.{i}" for i in range(1, 9)]
+    + [f"7.{i}" for i in range(1, 15)] + [f"8.{i}" for i in range(1, 35)]
+)
+# Fallback domain labels when the KB is absent or a record has a bare domain number.
+# 5, 7, 8 are copied from kb/controls.json; 6 is our label until the KB carries the full name.
+DOMAIN_NAMES: dict[str, str] = {
+    "5": "5. Contrôles de sécurité organisationnels",
+    "6": "6. Contrôles de sécurité applicables aux personnes",
+    "7": "7. Contrôles de sécurité physique",
+    "8": "8. Contrôles de sécurité technologiques",
+}
 
 # Model profiles (FINAL_IDEA.md §5.1). Kallel fills the exact tags after measuring (TASKS.md §5.3 step 0).
 PROFILES: dict[str, dict[str, str]] = {

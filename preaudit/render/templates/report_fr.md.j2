@@ -1,1 +1,151 @@
-{# TODO (Louay): report_fr.md.j2 — see TASKS.md §6.3 #}
+# Rapport de pré-audit de sécurité — {{ target }}
+
+> **{{ watermark_fr }}.** Ce document est produit automatiquement par {{ product }} à partir du code et de la configuration du dépôt. Il prépare l'audit réglementaire prévu par le décret-loi n° 2023-17 (art. 7) et ne remplace pas l'audit réalisé par un expert habilité.
+
+| Élément | Valeur |
+|---|---|
+| Cible auditée | `{{ m.target_root | md }}` |
+| Exécution | {{ m.run_id }} ({{ date }}) |
+| Dépôt git | {{ (m.git_remote or "—") | md }} @ {{ (m.git_commit or "—")[:12] }} |
+| Attestation de propriété | {{ "oui" if m.attested_by_user else "non" }} |
+| Profil / mode | {{ m.profile }} / {{ m.mode }} |
+| Référentiel | ANCS Référentiel d'Audit v3.1 · structure du Modèle de Rapport v2.1 |
+| Base de connaissances | {{ m.kb_version or "—" }} |
+
+---
+
+## 8. Synthèse
+
+- **Préparation ANCS : {{ "%.0f" % board.readiness_pct }} %** des {{ n_code }} contrôles évalués à partir du code ne présentent aucun constat Critique/Élevée confirmé.
+- Constats retenus : **{{ live | length }}** ({{ board.counts.get("Critique", 0) }} Critique, {{ board.counts.get("Élevée", 0) }} Élevée, {{ board.counts.get("Moyenne", 0) }} Moyenne, {{ board.counts.get("Faible", 0) }} Faible).
+- Faux positifs écartés par le défenseur : **{{ dismissed | length }}** (conservés en §9.3 avec leur justification).
+- Constats non vérifiés (citation invalide), exclus du score : **{{ unverified | length }}**.
+- Constats revus par le conseil IA (auditeur · défenseur · juge) : {{ council_reviewed }}.
+- **Couverture :** {{ n_code }} contrôles sur {{ n_total }} évalués à partir du code{% if n_policy %}, {{ n_policy }} à partir de la politique{% endif %} ; **{{ n_onsite }} exigent un audit sur site** (aspects organisationnels, personnes, sécurité physique). Un score élevé ne signifie donc pas la conformité.
+{% if blocking %}
+
+**Points bloquants à traiter en priorité :**
+{% for f in blocking %}
+- **{{ ref[f.finding_id] }}** · {{ f.criticality }} · {{ f.ancs_control }} {{ f.ancs_control_title }} — {{ f.judge_summary_fr }}
+{% endfor %}
+{% endif %}
+
+---
+
+## 9. Résultats par domaine
+{% for d in domains %}
+
+### {{ d.name }}
+
+#### 9.1 Bonnes pratiques constatées
+
+{% if d.good %}{% for c in d.good %}- {{ c.id }} {{ c.title }} : aucun constat dans le code analysé.
+{% endfor %}{% else %}_Aucune._
+{% endif %}
+
+#### 9.2 Vulnérabilités
+{% if not d.vulns %}
+
+_Aucune vulnérabilité retenue._
+{% endif %}
+{% for f in d.vulns %}
+
+**Fiche de vulnérabilité {{ ref[f.finding_id] }}**
+
+| Champ | Contenu |
+|---|---|
+| Référence de la vulnérabilité | {{ ref[f.finding_id] }} · ANCS {{ f.ancs_control }} {{ f.ancs_control_title | md }} · détecteur {{ f.detector_id }} |
+| Description | {{ f.title | md }}. {{ f.judge_summary_fr | md }} |
+| Vérification non satisfaite | {{ (f.failed_verification or "—") | md }} |
+| Criticité | **{{ f.criticality }}** (risque {{ "%.1f" % f.risk_score }} = min(100, {{ f.factors.S }} × {{ f.factors.W }} × (1 − {{ f.factors.M }}) × {{ f.factors.C }})) · verdict {{ f.verdict }} |
+| Preuve(s) d'audit | {% for e in f.evidence %}`{{ e.file }}:{{ e.line }}` `{{ e.snippet | md }}`{% if not loop.last %}<br>{% endif %}{% endfor %} |
+| Composante(s) du SI impactée(s) | `{{ f.node_id }}`{% if f.attack_path %} · chemin : {{ f.attack_path | join(" → ") }}{% endif %} |
+| Recommandation | {{ f.remediation.summary | md }} (priorité {{ f.remediation.priority }}, {{ f.remediation.effort_hj }} H/J) |
+{% if f.remediation.proposed_patch %}
+
+Correctif proposé (non appliqué par l'outil) :
+
+```diff
+{{ f.remediation.proposed_patch }}
+```
+{% endif %}
+{% if f.verifier_notes %}
+
+_Contrôles du vérificateur : {{ f.verifier_notes | join(" ; ") }}._
+{% endif %}
+{% endfor %}
+{% endfor %}
+
+### 9.3 Faux positifs écartés
+{% if dismissed %}
+
+| Constat | Composant | Contrôle | Justification du défenseur | Preuve |
+|---|---|---|---|---|
+{% for f in dismissed %}| {{ f.title | md }} | `{{ f.node_id }}` | {{ f.ancs_control }} | {{ (f.defender_argument or f.factors.M_reason) | md }} | {% for e in f.defender_evidence %}`{{ e.file }}:{{ e.line }}`{% if not loop.last %}, {% endif %}{% endfor %} |
+{% endfor %}
+{% else %}
+
+_Aucun._
+{% endif %}
+{% if unverified %}
+
+### 9.4 Constats non vérifiés (exclus du score)
+
+| Constat | Composant | Raison |
+|---|---|---|
+{% for f in unverified %}| {{ f.title | md }} | `{{ f.node_id }}` | {{ f.verifier_notes | join(" ; ") | md }} |
+{% endfor %}
+{% endif %}
+
+---
+
+## 10. Scénarios de risque
+{% if scenarios %}
+
+| Scénario | Description (chemin depuis Internet) | Vulnérabilité(s) | Composante(s) | Impact | Complexité d'exploitation | Gravité | Recommandation |
+|---|---|---|---|---|---|---|---|
+{% for s in scenarios %}| {{ s.id }} | {{ s.path | md }} | {{ s.refs | join(", ") }} | {{ s.components | join(", ") }} | {{ s.impact_fr | md }} | {{ s.complexity_fr }} ({{ s.hops }} sauts) | {{ s.gravity }} | {{ s.recommendation | md }} |
+{% endfor %}
+
+_Complexité d'exploitation estimée par le nombre de sauts du chemin (notre convention)._
+{% else %}
+
+_Aucun chemin d'attaque depuis Internet n'atteint un constat retenu._
+{% endif %}
+
+---
+
+## 11. Plan d'action (Annexe 9)
+{% if actions %}
+
+| Réf. | Projet | Action | Priorité | Responsable | Charge H/J | Planification |
+|---|---|---|---|---|---|---|
+{% for a in actions %}| {{ a.ref }} | {{ a.project | md }} | {{ a.action | md }} | {{ a.priority }} | à désigner | {{ a.effort }} | {{ a.plan_fr }} |
+{% endfor %}
+
+_Planification indicative, calée sur le délai d'un an de l'art. 25 du décret-loi 2023-17 pour mettre en œuvre les recommandations._
+{% else %}
+
+_Aucune action requise sur le périmètre évalué._
+{% endif %}
+
+---
+
+## Annexe 6 — État de maturité de la sécurité (contrôles évalués)
+
+| Contrôle | Intitulé | Niveau | Libellé | Remarque |
+|---|---|---|---|---|
+{% for r in maturity %}| {{ r.id }} | {{ r.title | md }} | {{ r.level if r.level is not none else "N/A" }} | {{ r.label | md }} | {{ r.note | md }} |
+{% endfor %}
+
+_À partir du seul code, le niveau est plafonné à 2 ; les niveaux 3 à 5 exigent des preuves documentaires._
+
+---
+
+## Méthode et limites
+
+- Risque = min(100, S × W × (1 − M) × C). S = sévérité technique, bornée par la règle du détecteur (± 15) et plafonnée à 40 si le composant n'est pas joignable depuis Internet ; W = poids réglementaire (1,2 pour les contrôles « cœur », 1,0 sinon — **notre choix documenté**, pas une catégorie ANCS) ; M = atténuation prouvée par le défenseur ; C = confiance dans la preuve.
+- Le verdict (CONFIRMED / DOWNGRADED / DISMISSED) et la criticité sont recalculés par le code ; le verdict du modèle n'est qu'indicatif. Toute citation de ligne ou de contrôle introuvable est rejetée.
+- Les seuils de criticité (75 / 50 / 25) sont notre convention : le Modèle 2.1 définit le champ « Criticité » sans en fixer les niveaux.
+- L'outil ne modifie jamais le dépôt ; chaque correctif est proposé et doit être appliqué par un humain, puis vérifié par une nouvelle exécution (`preaudit compare`).
+- Limites connues : la logique métier (p. ex. contrôle d'accès objet / IDOR) n'est pas visible dans la configuration ; les contrôles organisationnels, humains et physiques exigent l'audit sur site.
