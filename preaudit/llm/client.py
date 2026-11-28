@@ -176,7 +176,7 @@ class FakeLLM:
 
     @staticmethod
     def _mitigation(cand: dict, tools: list) -> dict | None:
-        if cand.get("reachable_from_internet", True):
+        if cand.get("reachable_from_internet", True) or not cand.get("network_isolation_can_mitigate", True):
             return None
         for result in tools:
             for ev in (result.get("result") or []) if isinstance(result, dict) else []:

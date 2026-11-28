@@ -138,3 +138,16 @@ def test_search_hits_tagged_with_owner_service(tmp_path):
     hit = next(r for r in rec.tool_results if r["tool"] == "search_config" and r["result"])
     assert hit["result"][0]["belongs_to"] == "svc:worker"
     assert "NOT evidence for svc:redis" in hit["summary"]
+
+
+def test_isolation_is_not_a_mitigation_for_logging(tmp_path):
+    from preaudit.council.loop import baseline_queries, network_isolation_relevant
+    log = make_cand(False, ("8.15",), "svc:api", (35, 50))
+    log = log.model_copy(update={"detector_id": "D-LOG-01"})
+    assert not network_isolation_relevant(log)
+    assert not any(q["tool"] in ("find_paths", "neighbors") for q in baseline_queries(log))
+    with use_fake_llm():
+        rec = judge_candidate(log, make_ctx(tmp_path))
+    assert rec.defender.concedes and rec.judge.factors.M == 0.0
+    user = roles.judge(log, None, None, make_ctx(tmp_path).retriever.context_for(log, "judge"))[1]["content"]
+    assert '"network_isolation_can_mitigate": false' in user

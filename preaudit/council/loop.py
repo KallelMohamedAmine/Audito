@@ -40,9 +40,24 @@ MITIGATION_KEYWORDS: dict[str, list[str]] = {
 }
 
 
+# Controls where network isolation (no internet path, loopback bind, internal network) can
+# reduce the risk. For every other control (logging, capacity, backups, config hygiene,
+# secrets, crypto, secure coding...) isolation is NOT a compensating control.
+# Measured 28/11 on benchmark/dev: without this rule the 4B Defender "mitigated" missing
+# logging/limits/restart with `networks: [private_plane]` and the council lost 8/12 TPs.
+NETWORK_RELEVANT_CONTROLS = {"8.20", "8.22", "8.8", "8.2", "8.5"}
+NETWORK_FAMILIES = {"NET", "DEP", "PRIV", "AUTH"}
+
+
+def network_isolation_relevant(cand: CandidateFinding) -> bool:
+    return any(c in NETWORK_RELEVANT_CONTROLS for c in cand.candidate_controls)
+
+
 def baseline_queries(cand: CandidateFinding) -> list[dict]:
     family = cand.detector_id.split("-")[1] if cand.detector_id.count("-") >= 2 else ""
-    queries = [{"tool": "find_paths", "arg": cand.node_id}, {"tool": "neighbors", "arg": cand.node_id}]
+    queries: list[dict] = []
+    if family in NETWORK_FAMILIES and network_isolation_relevant(cand):
+        queries += [{"tool": "find_paths", "arg": cand.node_id}, {"tool": "neighbors", "arg": cand.node_id}]
     queries += [{"tool": "search_config", "arg": k} for k in MITIGATION_KEYWORDS.get(family, [])]
     return queries
 
