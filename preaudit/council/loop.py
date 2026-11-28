@@ -10,6 +10,8 @@ and Louay's verifier turns it into a templated (unreviewed) finding.
 """
 from __future__ import annotations
 
+import os
+
 from preaudit.council import roles
 from preaudit.llm.client import LLMStats, LLMUnavailable, complete
 from preaudit.models import (AuditContext, AuditorOutput, CandidateFinding, CouncilRecord, DefenderOutput,
@@ -17,6 +19,32 @@ from preaudit.models import (AuditContext, AuditorOutput, CandidateFinding, Coun
 
 ALLOWED_TOOLS = {"find_paths", "neighbors", "search_config", "search_policy"}
 MAX_QUERIES = 4
+FAST_DEFENDER_ENV = "PREAUDIT_FAST_DEFENDER"  # =1: skip the LLM plan call, baseline queries only (3 calls)
+
+# Deterministic searches always run for the Defender (cheap, and small models forget them).
+# Keyed by detector family (the part after "D-" and before the number).
+MITIGATION_KEYWORDS: dict[str, list[str]] = {
+    "NET": ["127.0.0.1", "internal: true"],
+    "DEP": ["127.0.0.1", "internal: true"],
+    "PRIV": ["user:", "USER "],
+    "AUTH": ["login_required", "jwt_required"],
+    "SEC": [".gitignore", "secrets:"],
+    "CFG": ["DEBUG=False", "debug=False"],
+    "CAP": ["limits:"],
+    "RED": ["restart:", "healthcheck:"],
+    "BAK": ["pg_dump", "backup"],
+    "LOG": ["logging", "basicConfig"],
+    "CRY": ["bcrypt", "argon2"],
+    "CODE": ["%s", "?"],
+    "ENV": ["prod", "production"],
+}
+
+
+def baseline_queries(cand: CandidateFinding) -> list[dict]:
+    family = cand.detector_id.split("-")[1] if cand.detector_id.count("-") >= 2 else ""
+    queries = [{"tool": "find_paths", "arg": cand.node_id}, {"tool": "neighbors", "arg": cand.node_id}]
+    queries += [{"tool": "search_config", "arg": k} for k in MITIGATION_KEYWORDS.get(family, [])]
+    return queries
 
 
 def _context(ctx: AuditContext, cand: CandidateFinding, role: str) -> RetrievedContext:
@@ -25,13 +53,23 @@ def _context(ctx: AuditContext, cand: CandidateFinding, role: str) -> RetrievedC
     return ctx.retriever.context_for(cand, role)
 
 
-def _clean_queries(q: DefenderQueries) -> list[dict]:
+def _clean_queries(q: DefenderQueries, has_policy: bool = True) -> list[dict]:
     out = []
     for item in q.queries:
         tool, arg = str(item.get("tool", "")), str(item.get("arg", ""))[:200]
-        if tool in ALLOWED_TOOLS and arg:
+        if tool in ALLOWED_TOOLS and arg and (has_policy or tool != "search_policy"):
             out.append({"tool": tool, "arg": arg})
     return out[:MAX_QUERIES]
+
+
+def _dedupe(queries: list[dict]) -> list[dict]:
+    seen, out = set(), []
+    for q in queries:
+        key = (q["tool"], q["arg"])
+        if key not in seen:
+            seen.add(key)
+            out.append(q)
+    return out
 
 
 def _run_tools(ctx: AuditContext, queries: list[dict]) -> list[dict]:
@@ -60,9 +98,13 @@ def judge_candidate(cand: CandidateFinding, ctx: AuditContext, mode: str = "coun
             j_ctx = _context(ctx, cand, "judge")
             rec.contexts = {"auditor": a_ctx, "defender": d_ctx, "judge": j_ctx}
             rec.auditor = complete("auditor", roles.auditor(cand, a_ctx, paths), AuditorOutput, s, 350, stats)
-            plan = complete("defender", roles.defender_plan(cand, rec.auditor, d_ctx), DefenderQueries, s, 200, stats)
-            rec.defender_queries = DefenderQueries(queries=_clean_queries(plan))
-            rec.tool_results = _run_tools(ctx, rec.defender_queries.queries)
+            planned: list[dict] = []
+            if os.environ.get(FAST_DEFENDER_ENV, "") not in ("1", "true", "yes"):
+                plan = complete("defender", roles.defender_plan(cand, rec.auditor, d_ctx), DefenderQueries, s, 200, stats)
+                planned = _clean_queries(plan, has_policy=bool(d_ctx.policy_chunks))
+            queries = _dedupe(baseline_queries(cand) + planned)
+            rec.defender_queries = DefenderQueries.model_construct(queries=queries)
+            rec.tool_results = _run_tools(ctx, queries)
             rec.defender = complete("defender", roles.defender_argue(cand, rec.auditor, rec.tool_results, d_ctx),
                                     DefenderOutput, s, 350, stats)
             rec.judge = complete("judge", roles.judge(cand, rec.auditor, rec.defender, j_ctx), JudgeOutput, s, 600, stats)

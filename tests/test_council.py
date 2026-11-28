@@ -89,8 +89,23 @@ def test_disallowed_tools_are_filtered(tmp_path):
 
     with use_fake_llm(SneakyFake()):
         rec = judge_candidate(make_cand(True), ctx)
-    assert [q["tool"] for q in ctx.tools.seen] == ["neighbors"]
-    assert rec.defender_queries.queries == [{"tool": "neighbors", "arg": "svc:db"}]
+    tools = [q["tool"] for q in ctx.tools.seen]
+    assert "shell" not in tools
+    assert tools.count("neighbors") == 1  # model query deduplicated with the baseline one
+    assert {"tool": "find_paths", "arg": "svc:db"} in rec.defender_queries.queries
+
+
+def test_baseline_queries_per_family():
+    from preaudit.council.loop import baseline_queries
+    q = baseline_queries(make_cand(False, ("8.8",), "svc:worker"))
+    assert {"tool": "search_config", "arg": "127.0.0.1"} in q and q[0] == {"tool": "find_paths", "arg": "svc:worker"}
+
+
+def test_fast_defender_skips_plan_call(tmp_path, monkeypatch):
+    monkeypatch.setenv("PREAUDIT_FAST_DEFENDER", "1")
+    with use_fake_llm():
+        rec = judge_candidate(make_cand(True), make_ctx(tmp_path))
+    assert rec.llm_calls == 3 and rec.reviewed_by_council
 
 
 def test_prompts_carry_injection_guard_and_data_tags(tmp_path):

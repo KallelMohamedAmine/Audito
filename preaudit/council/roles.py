@@ -70,7 +70,9 @@ def auditor(cand: CandidateFinding, ctx: RetrievedContext, paths: list | None = 
 
 
 def defender_plan(cand: CandidateFinding, claim: AuditorOutput, ctx: RetrievedContext) -> list[dict]:
+    has_policy = "yes" if ctx.policy_chunks else "no"
     user = "\n".join([candidate_block(cand), f"<auditor_claim>\n{claim.model_dump_json()}\n</auditor_claim>",
+                      f"<policy_available>{has_policy}</policy_available>",
                       controls_block(ctx), "Return the DefenderQueries JSON (at most 4 queries)."])
     return [_system("defender_plan"), {"role": "user", "content": user}]
 
