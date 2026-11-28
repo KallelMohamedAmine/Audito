@@ -1,0 +1,18 @@
+target: coast-inventory
+hardened: false
+findings:
+  - control: "8.6"
+    node: "svc:stock"
+    file: compose.yaml
+    line: 3
+    kind: vulnerable
+  - control: "8.14"
+    node: "svc:stock"
+    file: compose.yaml
+    line: 3
+    kind: vulnerable
+  - control: "8.15"
+    node: "svc:stock"
+    file: compose.yaml
+    line: 3
+    kind: vulnerable

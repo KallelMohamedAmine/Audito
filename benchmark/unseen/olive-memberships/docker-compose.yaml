@@ -1,0 +1,12 @@
+# Synthetic static audit snapshot. Image names use the reserved .invalid TLD.
+services:
+  membership_api:
+    image: accounts.invalid/membership_api:latest
+    networks: [member-private]
+    logging:
+      driver: local
+    deploy:
+      replicas: 0
+networks:
+  member-private:
+    internal: true
