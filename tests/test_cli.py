@@ -101,3 +101,16 @@ def test_module_warnings_are_collected(monkeypatch):
 
     monkeypatch.setattr(base, "last_warnings", ["D-X crashed on svc:a"], raising=False)
     assert "detectors: D-X crashed on svc:a" in module_warnings()
+
+
+def test_max_council_flag_reaches_settings(tmp_path, monkeypatch):
+    seen = {}
+
+    def fake_run(s, progress=None):
+        seen["max"] = s.max_council_findings
+        raise SystemExit(0)
+
+    monkeypatch.setattr("preaudit.pipeline.run_audit", fake_run)
+    runner.invoke(app, ["run", str(_repo(tmp_path)), "--i-own-this", "--no-open", "--max-council", "8",
+                        "--out", str(tmp_path / "o")])
+    assert seen["max"] == 8
