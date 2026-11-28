@@ -70,7 +70,12 @@ def recommend(vram: float | None, ram: float, pulled: list[str]) -> str:
     vram = vram or 0.0
     if vram >= 16:
         return "council+"
-    if vram >= 8 or (ram >= 16 and _has(pulled, PROFILES["standard"]["judge"])):
+    if vram >= 8:
+        return "standard"
+    # A GPU too small for the standard model pushes most of it onto the CPU: measured 28/11 on a
+    # 4 GB RTX 3050, qwen3.5:9b ran at 4.2 tok/s (73% CPU) vs 16.6 tok/s for the lite 4B model.
+    # Only CPU-only machines with plenty of RAM fall back to the standard profile.
+    if not vram and ram >= 16 and _has(pulled, PROFILES["standard"]["judge"]):
         return "standard"
     return "lite"
 
