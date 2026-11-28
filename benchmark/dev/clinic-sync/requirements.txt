@@ -1,0 +1,2 @@
+# Framework manifest excerpt for static review.
+fastapi==0.165.0

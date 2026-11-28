@@ -1,0 +1,15 @@
+# Synthetic audit fixture. Images are fictional, and replicas are disabled.
+services:
+  billing:
+    image: invoice.invalid/billing:latest
+    ports:
+      - "127.0.0.1:8021:8000"
+    networks: [private_plane]
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "/opt/fixture/readiness"]
+    deploy:
+      replicas: 0
+networks:
+  private_plane:
+    internal: true
