@@ -43,7 +43,7 @@ def test_kb_version_is_recorded():
     assert v and "2026-11-28" in v
 
 
-def test_compare_warns_on_different_projects(tmp_path):
+def test_compare_names_both_folders_without_alarm(tmp_path):
     out = tmp_path / "out"
     for target in (SOUK, "targets/souk-express-hardened"):
         r = CliRunner().invoke(app, ["run", target, "--no-llm", "--offline", "--i-own-this", "--no-open", "--out", str(out)])
@@ -51,4 +51,5 @@ def test_compare_warns_on_different_projects(tmp_path):
     a, b = sorted(p.name for p in out.iterdir() if p.is_dir())
     res = CliRunner().invoke(app, ["compare", a, b, "--out", str(out), "--no-open"])
     assert res.exit_code == 0, res.output
-    assert "different folders" in res.output
+    assert "Comparing two folders" in res.output        # neutral note: the demo compares a repo with its hardened twin
+    assert "not be meaningful" not in res.output
