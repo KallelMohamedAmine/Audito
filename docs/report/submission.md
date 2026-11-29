@@ -83,4 +83,4 @@ The local workflow redacts secrets before inference and sends only the package n
 
 ## 9. Future work
 
-Distinguish scheduled jobs from continuous services when checking control 8.14, then validate the updated rule on a fresh held-out split. Expand technical coverage with evidence-preserving parsers for common infrastructure formats. Add authorization-aware analysis and measure it against application-specific access policies. Assess organizational controls using policy documents with explicit retention rules and track remediation across audits.
+After the freeze, the 8.14 detector was updated to distinguish one-shot jobs from continuous services. Evaluating that change on a fresh held-out split remains future work. Expand technical coverage with evidence-preserving parsers for common infrastructure formats. Add authorization-aware analysis and measure it against application-specific access policies. Assess organizational controls using policy documents with explicit retention rules and track remediation across audits. [Post-freeze change](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/8)
