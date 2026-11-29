@@ -10,17 +10,17 @@ Use it on a repository you own or have authorization to audit. It reads supporte
 
 ## Install
 
-Install Git and Python 3.11. Allow disk space for `qwen3.5:9b` and `bge-m3`. The smaller `qwen3.5:4b` is available through the `lite` profile. For AI review, install and start [Ollama](https://ollama.com/download).
+Install Git and Python 3.11. For AI review, install and start Ollama. The steps below pull `qwen3.5:4b` and `bge-m3` for the `lite` profile used in the demo. [Ollama download](https://ollama.com/download)
 
 ### Windows PowerShell
 
 ```powershell
-git clone --branch dev https://github.com/MohammedAmine-dev/TuniHack12.0.git
+git clone https://github.com/MohammedAmine-dev/TuniHack12.0.git
 cd TuniHack12.0
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e .
-ollama pull qwen3.5:9b
+ollama pull qwen3.5:4b
 ollama pull bge-m3
 preaudit doctor
 ```
@@ -28,17 +28,17 @@ preaudit doctor
 ### Linux or macOS
 
 ```bash
-git clone --branch dev https://github.com/MohammedAmine-dev/TuniHack12.0.git
+git clone https://github.com/MohammedAmine-dev/TuniHack12.0.git
 cd TuniHack12.0
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-ollama pull qwen3.5:9b
+ollama pull qwen3.5:4b
 ollama pull bge-m3
 preaudit doctor
 ```
 
-For deterministic audits, install the Python package and use `--no-llm`. To run the tests, install with `python -m pip install -e '.[dev]'` and run `python -m pytest -q`.
+For the `standard` profile, also run `ollama pull qwen3.5:9b`. For deterministic audits, install the Python package and use `--no-llm`. To run the tests, install with `python -m pip install -e '.[dev]'` and run `python -m pytest -q`.
 
 ## Run the demo
 
@@ -49,10 +49,9 @@ preaudit run targets/souk-express --no-llm --offline --i-own-this
 preaudit run targets/souk-express-hardened --no-llm --offline --i-own-this
 ```
 
-The demo laptop uses the `lite` profile. Pull its council model and run the baseline once with up to six model reviews before recording.
+With the `lite` models installed, run the baseline with up to six model reviews.
 
 ```bash
-ollama pull qwen3.5:4b
 preaudit run targets/souk-express --profile lite --max-council 6 --offline --i-own-this
 preaudit view
 ```
