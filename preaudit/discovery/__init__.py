@@ -167,4 +167,6 @@ def discover(root: Path | str, settings: Settings | None = None) -> DiscoveryRes
                                   services=[f"svc:{o}" for o in owners]))
                 break
 
+    if not any(kinds.values()):
+        warnings.append(f"No supported files found in {root_path}: readiness is not meaningful for this run")
     return DiscoveryResult(root=str(root_path), files=rels, facts=facts, raw_lines=raw_lines, warnings=warnings)
