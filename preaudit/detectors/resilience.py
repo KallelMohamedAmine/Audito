@@ -4,7 +4,9 @@
 Scope per detector (ARCHITECTURE.md §9.5):
   * D-CAP-01 — every compose service without CPU/memory limits;
   * D-RED-01 — critical services (datastores + application services, i.e. not the reverse proxy)
-    missing a restart policy and/or a healthcheck;
+    missing a restart policy and/or a healthcheck; one-shot batch jobs are skipped (a compose
+    service that is itself a backup job, or one with `restart: "no"` whose name/image names a
+    cron/migration/seed/snapshot job) — they run and exit, so restart/healthcheck do not apply;
   * D-BAK-01 — a datastore with a data volume when no backup job/service/script exists anywhere;
   * D-LOG-01 — application services with no logging configuration (compose driver absent/`none`
     and no logging setup in their code).
@@ -32,6 +34,23 @@ class NoResourceLimits(Detector):
                 yield self.make(ctx, s, f"Service {s[4:]} has no CPU/memory limits", [f.evidence], "limits")
 
 
+ONESHOT_WORDS = ("cron", "migrat", "seed", "snapshot", "dump", "oneshot", "one-shot", "batch")
+
+
+def is_oneshot_job(ctx, svc: str) -> bool:
+    """A run-and-exit batch job (never a datastore): restart policies and healthchecks do not apply."""
+    if is_datastore(ctx, svc):
+        return False
+    if any(b.subject == svc for b in facts_of(ctx, FactKind.BACKUP_JOB)):
+        return True
+    no_restart = any(str(r.attrs.get("policy")).strip().lower() in ("no", "false", "none")
+                     for r in _for(ctx, FactKind.RESTART_POLICY, svc))
+    if not no_restart:
+        return False
+    names = [svc[4:]] + [str(i.attrs.get("image") or i.attrs.get("name") or "") for i in facts_of(ctx, FactKind.IMAGE, svc)]
+    return any(w in n.lower() for n in names for w in ONESHOT_WORDS)
+
+
 @register
 class NoRestartOrHealthcheck(Detector):
     id, controls, band = "D-RED-01", ["8.14"], (30, 45)
@@ -39,7 +58,7 @@ class NoRestartOrHealthcheck(Detector):
 
     def run(self, ctx):
         for s, f in sorted(services(ctx).items()):
-            if not (is_datastore(ctx, s) or is_app(ctx, s)):
+            if not (is_datastore(ctx, s) or is_app(ctx, s)) or is_oneshot_job(ctx, s):
                 continue
             missing = []
             if not _for(ctx, FactKind.RESTART_POLICY, s):
