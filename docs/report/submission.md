@@ -26,15 +26,15 @@ The team's work includes the file-to-graph pipeline, the proposed finding rules,
 
 The team created the Souk Express examples and benchmark repositories as synthetic static evidence. ANCS Référentiel d’Audit v3.1 supplies the control catalog and Modèle de Rapport d’Audit v2.1 supplies the report structure. OSV.dev supplies dependency advisories when available. [ANCS control catalog](https://www.ancs.tn/sites/default/files/2024-04/Referentiel_Audit%203.1.pdf) · [ANCS report model](https://www.ancs.tn/sites/default/files/2024-04/Modele%20rapport%202.1.pdf) · [OSV.dev](https://google.github.io/osv.dev/)
 
-The configured standard and lite council models are Qwen3.5 9B and 4B (Apache 2.0), served by Ollama (MIT). The retrieval layer uses BGE-M3 (MIT). `council+` lists gpt-oss-20b (Apache 2.0) and Cisco Foundation-Sec-8B-Reasoning (see publisher terms) as optional models. Record the exact tags and versions that the evaluation actually uses alongside the run results. [Full dependency and resource disclosure](../../README.md#external-models-apis-and-datasets)
+The configured standard and lite council models are Qwen3.5 9B and 4B (Apache 2.0), served by Ollama (MIT). The held-out run used `qwen3.5:4b` for model review. The committed knowledge base uses BGE-M3 embeddings (MIT). `council+` lists gpt-oss-20b (Apache 2.0) and Cisco Foundation-Sec-8B-Reasoning (see publisher terms) as optional models. [Full dependency and resource disclosure](../../README.md#external-models-apis-and-datasets)
 
 ## 7. Evidence
 
 ### Method
 
-Use the development set for iteration. The benchmark owner authors the held-out targets independently of detector and prompt development. Once the integrator freezes the code and opens the unseen split, record the exact revision, dataset revision, mode, model tags, hardware, and advisory cache state. Evaluate once under the agreed protocol. Classify matches by control, node, and file when the label gives one, following the benchmark's verdict and criticality rules. Publish every false positive and false negative with evidence locations. [Benchmark protocol](../../benchmark/README.md)
+The benchmark owner authored the held-out targets independently of detector and prompt development. The `eval-freeze-v1` tag points to code revision `2fd8511`. The data-only merge `fcaa80e` adds the original sealed tree from `a1fc5e3` alongside that exact code. The prepared laptop completed one offline evaluation across the detectors, graph, single-model, and council modes in 74 minutes. It used the lite profile, Qwen3.5 4B via Ollama, the fast Defender setting, and a disabled model-response cache. The recorded fixture SHA-256 matches the original Git tree under Windows checkout conventions. [Benchmark protocol](../../benchmark/README.md) · [Sealed data merge](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/7) · [Operator's results](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7248736068)
 
-Run the four ablation modes on the development split first. Hold the target set and profile fixed across modes. For the frozen result, report precision, recall, and F1 overall and per control, false-positive rates on mitigated labels and hardened repositories, citation and JSON validity, latency, model calls, and cache use. Use a missing value when a measurement has no observations or the runtime does not expose it.
+The evaluator matches findings by ANCS control, node, and cited file when the label supplies one. The frozen verifier treats secrets committed in the repository as repository-level exposure under 8.12 and exempts those findings from the network-reachability cap. It also checks whether isolation is relevant before accepting it as a mitigation. [Committed-secret scoring rule](https://github.com/MohammedAmine-dev/TuniHack12.0/commit/1405a5e) · [Isolation guardrail](https://github.com/MohammedAmine-dev/TuniHack12.0/commit/e663b69)
 
 ### Development check
 
@@ -44,20 +44,43 @@ The first real-model development comparison used the lite profile on revision `e
 
 The `clinic-sync` transcripts showed why four findings fell below the scoring threshold. The Defender treated network isolation as a mitigation for missing resource limits, restart policy, and logging, and for an unpinned image tag. The Judge also reduced confidence in findings with direct file evidence. Revision `0d449a7` restricts isolation-based mitigation to relevant controls and directs the Judge to retain full confidence in direct detector evidence. A targeted real-model rerun recovered all four findings on that fixture. [Diagnosis and targeted rerun](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7247427466)
 
+The full corrected development comparison on `0d449a7` used the lite profile and offline advisory lookup, with zero model-cache hits. All four modes matched 12 of 12 labels and returned zero unmatched positive findings. Each AI mode logged zero false positives across six mitigation labels and one hardened twin. Both AI modes reported 100% structured-record validity and 100% citation validity before and after verification. The single-model mode made 12 model calls with a median audit time of 265 seconds. The council made 36 calls with a median of 397 seconds. The council recovered its eight missed labels after the correction. [Corrected development comparison](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7247814571)
+
 The verifier also enforces the isolation rule in revision `18b4d83`. [Verifier guardrail](https://github.com/MohammedAmine-dev/TuniHack12.0/commit/e663b69)
 
 ### Results on unseen targets
 
-The frozen run is pending. The held-out comparison will report observed false positives and false negatives with their evidence locations. [Benchmark results](../../benchmark/results/)
+Across 14 repositories, the four modes matched the same 31 labelled weaknesses and produced the same one unmatched positive. The scored positive labels covered six controls. None of the 27 mitigation labels was flagged at the protocol's severity threshold. [Frozen results table](../../benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md) · [Machine-readable results](../../benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/metrics.json)
 
-### Expected gaps to check
+| Mode | TP | FP | FN | Precision | Recall | F1 | Median per repo | Model calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Detectors | 31 | 1 | 0 | 96.9% | 100% | 98.4% | 0.13 s | 0 |
+| Graph | 31 | 1 | 0 | 96.9% | 100% | 98.4% | 0.13 s | 0 |
+| Single model | 31 | 1 | 0 | 96.9% | 100% | 98.4% | 193.5 s | 35 |
+| Council | 31 | 1 | 0 | 96.9% | 100% | 98.4% | 215.9 s | 96 |
 
-Authorization at the level of individual records depends on the relationships between an authenticated user and the application object they may access. File-level configuration checks and syntactic route heuristics cannot establish that relationship. Treat this as an unmeasured scope limit. Use an actual missed label from the frozen run as the reported false-negative example.
+| Preregistered council target | Observed | Status |
+| --- | --- | --- |
+| Recall of at least 80% | 31/31 (100%) | Met |
+| Hardened-repository false-positive rate of at most 15% | 1/5 (20%) | Missed |
+| 100% valid checked output citations | 34/34 (100%) | Met |
+
+The council returned 32 usable model reviews out of 32 attempts, with all 34 pre-verification citations valid. The single model returned 31 usable reviews out of 32, with one errored record on `olive-memberships`. Its 33 pre-verification citations were valid. All four modes returned 34 valid output citations out of 34. Both model modes recorded zero cache hits. The modes tied on scored findings. The council adds control-grounded explanations and records how the Judge weighs evidence and mitigation. [Mode and review details](../../benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/metrics.json)
+
+### False positive and coverage gaps
+
+The one false positive occurred on `dinar-ledger-hardened/docker-compose.yml:28`, control 8.14, in every mode. The rule treated `scheduled_backup` as a continuous service missing a restart policy and health check. The snapshot defines it as a one-shot backup helper with zero replicas, so the hardened-case protocol counted the unmatched positive against the target. The council retained it. [Frozen false-positive list](../../benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md)
+
+The held-out run recorded zero scored false negatives. The independent labels record two authorization gaps outside the score. In `olive-memberships/review-notes.md:3`, static evidence cannot establish who may approve a membership request. In `studio-billing/review-notes.md:3`, it cannot establish which tenant owns an archived invoice. The earlier development comparison in this section records a measured false-negative mechanism. [Coverage notes](../../benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md)
 
 ## 8. Limitations and responsible AI
 
-The prototype targets 14 technical controls from a catalog of 93. A clean result covers only checked evidence. Review organization-wide practices, runtime state, and application authorization separately as part of an accredited assessment. Check the citations and compensating controls behind high-severity findings. The intended local workflow redacts secrets before inference and sends only the package name, ecosystem, and version for online advisory lookup. A human approves and applies remediation. French control references and English summaries make the evidence usable by both auditors and developers.
+The prototype targets 14 technical controls from a catalog of 93. The held-out sample has scored positive labels for six of those controls and includes five hardened snapshots. A single additional hardened false positive changes that rate by 20 percentage points. Offline advisory cache misses skipped the dependency-advisory rule in 11 repositories. A clean result covers only checked evidence. Review organization-wide practices, runtime state, and application authorization separately as part of an accredited assessment.
+
+The raw artifact retains the evaluation host's timestamp, which differs from the GitHub coordination timeline. The verified code revision and fixture digest identify the run. [Machine-readable results](../../benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/metrics.json) · [Freeze announcement](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7247860898)
+
+The local workflow redacts secrets before inference and sends only the package name, ecosystem, and version for online advisory lookup. A human reviews the citations and compensating controls and applies remediation. French control references and English summaries make the evidence usable by auditors and developers. [Frozen run log](../../benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/run.log)
 
 ## 9. Future work
 
-Expand technical coverage with evidence-preserving parsers for common infrastructure formats. Add authorization-aware analysis and separately measure how it performs against application-specific access policies. Assess organizational controls using policy documents with explicit retention rules. Track remediation across audits and validate that the report structure helps authorized auditors reuse evidence.
+After the freeze, the 8.14 detector was updated to distinguish one-shot jobs from continuous services. Evaluating that change on a fresh held-out split remains future work. Expand technical coverage with evidence-preserving parsers for common infrastructure formats. Add authorization-aware analysis and measure it against application-specific access policies. Assess organizational controls using policy documents with explicit retention rules and track remediation across audits. [Post-freeze change](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/8)
