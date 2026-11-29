@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "audito"
-version = "0.1.0"
+version = "1.1.2"
 description = "Audito: AI pre-audit of a repository against the ANCS Référentiel d'Audit v3.1"
 requires-python = ">=3.11"
 dependencies = [
