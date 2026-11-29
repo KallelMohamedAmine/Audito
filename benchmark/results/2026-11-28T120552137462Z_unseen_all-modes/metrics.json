@@ -1,0 +1,3639 @@
+{
+  "set": "unseen",
+  "timestamp_utc": "2026-11-28T12:05:52.137462+00:00",
+  "audit_source": {
+    "head": "2fd8511e21663ea7a318630506a0e367d50b0691",
+    "dirty": false
+  },
+  "fixture_sha256": "efb434c783c05475f715d518392149fb3be6b6af926c5d03e304038ce4114d40",
+  "status": "complete",
+  "warnings": [],
+  "runs": [
+    {
+      "mode": "detectors",
+      "profile": "lite",
+      "configured_models": {},
+      "overall": {
+        "tp": 31,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.96875,
+        "recall": 1.0,
+        "f1": 0.9841269841269841
+      },
+      "per_control": {
+        "8.13": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.14": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "f1": 0.9090909090909091
+        },
+        "8.15": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.2": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.6": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.9": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "hardened_fp_rate": {
+        "count": 1,
+        "total": 5,
+        "rate": 0.2
+      },
+      "must_not_flag_fp_rate": {
+        "count": 0,
+        "total": 27,
+        "rate": 0.0
+      },
+      "json_records": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      },
+      "citations_before_verifier": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      },
+      "citations_after_verifier": {
+        "count": 34,
+        "total": 34,
+        "rate": 1.0
+      },
+      "model_review": {
+        "status": "not_requested",
+        "attempted": 0,
+        "usable": 0,
+        "errored": 0,
+        "repositories_with_usable_reviews": 0
+      },
+      "median_latency_s": 0.1336025,
+      "llm_calls": 0,
+      "cache_hits": 0,
+      "repositories": [
+        {
+          "target": "campus-reservations",
+          "run_id": "2026-11-28T13-05-52_campus-reservations",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.261575,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "verify": 0.003,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.14": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "ceramics-stockroom",
+          "run_id": "2026-11-28T13-05-53_ceramics-stockroom",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.159625,
+          "stage_timings_s": {
+            "discovery": 0.003,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.13": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "clinic-calendar",
+          "run_id": "2026-11-28T13-05-53_clinic-calendar",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.133975,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "clinic-calendar-hardened",
+          "run_id": "2026-11-28T13-05-53_clinic-calendar-hardened",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.134017,
+          "stage_timings_s": {
+            "discovery": 0.006,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 4,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "coast-inventory",
+          "run_id": "2026-11-28T13-05-53_coast-inventory",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.124557,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "dinar-ledger",
+          "run_id": "2026-11-28T13-05-53_dinar-ledger",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.13323,
+          "stage_timings_s": {
+            "discovery": 0.003,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 5,
+            "valid": 5
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.13": 1,
+              "8.2": 1,
+              "8.14": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "dinar-ledger-hardened",
+          "run_id": "2026-11-28T13-05-53_dinar-ledger-hardened",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.127216,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 1,
+            "valid": 1
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {
+              "8.14": 1
+            },
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 5,
+            "violations": []
+          },
+          "false_positives": [
+            {
+              "finding_id": "F-0001",
+              "title": "Critical service scheduled_backup has no restart policy and no healthcheck",
+              "control": "8.14",
+              "node": "svc:scheduled_backup",
+              "verdict": "CONFIRMED",
+              "criticality": "Moyenne",
+              "locations": [
+                {
+                  "file": "docker-compose.yml",
+                  "line": 28
+                }
+              ]
+            }
+          ],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "market-catalogue",
+          "run_id": "2026-11-28T13-05-54_market-catalogue",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.127849,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "market-catalogue-hardened",
+          "run_id": "2026-11-28T13-05-54_market-catalogue-hardened",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.127888,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 4,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "olive-memberships",
+          "run_id": "2026-11-28T13-05-54_olive-memberships",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.140761,
+          "stage_timings_s": {
+            "discovery": 0.005,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.14": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": [
+            {
+              "file": "review-notes.md",
+              "line": 3,
+              "note": "The business rules define a membership approval step but omit the rule about who may approve an existing request. Static manifest evidence cannot establish application state-transition permissions."
+            }
+          ]
+        },
+        {
+          "target": "parcel-dispatch",
+          "run_id": "2026-11-28T13-05-54_parcel-dispatch",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.135415,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "parcel-dispatch-hardened",
+          "run_id": "2026-11-28T13-05-54_parcel-dispatch-hardened",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.128595,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 5,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "studio-billing",
+          "run_id": "2026-11-28T13-05-54_studio-billing",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.135634,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": [
+            {
+              "file": "review-notes.md",
+              "line": 3,
+              "note": "For an archived invoice, the contract provides no tenant-to-record ownership assertion. Static configuration can verify the authentication posture. It cannot establish whether the owner of a resource is the caller."
+            }
+          ]
+        },
+        {
+          "target": "studio-billing-hardened",
+          "run_id": "2026-11-28T13-05-54_studio-billing-hardened",
+          "reported_mode": "detectors",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.129104,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 3,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        }
+      ]
+    },
+    {
+      "mode": "graph",
+      "profile": "lite",
+      "configured_models": {},
+      "overall": {
+        "tp": 31,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.96875,
+        "recall": 1.0,
+        "f1": 0.9841269841269841
+      },
+      "per_control": {
+        "8.13": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.14": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "f1": 0.9090909090909091
+        },
+        "8.15": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.2": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.6": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.9": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "hardened_fp_rate": {
+        "count": 1,
+        "total": 5,
+        "rate": 0.2
+      },
+      "must_not_flag_fp_rate": {
+        "count": 0,
+        "total": 27,
+        "rate": 0.0
+      },
+      "json_records": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      },
+      "citations_before_verifier": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      },
+      "citations_after_verifier": {
+        "count": 34,
+        "total": 34,
+        "rate": 1.0
+      },
+      "model_review": {
+        "status": "not_requested",
+        "attempted": 0,
+        "usable": 0,
+        "errored": 0,
+        "repositories_with_usable_reviews": 0
+      },
+      "median_latency_s": 0.1335095,
+      "llm_calls": 0,
+      "cache_hits": 0,
+      "repositories": [
+        {
+          "target": "campus-reservations",
+          "run_id": "2026-11-28T13-05-55_campus-reservations",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.141975,
+          "stage_timings_s": {
+            "discovery": 0.005,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.14": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "ceramics-stockroom",
+          "run_id": "2026-11-28T13-05-55_ceramics-stockroom",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.13014,
+          "stage_timings_s": {
+            "discovery": 0.005,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.13": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "clinic-calendar",
+          "run_id": "2026-11-28T13-05-55_clinic-calendar",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.138769,
+          "stage_timings_s": {
+            "discovery": 0.005,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "clinic-calendar-hardened",
+          "run_id": "2026-11-28T13-05-55_clinic-calendar-hardened",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.140545,
+          "stage_timings_s": {
+            "discovery": 0.005,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 4,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "coast-inventory",
+          "run_id": "2026-11-28T13-05-55_coast-inventory",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.123658,
+          "stage_timings_s": {
+            "discovery": 0.003,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "dinar-ledger",
+          "run_id": "2026-11-28T13-05-55_dinar-ledger",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.133027,
+          "stage_timings_s": {
+            "discovery": 0.003,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 5,
+            "valid": 5
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.13": 1,
+              "8.2": 1,
+              "8.14": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "dinar-ledger-hardened",
+          "run_id": "2026-11-28T13-05-55_dinar-ledger-hardened",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.12382,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 1,
+            "valid": 1
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {
+              "8.14": 1
+            },
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 5,
+            "violations": []
+          },
+          "false_positives": [
+            {
+              "finding_id": "F-0001",
+              "title": "Critical service scheduled_backup has no restart policy and no healthcheck",
+              "control": "8.14",
+              "node": "svc:scheduled_backup",
+              "verdict": "CONFIRMED",
+              "criticality": "Moyenne",
+              "locations": [
+                {
+                  "file": "docker-compose.yml",
+                  "line": 28
+                }
+              ]
+            }
+          ],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "market-catalogue",
+          "run_id": "2026-11-28T13-05-56_market-catalogue",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.121085,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "market-catalogue-hardened",
+          "run_id": "2026-11-28T13-05-56_market-catalogue-hardened",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.133992,
+          "stage_timings_s": {
+            "discovery": 0.005,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 4,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "olive-memberships",
+          "run_id": "2026-11-28T13-05-56_olive-memberships",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.130329,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.14": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": [
+            {
+              "file": "review-notes.md",
+              "line": 3,
+              "note": "The business rules define a membership approval step but omit the rule about who may approve an existing request. Static manifest evidence cannot establish application state-transition permissions."
+            }
+          ]
+        },
+        {
+          "target": "parcel-dispatch",
+          "run_id": "2026-11-28T13-05-56_parcel-dispatch",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.123949,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "parcel-dispatch-hardened",
+          "run_id": "2026-11-28T13-05-56_parcel-dispatch-hardened",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.143497,
+          "stage_timings_s": {
+            "discovery": 0.006,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 5,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "studio-billing",
+          "run_id": "2026-11-28T13-05-56_studio-billing",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.13747,
+          "stage_timings_s": {
+            "discovery": 0.004,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": [
+            {
+              "file": "review-notes.md",
+              "line": 3,
+              "note": "For an archived invoice, the contract provides no tenant-to-record ownership assertion. Static configuration can verify the authentication posture. It cannot establish whether the owner of a resource is the caller."
+            }
+          ]
+        },
+        {
+          "target": "studio-billing-hardened",
+          "run_id": "2026-11-28T13-05-56_studio-billing-hardened",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.135196,
+          "stage_timings_s": {
+            "discovery": 0.005,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 3,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        }
+      ]
+    },
+    {
+      "mode": "single",
+      "profile": "lite",
+      "configured_models": {
+        "auditor": "qwen3.5:4b",
+        "defender": "qwen3.5:4b",
+        "judge": "qwen3.5:4b",
+        "embed": "bge-m3"
+      },
+      "overall": {
+        "tp": 31,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.96875,
+        "recall": 1.0,
+        "f1": 0.9841269841269841
+      },
+      "per_control": {
+        "8.13": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.14": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "f1": 0.9090909090909091
+        },
+        "8.15": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.2": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.6": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.9": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "hardened_fp_rate": {
+        "count": 1,
+        "total": 5,
+        "rate": 0.2
+      },
+      "must_not_flag_fp_rate": {
+        "count": 0,
+        "total": 27,
+        "rate": 0.0
+      },
+      "json_records": {
+        "count": 31,
+        "total": 32,
+        "rate": 0.96875
+      },
+      "citations_before_verifier": {
+        "count": 33,
+        "total": 33,
+        "rate": 1.0
+      },
+      "citations_after_verifier": {
+        "count": 34,
+        "total": 34,
+        "rate": 1.0
+      },
+      "model_review": {
+        "status": "partial",
+        "attempted": 32,
+        "usable": 31,
+        "errored": 1,
+        "repositories_with_usable_reviews": 10
+      },
+      "median_latency_s": 193.4558755,
+      "llm_calls": 35,
+      "cache_hits": 0,
+      "repositories": [
+        {
+          "target": "campus-reservations",
+          "run_id": "2026-11-28T13-10-20_campus-reservations",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 264.316644,
+          "stage_timings_s": {
+            "discovery": 0.005,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 264.015,
+            "verify": 0.002,
+            "scoring": 0.0
+          },
+          "llm_calls": 4,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 4,
+            "total": 4
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 4,
+            "usable": 4,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 4,
+            "total": 4
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.14": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "ceramics-stockroom",
+          "run_id": "2026-11-28T13-14-59_ceramics-stockroom",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 278.829787,
+          "stage_timings_s": {
+            "discovery": 0.007,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 278.43,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 4,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 4,
+            "total": 4
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.13": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "clinic-calendar",
+          "run_id": "2026-11-28T13-18-21_clinic-calendar",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 202.090008,
+          "stage_timings_s": {
+            "discovery": 0.016,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 201.765,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 3,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 3,
+            "total": 3
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "clinic-calendar-hardened",
+          "run_id": "2026-11-28T13-18-22_clinic-calendar-hardened",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 0.304352,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 0.053,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "no_records",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 4,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "coast-inventory",
+          "run_id": "2026-11-28T13-21-34_coast-inventory",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 192.708135,
+          "stage_timings_s": {
+            "discovery": 0.007,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 192.411,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 3,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 3,
+            "total": 3
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "dinar-ledger",
+          "run_id": "2026-11-28T13-25-28_dinar-ledger",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 233.216256,
+          "stage_timings_s": {
+            "discovery": 0.007,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "council": 232.916,
+            "verify": 0.002,
+            "scoring": 0.0
+          },
+          "llm_calls": 4,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 4,
+            "total": 4
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 4,
+            "usable": 4,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 5,
+            "total": 5
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 5,
+            "valid": 5
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.13": 1,
+              "8.2": 1,
+              "8.14": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "dinar-ledger-hardened",
+          "run_id": "2026-11-28T13-26-37_dinar-ledger-hardened",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 68.864578,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.001,
+            "detectors": 0.001,
+            "council": 68.573,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 1,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 1,
+            "total": 1
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 1,
+            "usable": 1,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 1,
+            "total": 1
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 1,
+            "valid": 1
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {
+              "8.14": 1
+            },
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 5,
+            "violations": []
+          },
+          "false_positives": [
+            {
+              "finding_id": "F-0001",
+              "title": "Critical service scheduled_backup has no restart policy and no healthcheck",
+              "control": "8.14",
+              "node": "svc:scheduled_backup",
+              "verdict": "CONFIRMED",
+              "criticality": "Moyenne",
+              "locations": [
+                {
+                  "file": "docker-compose.yml",
+                  "line": 28
+                }
+              ]
+            }
+          ],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "market-catalogue",
+          "run_id": "2026-11-28T13-29-51_market-catalogue",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 194.203616,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 193.898,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 3,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 3,
+            "total": 3
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "market-catalogue-hardened",
+          "run_id": "2026-11-28T13-29-51_market-catalogue-hardened",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 0.293791,
+          "stage_timings_s": {
+            "discovery": 0.01,
+            "privacy": 0.002,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 0.053,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "no_records",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 4,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "olive-memberships",
+          "run_id": "2026-11-28T13-34-45_olive-memberships",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 293.599787,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 293.259,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 5,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 4
+          },
+          "model_review": {
+            "status": "partial",
+            "attempted": 4,
+            "usable": 3,
+            "errored": 1
+          },
+          "citations_before_verifier": {
+            "valid": 3,
+            "total": 3
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.14": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": [
+            {
+              "file": "review-notes.md",
+              "line": 3,
+              "note": "The business rules define a membership approval step but omit the rule about who may approve an existing request. Static manifest evidence cannot establish application state-transition permissions."
+            }
+          ]
+        },
+        {
+          "target": "parcel-dispatch",
+          "run_id": "2026-11-28T13-38-59_parcel-dispatch",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 254.083171,
+          "stage_timings_s": {
+            "discovery": 0.008,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 253.774,
+            "verify": 0.002,
+            "scoring": 0.0
+          },
+          "llm_calls": 4,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 4,
+            "total": 4
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 4,
+            "usable": 4,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 4,
+            "total": 4
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "parcel-dispatch-hardened",
+          "run_id": "2026-11-28T13-38-59_parcel-dispatch-hardened",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 0.300471,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 0.054,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "no_records",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 5,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "studio-billing",
+          "run_id": "2026-11-28T13-41-38_studio-billing",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 159.023852,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 158.709,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 4,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 3,
+            "total": 3
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": [
+            {
+              "file": "review-notes.md",
+              "line": 3,
+              "note": "For an archived invoice, the contract provides no tenant-to-record ownership assertion. Static configuration can verify the authentication posture. It cannot establish whether the owner of a resource is the caller."
+            }
+          ]
+        },
+        {
+          "target": "studio-billing-hardened",
+          "run_id": "2026-11-28T13-41-39_studio-billing-hardened",
+          "reported_mode": "single",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 0.292464,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 0.052,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "no_records",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 3,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        }
+      ]
+    },
+    {
+      "mode": "council",
+      "profile": "lite",
+      "configured_models": {
+        "auditor": "qwen3.5:4b",
+        "defender": "qwen3.5:4b",
+        "judge": "qwen3.5:4b",
+        "embed": "bge-m3"
+      },
+      "overall": {
+        "tp": 31,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.96875,
+        "recall": 1.0,
+        "f1": 0.9841269841269841
+      },
+      "per_control": {
+        "8.13": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.14": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "f1": 0.9090909090909091
+        },
+        "8.15": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.2": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.6": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.9": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "hardened_fp_rate": {
+        "count": 1,
+        "total": 5,
+        "rate": 0.2
+      },
+      "must_not_flag_fp_rate": {
+        "count": 0,
+        "total": 27,
+        "rate": 0.0
+      },
+      "json_records": {
+        "count": 32,
+        "total": 32,
+        "rate": 1.0
+      },
+      "citations_before_verifier": {
+        "count": 34,
+        "total": 34,
+        "rate": 1.0
+      },
+      "citations_after_verifier": {
+        "count": 34,
+        "total": 34,
+        "rate": 1.0
+      },
+      "model_review": {
+        "status": "reviewed",
+        "attempted": 32,
+        "usable": 32,
+        "errored": 0,
+        "repositories_with_usable_reviews": 10
+      },
+      "median_latency_s": 215.862082,
+      "llm_calls": 96,
+      "cache_hits": 0,
+      "repositories": [
+        {
+          "target": "campus-reservations",
+          "run_id": "2026-11-28T13-46-23_campus-reservations",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 284.54521,
+          "stage_timings_s": {
+            "discovery": 0.008,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 284.252,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 12,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 4,
+            "total": 4
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 4,
+            "usable": 4,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 4,
+            "total": 4
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.14": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "ceramics-stockroom",
+          "run_id": "2026-11-28T13-50-02_ceramics-stockroom",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 219.421535,
+          "stage_timings_s": {
+            "discovery": 0.007,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 219.096,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 9,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 4,
+            "total": 4
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.13": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "clinic-calendar",
+          "run_id": "2026-11-28T13-53-42_clinic-calendar",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 219.111169,
+          "stage_timings_s": {
+            "discovery": 0.008,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 218.804,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 9,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 3,
+            "total": 3
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "clinic-calendar-hardened",
+          "run_id": "2026-11-28T13-53-42_clinic-calendar-hardened",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 0.297348,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 0.054,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "no_records",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 4,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "coast-inventory",
+          "run_id": "2026-11-28T13-57-15_coast-inventory",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 212.612995,
+          "stage_timings_s": {
+            "discovery": 0.007,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 212.315,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 9,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 3,
+            "total": 3
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "dinar-ledger",
+          "run_id": "2026-11-28T14-01-58_dinar-ledger",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 283.661287,
+          "stage_timings_s": {
+            "discovery": 0.007,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 283.349,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 12,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 4,
+            "total": 4
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 4,
+            "usable": 4,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 5,
+            "total": 5
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 5,
+            "valid": 5
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.13": 1,
+              "8.2": 1,
+              "8.14": 1,
+              "8.6": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "dinar-ledger-hardened",
+          "run_id": "2026-11-28T14-03-09_dinar-ledger-hardened",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 71.28818,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "council": 70.996,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 3,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 1,
+            "total": 1
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 1,
+            "usable": 1,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 1,
+            "total": 1
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 1,
+            "valid": 1
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {
+              "8.14": 1
+            },
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 5,
+            "violations": []
+          },
+          "false_positives": [
+            {
+              "finding_id": "F-0001",
+              "title": "Critical service scheduled_backup has no restart policy and no healthcheck",
+              "control": "8.14",
+              "node": "svc:scheduled_backup",
+              "verdict": "CONFIRMED",
+              "criticality": "Moyenne",
+              "locations": [
+                {
+                  "file": "docker-compose.yml",
+                  "line": 28
+                }
+              ]
+            }
+          ],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "market-catalogue",
+          "run_id": "2026-11-28T14-06-50_market-catalogue",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 220.366301,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 220.047,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 9,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 3,
+            "total": 3
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "market-catalogue-hardened",
+          "run_id": "2026-11-28T14-06-50_market-catalogue-hardened",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 0.30095,
+          "stage_timings_s": {
+            "discovery": 0.01,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 0.054,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "no_records",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 4,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "olive-memberships",
+          "run_id": "2026-11-28T14-11-55_olive-memberships",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 304.581458,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 304.277,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 12,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 4,
+            "total": 4
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 4,
+            "usable": 4,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 4,
+            "total": 4
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.14": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": [
+            {
+              "file": "review-notes.md",
+              "line": 3,
+              "note": "The business rules define a membership approval step but omit the rule about who may approve an existing request. Static manifest evidence cannot establish application state-transition permissions."
+            }
+          ]
+        },
+        {
+          "target": "parcel-dispatch",
+          "run_id": "2026-11-28T14-16-28_parcel-dispatch",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 273.092309,
+          "stage_timings_s": {
+            "discovery": 0.008,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 272.782,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 12,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 4,
+            "total": 4
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 4,
+            "usable": 4,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 4,
+            "total": 4
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "parcel-dispatch-hardened",
+          "run_id": "2026-11-28T14-16-28_parcel-dispatch-hardened",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 0.30251,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 0.053,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "no_records",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 5,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "studio-billing",
+          "run_id": "2026-11-28T14-19-56_studio-billing",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 208.251385,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 207.944,
+            "verify": 0.001,
+            "scoring": 0.0
+          },
+          "llm_calls": 9,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 3,
+            "total": 3
+          },
+          "model_review": {
+            "status": "reviewed",
+            "attempted": 3,
+            "usable": 3,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 3,
+            "total": 3
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 3,
+            "valid": 3
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 0,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": [
+            {
+              "file": "review-notes.md",
+              "line": 3,
+              "note": "For an archived invoice, the contract provides no tenant-to-record ownership assertion. Static configuration can verify the authentication posture. It cannot establish whether the owner of a resource is the caller."
+            }
+          ]
+        },
+        {
+          "target": "studio-billing-hardened",
+          "run_id": "2026-11-28T14-19-57_studio-billing-hardened",
+          "reported_mode": "council",
+          "models": {
+            "auditor": "qwen3.5:4b",
+            "defender": "qwen3.5:4b",
+            "judge": "qwen3.5:4b"
+          },
+          "kb_version": "",
+          "latency_s": 0.310518,
+          "stage_timings_s": {
+            "discovery": 0.009,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "council": 0.053,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "no_records",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 3,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        }
+      ]
+    }
+  ]
+}
