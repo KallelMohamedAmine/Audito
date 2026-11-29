@@ -92,8 +92,10 @@ everything here raises an attacker's cost, it does not make the code secret.
 
 - **Open the core.** Snyk and Semgrep both grew bottom-up by being free and inspectable for
   developers before any procurement conversation. For a code-reading tool, "read exactly what we do
-  with your code" is the strongest trust lever. Decide the licence now and keep it — Semgrep's 2025
-  licence change triggered a fork and a trust backlash. **[planned: pick & publish a licence]**
+  with your code" is the strongest trust lever. Audito already ships under a permissive **MIT**
+  licence (`LICENSE`, README §Licence). **[implemented]** The commitment now is to *keep* it open —
+  Semgrep's 2025 licence change triggered a fork and a trust backlash, so do not quietly restrict it
+  later.
 - **Lead with local-first / no-exfiltration.** For a Tunisian SME wary of shipping source to a US
   cloud, on-device auditing is the differentiator — headline it, don't footnote it.
 - **Candour as strategy.** We publish our held-out results *including* a false positive and two
