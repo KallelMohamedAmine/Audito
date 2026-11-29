@@ -53,3 +53,13 @@ def test_compare_names_both_folders_without_alarm(tmp_path):
     assert res.exit_code == 0, res.output
     assert "Comparing two folders" in res.output        # neutral note: the demo compares a repo with its hardened twin
     assert "not be meaningful" not in res.output
+
+
+def test_package_version_matches_the_release_tags():
+    import tomllib
+    from pathlib import Path
+
+    import preaudit
+
+    project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["version"] == preaudit.__version__ == "1.1.2"
