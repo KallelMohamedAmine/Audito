@@ -74,6 +74,8 @@ Run from the checkout root. The development split is for iteration. The independ
 
 The integrated development check matched all 12 labelled weaknesses in both deterministic modes. Each mode produced no unmatched positive findings and had 12 of 12 valid output citations. The offline advisory cache had no entries for the four fixtures' dependencies. [Detectors results](benchmark/results/2026-11-28T221748329744Z_dev_detectors/tables.md) · [Graph results](benchmark/results/2026-11-28T221748336906Z_dev_graph/tables.md)
 
+The frozen held-out run matched 31 of 31 labelled weaknesses across 14 repositories in all four modes. The council produced 34 valid checked citations out of 34. One of five hardened targets received an unmatched finding, so the 20% hardened false-positive rate missed the 15% target. [Frozen tables](benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md) · [Metrics](benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/metrics.json)
+
 ## External models, APIs, and datasets
 
 | Resource | Role | Terms |
