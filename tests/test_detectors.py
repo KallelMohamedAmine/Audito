@@ -267,6 +267,19 @@ def test_resilience_detectors(tmp_path: Path):
     assert hard == []
 
 
+def test_red01_skips_oneshot_jobs_not_apps_or_datastores(tmp_path: Path):
+    # post-freeze fix for the held-out FP (one-shot backup job flagged for no restart/healthcheck)
+    text = ("services:\n"
+            "  nightly_backup:\n    image: example.invalid/snapshot:1.0\n"
+            "  db_migrate:\n    image: example.invalid/tool:1.0\n    restart: \"no\"\n"
+            "  api:\n    image: example.invalid/api:1.0\n    restart: \"no\"\n"
+            "  cron_db:\n    image: postgres:16\n    restart: \"no\"\n")
+    c = audit(repo(tmp_path, {"docker-compose.yml": text}))
+    # backup job and `restart: "no"` migration job are skipped; a plain app with restart "no" still fires,
+    # and a datastore is never treated as a one-shot job
+    assert sorted(ids(c, "D-RED-01")) == ["svc:api", "svc:cron_db"]
+
+
 def test_log01_satisfied_by_app_logging(tmp_path: Path):
     files = {"docker-compose.yml": "services:\n  api:\n    build: ./api\n",
              "api/app.py": "import logging\nlogging.basicConfig(level=logging.INFO)\n"}
