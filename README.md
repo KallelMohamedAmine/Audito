@@ -15,8 +15,8 @@ Install Git and Python 3.11. For AI review, install and start Ollama. The steps 
 ### Windows PowerShell
 
 ```powershell
-git clone https://github.com/MohammedAmine-dev/TuniHack12.0.git
-cd TuniHack12.0
+git clone https://github.com/MohammedAmine-dev/Audito.git
+cd Audito
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e .
@@ -28,8 +28,8 @@ audito doctor
 ### Linux or macOS
 
 ```bash
-git clone https://github.com/MohammedAmine-dev/TuniHack12.0.git
-cd TuniHack12.0
+git clone https://github.com/MohammedAmine-dev/Audito.git
+cd Audito
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .

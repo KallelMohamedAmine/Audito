@@ -2,7 +2,7 @@
 
 The **2:52** cut uses OBS footage of the deterministic demo from `eval-freeze-v1`, a saved Souk Express council review, and measurements from the frozen held-out evaluation. The English voice-over was generated locally with Flite. [Demo video](audit-blanc-demo.mp4) · [Frozen results](../../benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md)
 
-The Souk Express review was recorded on 29 November at 02:17 Tunis time, from run `2026-11-29T02-17-21_souk-express` on checkout `fcaa80e`. The lite profile made 24 model calls and completed six verified reviews on the demo repository. [Run handoff](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7248843552)
+The Souk Express review was recorded on 29 November at 02:17 Tunis time, from run `2026-11-29T02-17-21_souk-express` on checkout `fcaa80e`. The lite profile made 24 model calls and completed six verified reviews on the demo repository. [Run handoff](https://github.com/MohammedAmine-dev/Audito/pull/5#issuecomment-7248843552)
 
 | Time | On screen | Voice-over |
 | --- | --- | --- |

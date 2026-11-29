@@ -81,8 +81,8 @@
 ### 2.1 Before 10:15: everyone installs
 
 ```powershell
-git clone https://github.com/MohammedAmine-dev/TuniHack12.0.git
-cd TuniHack12.0
+git clone https://github.com/MohammedAmine-dev/Audito.git
+cd Audito
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python --version
@@ -299,8 +299,8 @@ Then use `cd ..\TuniHack-dev` and `git pull` to run the integrated version there
 Your branch already exists on GitHub, created from `dev`:
 
 ```powershell
-git clone https://github.com/MohammedAmine-dev/TuniHack12.0.git
-cd TuniHack12.0
+git clone https://github.com/MohammedAmine-dev/Audito.git
+cd Audito
 git checkout swizzy/core-graph
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
