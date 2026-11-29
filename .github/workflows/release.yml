@@ -1,0 +1,66 @@
+name: Release
+
+# Builds, signs and attaches provenance to a tagged release. Runs ONLY on version tags,
+# so it never affects the normal push/PR flow. Before the first real use, enable OIDC for
+# this repo (it is on by default for public repos) — the id-token permission below is what
+# lets cosign sign keylessly, with no long-lived secret.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write      # create the GitHub Release and upload assets
+  id-token: write      # keyless cosign signing via OIDC
+
+jobs:
+  build-sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build sdist + wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+
+      - name: Generate SBOM (CycloneDX via Syft)
+        uses: anchore/sbom-action@v0
+        with:
+          path: ./dist
+          format: cyclonedx-json
+          output-file: dist/audito.sbom.cyclonedx.json
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign artifacts (keyless)
+        run: |
+          for f in dist/*.whl dist/*.tar.gz dist/audito.sbom.cyclonedx.json; do
+            cosign sign-blob --yes "$f" \
+              --output-signature "$f.sig" \
+              --output-certificate "$f.pem"
+          done
+
+      - name: Publish release with signatures + SBOM
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/*.sig
+            dist/*.pem
+            dist/audito.sbom.cyclonedx.json
+          body: |
+            Signed with cosign (keyless / Sigstore). Verify a file with:
+
+                cosign verify-blob <file> --signature <file>.sig --certificate <file>.pem \
+                  --certificate-identity-regexp '.*' \
+                  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+
+            An SBOM (CycloneDX) is attached. Signing proves who built the artifact and from which
+            workflow/commit; it does not by itself prove the artifact is free of vulnerabilities.
