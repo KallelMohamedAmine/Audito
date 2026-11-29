@@ -86,7 +86,9 @@ def _kb_version() -> str:
         data = json.loads(manifest.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return ""
-    return str(data.get("version") or data.get("built_at") or data.get("source") or "")
+    version = data.get("version") or data.get("built_at") or data.get("built") or data.get("source") or ""
+    digest = str(data.get("controls_sha256") or "")[:12]
+    return " · ".join(x for x in (str(version), digest) if x)
 
 
 def module_warnings() -> list[str]:
@@ -115,6 +117,13 @@ def council_warnings(records: dict[str, CouncilRecord], host: str) -> list[str]:
         return [f"council: rules-only result, the AI reviewed 0 of {len(records)} findings. "
                 f"Is Ollama running at {host}? Run `audito doctor`. First error: {failed[0][1]}"]
     return [f"council: {cid} not reviewed by the AI ({err}); rules-only result kept" for cid, err in failed]
+
+
+def policy_warnings(policy, facts) -> list[str]:
+    """--policy is accepted but policy ingestion (FR-16) is not built yet: say so instead of ignoring it silently."""
+    if not policy or any(f.kind == FactKind.POLICY_CHUNK for f in facts):
+        return []
+    return [f"--policy is not supported in this version; {Path(policy).name} was ignored (coverage unchanged)"]
 
 
 def policy_controls(facts) -> set[str]:
@@ -200,6 +209,7 @@ def run_audit(s: Settings, progress: Progress | None = None) -> RunResult:
         attack_paths=paths, transcripts={cid: rec.model_dump(mode="json") for cid, rec in records.items()},
     )
     say(f"⑩ outputs → {out_dir}")
-    warnings = council_warnings(records, s.ollama_host) + list(d.warnings) + module_warnings()
+    warnings = (council_warnings(records, s.ollama_host) + policy_warnings(s.policy, r.facts)
+                + list(d.warnings) + module_warnings())
     write_outputs(result, out_dir, kb=kb, warnings=warnings)
     return result
