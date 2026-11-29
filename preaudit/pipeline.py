@@ -102,6 +102,21 @@ def module_warnings() -> list[str]:
     return out
 
 
+def council_warnings(records: dict[str, CouncilRecord], host: str) -> list[str]:
+    """Say when the AI review did not happen, so a run never looks council-reviewed when it is rules-only.
+
+    The council keeps the error on each record (Ollama down, model missing, invalid JSON twice); without this
+    the run finished silently with the deterministic result.
+    """
+    failed = [(cid, rec.error) for cid, rec in records.items() if not rec.reviewed_by_council]
+    if not failed:
+        return []
+    if len(failed) == len(records):
+        return [f"council: rules-only result, the AI reviewed 0 of {len(records)} findings. "
+                f"Is Ollama running at {host}? Run `audito doctor`. First error: {failed[0][1]}"]
+    return [f"council: {cid} not reviewed by the AI ({err}); rules-only result kept" for cid, err in failed]
+
+
 def policy_controls(facts) -> set[str]:
     """Controls a --policy chunk was matched to (FR-16): POLICY_CHUNK facts carry attrs["controls"]."""
     out: set[str] = set()
@@ -185,5 +200,6 @@ def run_audit(s: Settings, progress: Progress | None = None) -> RunResult:
         attack_paths=paths, transcripts={cid: rec.model_dump(mode="json") for cid, rec in records.items()},
     )
     say(f"⑩ outputs → {out_dir}")
-    write_outputs(result, out_dir, kb=kb, warnings=list(d.warnings) + module_warnings())
+    warnings = council_warnings(records, s.ollama_host) + list(d.warnings) + module_warnings()
+    write_outputs(result, out_dir, kb=kb, warnings=warnings)
     return result
