@@ -24,7 +24,7 @@ preaudit = "preaudit.cli:app"  # legacy alias, kept so older scripts keep workin
 include = ["preaudit*", "audito*"]
 
 [tool.setuptools.package-data]
-preaudit = ["render/templates/*", "render/vendor/*", "council/prompts/*"]
+preaudit = ["render/templates/*", "render/vendor/*", "render/assets/*", "council/prompts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "astryx": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["dashboard-ui/mcp.mjs"]
+    }
+  }
+}

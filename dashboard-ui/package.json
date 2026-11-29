@@ -1,0 +1,27 @@
+{
+  "name": "audito-dashboard-ui",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Audito dashboard UI (React + Astryx). Built into preaudit/render/vendor/ as one JS and one CSS file that the Python renderer inlines.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.17",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@stylexjs/stylex": "0.19.2",
+    "cytoscape": "3.30.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.17",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}
