@@ -1,0 +1,18 @@
+# Synthetic static audit snapshot. Image names use the reserved .invalid TLD.
+services:
+  appointment_api:
+    image: calendar.invalid/appointment_api:2026.4
+    ports:
+      - "127.0.0.1:8403:8000"
+    networks: [medical-private]
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "/audit-fixture/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 0
+networks:
+  medical-private:
+    internal: true

@@ -1,0 +1,11 @@
+# Synthetic static audit snapshot. Image names use the reserved .invalid TLD.
+services:
+  stock:
+    image: inventory.invalid/stock:2026.6
+    networks: [stockroom]
+    user: "10005:65532"
+    deploy:
+      replicas: 0
+networks:
+  stockroom:
+    internal: true

@@ -1,0 +1,24 @@
+target: clinic-calendar
+hardened: false
+findings:
+  - control: "8.2"
+    node: "svc:appointment_api"
+    file: docker-compose.yaml
+    line: 3
+    kind: vulnerable
+  - control: "8.6"
+    node: "svc:appointment_api"
+    file: docker-compose.yaml
+    line: 3
+    kind: vulnerable
+  - control: "8.15"
+    node: "svc:appointment_api"
+    file: docker-compose.yaml
+    line: 3
+    kind: vulnerable
+  - control: "8.20"
+    node: "svc:appointment_api"
+    file: docker-compose.yaml
+    line: 6
+    kind: must_not_flag
+    note: The maintenance port is explicitly bound to loopback.
