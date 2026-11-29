@@ -78,7 +78,7 @@ def test_dashboard_is_self_contained_and_carries_the_story():
     data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
     assert {f["finding_id"] for f in data["findings"]} == {"F-001", "F-002", "F-003", "F-004"}
     assert data["findings"][0]["remediation"]["proposed_patch"].startswith("--- a/docker-compose.yml")
-    assert "Pré-audit — ne remplace pas" in html
+    assert "Audito does not replace the regulatory audit" in html       # English UI; the French watermark lives in the reports
 
 
 def test_write_outputs_writes_every_file(tmp_path):

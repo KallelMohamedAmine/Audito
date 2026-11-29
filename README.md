@@ -90,6 +90,8 @@ The frozen held-out run matched 31 of 31 labelled weaknesses across 14 repositor
 | [gpt-oss-20b](https://ollama.com/library/gpt-oss:20b) | Optional `council+` judge | Apache 2.0 |
 | [Foundation-Sec-8B-Reasoning](https://huggingface.co/fdtn-ai/Foundation-Sec-8B-Reasoning) | Optional `council+` auditor | See Cisco’s model card and `NOTICE.md` |
 
+The dashboard UI bundles [Astryx](https://github.com/facebook/astryx) by Meta (MIT), [React](https://react.dev) (MIT), [Cytoscape.js](https://js.cytoscape.org) (MIT) and the [Manrope](https://fonts.google.com/specimen/Manrope) font (SIL Open Font License); see [dashboard-ui/README.md](dashboard-ui/README.md).
+
 The architecture also lists Ministral 3 8B as a candidate model, Graphify as an optional code layer, and Trivy and Checkov as possible scanner baselines. The demo and benchmark are team-authored synthetic fixtures. See [the architecture](ARCHITECTURE.md#19-external-models-apis-and-datasets-disclosure-list) and [dependency pins](requirements.lock) for the tooling inventory and reproducible environment.
 
 ## Limitations
