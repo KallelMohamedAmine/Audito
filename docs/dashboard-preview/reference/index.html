@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Audit Blanc · Souk Express audit</title>
+<style>/* STYLES */</style>
+</head>
+<body data-view="map">
+<a href="#main" class="skip">Skip to audit</a>
+<aside class="sidebar" aria-label="Audit navigation">
+  <a class="brand" href="#main"><span class="brand-icon" data-icon="shield"></span><b>Audit Blanc</b></a>
+  <nav>
+    <a href="#main" aria-current="location"><span data-icon="grid"></span>Overview</a>
+    <a href="#topology"><span data-icon="network"></span>Topology</a>
+    <a href="#findings"><span data-icon="flag"></span>Findings</a>
+    <a href="#coverage"><span data-icon="checklist"></span>ANCS coverage</a>
+  </nav>
+  <small>Pre-audit. An accredited assessment is still required.</small>
+</aside>
+<main id="main">
+  <header class="topbar">
+    <div class="breadcrumb">Repository audit <span aria-hidden="true">/</span> <b>Souk Express</b></div>
+    <span class="snapshot"><i></i>Saved audit</span>
+  </header>
+  <div class="workspace">
+    <section class="intro" aria-labelledby="title">
+      <div><h1 id="title">Souk Express</h1><p id="run-meta"></p></div>
+      <a class="action primary" href="#findings">Review findings <span aria-hidden="true">↗</span></a>
+    </section>
+    <section class="metrics" aria-label="Audit summary" id="metrics"></section>
+
+    <div class="audit-grid">
+      <section class="panel topology" aria-labelledby="topology-title" id="topology">
+        <header class="panel-header">
+          <div><h2 id="topology-title">Repository topology</h2><p>Connections identified in repository files</p></div>
+          <div class="segmented" aria-label="Topology view">
+            <button id="map-view" type="button" aria-pressed="true">Map</button>
+            <button id="matrix-view" type="button" aria-pressed="false">Matrix</button>
+          </div>
+        </header>
+        <div id="map-content">
+          <div class="stage" id="stage">
+            <div class="zone zone-public"><span>Public ingress</span></div>
+            <div class="zone zone-app"><span>Application network</span></div>
+            <div class="zone zone-worker"><span>Private worker</span></div>
+            <canvas id="connections" aria-hidden="true"></canvas>
+            <div id="map-nodes"></div>
+          </div>
+          <div class="graph-key">
+            <span><i class="key-line"></i>Directed connection</span>
+            <span><i class="key-line dashed"></i>Shared network</span>
+            <span><i class="key-dot"></i>Critical or high finding</span>
+            <span><i class="key-dot amber"></i>Medium finding</span>
+          </div>
+        </div>
+        <div id="matrix-content" hidden>
+          <p class="matrix-help">Rows are sources. Select a connection to inspect its endpoints.</p>
+          <div class="matrix-scroll" tabindex="0" aria-label="Scrollable connection matrix"><table id="matrix"></table></div>
+          <div class="graph-key"><span><i class="matrix-key direct">→</i>Directed</span><span><i class="matrix-key member">·</i>Shared network</span><span>Blank cells have no recorded link.</span></div>
+        </div>
+      </section>
+
+      <aside class="panel inspector" aria-labelledby="inspector-title">
+        <header class="panel-header"><div><h2 id="inspector-title">Component evidence</h2><p id="inspector-summary" aria-live="polite"></p></div></header>
+        <div class="inspector-body">
+          <label for="component">Component</label>
+          <select id="component"></select>
+          <div id="relationship" hidden></div>
+          <div id="path-control" hidden><label for="paths">Highlight a recorded path</label><select id="paths"></select></div>
+          <div id="related-list"></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel findings" aria-labelledby="findings-title" id="findings">
+      <header class="panel-header"><div><h2 id="findings-title">Findings</h2><p id="result-count" aria-live="polite"></p></div></header>
+      <div class="filters">
+        <label for="query">Search findings<input type="search" id="query" placeholder="Component, control or file"></label>
+        <label for="severity">Severity<select id="severity"><option value="">All severities</option><option value="Critique">Critical</option><option value="Élevée">High</option><option value="Moyenne">Medium</option><option value="Faible">Low</option></select></label>
+      </div>
+      <div class="table-scroll"><table id="findings-table">
+        <thead><tr><th scope="col">Risk</th><th scope="col">Finding and source</th><th scope="col">ANCS</th><th scope="col">Verdict</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+    <section class="panel coverage" aria-labelledby="coverage-title" id="coverage">
+      <header class="panel-header"><div><h2 id="coverage-title">ANCS coverage</h2><p>Scope of this repository audit</p></div></header>
+      <p id="coverage-summary"></p>
+      <div id="coverage-controls"></div>
+    </section>
+  </div>
+</main>
+<dialog id="drawer" aria-labelledby="finding-title">
+  <button type="button" id="close-drawer" aria-label="Close finding">×</button>
+  <div id="drawer-heading"></div>
+  <div class="drawer-tabs" aria-label="Finding details">
+    <button type="button" data-tab="evidence">Evidence</button>
+    <button type="button" data-tab="council">Council review</button>
+    <button type="button" data-tab="fix">Proposed fix</button>
+  </div>
+  <div id="drawer-detail"></div>
+</dialog>
+<script id="audit-data" type="application/json">/* DATA */</script>
+<script>/* SCRIPT */</script>
+</body>
+</html>

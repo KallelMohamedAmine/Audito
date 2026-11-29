@@ -1,0 +1,50 @@
+body[data-concept] main.workspace { padding-top: 25px; }
+body[data-concept] .run-intro { padding-bottom: 20px; }
+body[data-concept] .run-intro h1 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -.045em; }
+body[data-concept] .view-nav { gap: 25px; }
+body[data-concept] .graph-inspector { padding: 17px; }
+body[data-concept] .graph-inspector select { padding-inline: 5px; }
+body[data-concept] .priority-title { display: block; text-wrap: pretty; font-size: 13px; font-weight: 600; line-height: 1.32; }
+body[data-concept] .priority-meta { display: block; color: var(--muted); font-size: 11px; padding-top: 3px; overflow-wrap: anywhere; }
+body[data-concept] .priority-list { list-style: none; margin: 0; padding: 0; }
+body[data-concept] .priority-list li + li { border-top: 1px solid var(--line); }
+body[data-concept] .priority-list .graph-action { border: 0; padding: 9px 2px; margin: 0; border-radius: 0; background: transparent; }
+body[data-concept] .priority-list .graph-action:hover .priority-title { text-decoration: underline; text-underline-offset: 2px; }
+body[data-concept] .priority-list .priority-risk { display: inline-block; padding-right: 5px; background: transparent; font-variant-numeric: tabular-nums; }
+
+body[data-concept="map"] .topology-grid { grid-template-columns: minmax(0, 1fr) 306px; }
+body[data-concept="map"] .graph-inspector { background: #f9fbf9; }
+body[data-concept="map"] .topology-toolbar { min-height: 35px; }
+
+body[data-concept="trace"] { --bg: #eef1f4; --panel: #fcfcfb; --ink: #23333d; --accent: #245e82; --brand: #20333e; --line: #d4dee3; }
+body[data-concept="trace"] .chrome { background: #e2ebee; border-color: #cbd9e0; }
+body[data-concept="trace"] .topology-grid { grid-template-columns: minmax(0, 1fr) 312px; border-color: #b8c9d3; }
+body[data-concept="trace"] .graph-stage, body[data-concept="trace"] #graph { background: #172a36; }
+body[data-concept="trace"] .graph-tools { padding: 12px 12px 0; }
+body[data-concept="trace"] .graph-tools button { color: #e8f0f3; background: #253e4b; border-color: #5c7889; }
+body[data-concept="trace"] .graph-legend { background: #1f3542; color: #d2dfe6; border-color: #3b5664; }
+body[data-concept="trace"] .graph-legend .line-key { border-color: #9db5bf; }
+body[data-concept="trace"] .graph-legend .line-key.selected { border-color: #a3ded0; }
+body[data-concept="trace"] .graph-legend .dot { filter: brightness(1.5) saturate(.77); }
+body[data-concept="trace"] .graph-inspector { background: #f4f7f8; }
+body[data-concept="trace"] .graph-inspector .graph-action[aria-pressed="true"] { border-color: #7ea8bf; background: #e8f2f7; }
+body[data-concept="trace"] .graph-inspector .graph-action[data-path] { line-height: 1.35; padding: 8px; }
+
+body[data-concept="queue"] { --bg: #f4f1ea; --panel: #fcfbf7; --ink: #302e29; --accent: #6c5136; --brand: #302e29; --line: #ded8ce; --muted: #62584c; }
+body[data-concept="queue"] .chrome { background: #eee9df; border-color: #ddd3c2; }
+body[data-concept="queue"] .topology-grid { grid-template-columns: 341px minmax(0,1fr); border-color: #d9cebe; }
+body[data-concept="queue"] .graph-inspector { grid-column: 1; grid-row: 1; border-left: 0; border-right: 1px solid #ded5c7; background: #faf6ed; }
+body[data-concept="queue"] .graph-stage { grid-column: 2; grid-row: 1; }
+body[data-concept="queue"] .graph-stage, body[data-concept="queue"] #graph { background: #f8f5ef; }
+body[data-concept="queue"] .graph-legend { background: #f7f3eb; border-color: #ded5c7; }
+body[data-concept="queue"] .priority-list .graph-action { padding: 12px 2px; }
+body[data-concept="queue"] .graph-inspector .next-label { margin-top: 12px; color: var(--muted); }
+body[data-concept="queue"] #graph { height: clamp(335px, 46vh, 500px); }
+
+@media(max-width: 760px) {
+  body[data-concept="map"] .topology-grid, body[data-concept="trace"] .topology-grid, body[data-concept="queue"] .topology-grid { grid-template-columns: minmax(0,1fr); }
+  body[data-concept] main.workspace { padding-top: 20px; }
+  body[data-concept] .graph-inspector { padding: 12px; }
+  body[data-concept="queue"] .graph-stage { grid-column: 1; grid-row: 2; }
+  body[data-concept="queue"] .graph-inspector { border-right: 0; border-top: 0; border-bottom: 1px solid #ded5c7; }
+}

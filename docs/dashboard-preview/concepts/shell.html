@@ -1,0 +1,99 @@
+<header class="chrome">
+  <a class="skip-link" href="#workspace" data-i18n="skip">Aller aux constats</a>
+  <div class="chrome-inner">
+    <span class="wordmark"><span class="mark" aria-hidden="true">✓</span> Audit Blanc</span>
+    <span class="watermark" id="watermark"></span>
+    <button class="lang" id="lang" type="button" lang="en">English</button>
+  </div>
+</header>
+<div id="warn" class="warnbar" hidden></div>
+<main id="workspace" class="workspace" tabindex="-1">
+  <section class="run-intro" aria-labelledby="target-name">
+    <div>
+      <h1 id="target-name"></h1>
+      <p id="hdr-meta"></p>
+      <div class="run-mode" id="run-mode"></div>
+    </div>
+    <div class="readiness">
+      <div class="readiness-line"><strong id="gauge-pct">–</strong><h2 id="readiness-label" data-i18n="readiness">Préparation ANCS</h2></div>
+      <p id="readiness-scope"></p>
+      <progress id="readiness-meter" max="100" value="0" aria-labelledby="readiness-label" aria-describedby="readiness-scope"></progress>
+    </div>
+  </section>
+  <div class="review-workspace">
+    <nav class="view-nav" id="view-nav" aria-label="Vue du rapport">
+      <button type="button" data-view="findings" data-i18n="table" aria-controls="pane-findings" aria-pressed="true">Constats</button>
+      <button type="button" data-view="topology" data-i18n="topology" aria-controls="pane-topology" aria-pressed="false">Topologie</button>
+      <button type="button" data-view="coverage" data-i18n="coverage_view" aria-controls="pane-coverage" aria-pressed="false">Couverture ANCS</button>
+    </nav>
+    <section id="pane-findings" class="workspace-panel" aria-label="Constats">
+      <div class="counts" id="counts"></div>
+      <div class="filter-line">
+        <label class="search-label"><span data-i18n="search">Rechercher un constat</span><input id="finding-search" type="search" autocomplete="off" placeholder="Nom, composant ou contrôle ANCS"></label>
+        <div class="filter-select"><label for="severity" data-i18n="th_crit">Criticité</label><select id="severity"><option value="" data-i18n="all_severity">Toutes</option><option value="Critique" data-i18n="critical">Critique</option><option value="Élevée" data-i18n="high">Élevée</option><option value="Moyenne" data-i18n="medium">Moyenne</option><option value="Faible" data-i18n="low">Faible</option></select></div>
+        <label class="check"><input type="checkbox" id="show-dismissed" checked><span data-i18n="show_dismissed">Inclure les constats écartés</span></label>
+      </div>
+      <p id="result-count" role="status" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table id="findings">
+          <thead><tr>
+            <th scope="col" data-column="risk_score"><button type="button" data-sort="risk_score" data-i18n="th_risk">Risque</button></th>
+            <th scope="col" data-column="title"><button type="button" data-sort="title" data-i18n="th_title">Constat</button></th>
+            <th scope="col" data-column="criticality"><button type="button" data-sort="criticality" data-i18n="th_crit">Criticité</button></th>
+            <th scope="col" data-column="ancs_control"><button type="button" data-sort="ancs_control" data-i18n="short_control">ANCS</button></th>
+            <th scope="col" data-column="verdict"><button type="button" data-sort="verdict" data-i18n="th_verdict">Verdict</button></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="pane-topology" class="workspace-panel" aria-labelledby="topology-heading" hidden>
+      <div class="topology-toolbar">
+        <h2 id="topology-heading" data-i18n="topology">Topologie</h2>
+        <label class="graph-extra"><input type="checkbox" id="graph-evidence"><span data-i18n="evidence_nodes">Afficher les éléments de preuve</span></label>
+      </div>
+      <div class="topology-grid">
+        <div class="graph-stage">
+          <div class="graph-tools">
+            <button id="zoom-out" type="button" aria-label="Zoom arrière">−</button>
+            <button id="zoom-in" type="button" aria-label="Zoom avant">+</button>
+            <button id="fit-graph" type="button" data-i18n="fit_graph">Recentrer</button>
+          </div>
+          <div id="graph" aria-hidden="true"></div>
+          <div class="graph-legend">
+            <span><i class="line-key"></i><span data-i18n="route_line">Liaison dirigée</span></span>
+            <span><i class="line-key shared"></i><span data-i18n="shared_line">Réseau partagé</span></span>
+            <span><i class="line-key selected"></i><span data-i18n="path_line">Chemin du composant sélectionné</span></span>
+            <span><i class="dot" style="background:var(--red)"></i><span data-i18n="lg_red">Critique ou élevée confirmée</span></span>
+            <span><i class="dot" style="background:var(--amber)"></i><span data-i18n="lg_amber">Rétrogradée ou moyenne</span></span>
+          </div>
+        </div>
+        <aside class="graph-inspector" aria-labelledby="component-heading">
+          <h3 id="component-heading" data-i18n="inspect_component">Inspecter un composant</h3>
+          <label for="graph-component" data-i18n="component_label">Composant</label>
+          <select id="graph-component"></select>
+          <div id="component-details"></div>
+        </aside>
+      </div>
+
+    </section>
+    <section id="pane-coverage" class="workspace-panel" aria-labelledby="coverage-heading" hidden>
+      <h2 id="coverage-heading" data-i18n="coverage">Couverture des 93 contrôles</h2>
+      <div id="domain-bars"></div>
+      <div id="coverage"></div>
+      <div class="legend">
+        <span><i style="background:var(--green)"></i><span data-i18n="cov_ok">Code évalué, résultat satisfaisant</span></span>
+        <span><i style="background:var(--amber)"></i><span data-i18n="cov_m1">Code évalué, à améliorer</span></span>
+        <span><i style="background:var(--red)"></i><span data-i18n="cov_m0">Code évalué, critique</span></span>
+        <span><i style="background:var(--teal)"></i><span data-i18n="cov_policy">Politique évaluée</span></span>
+        <span><i style="background:var(--line)"></i><span data-i18n="cov_onsite">Audit sur site requis</span></span>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="drawer" aria-labelledby="finding-identity">
+  <button class="d-close" id="d-close" type="button" aria-label="Fermer">×</button>
+  <div class="d-head" id="d-head"></div>
+  <nav class="tabs" id="tabs" aria-label="Détails du constat"></nav>
+  <div class="d-body" id="d-body"></div>
+</dialog>
