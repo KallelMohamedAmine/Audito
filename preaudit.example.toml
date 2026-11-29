@@ -1,0 +1,11 @@
+# Copy to preaudit.toml (git-ignored). CLI flags override these values.
+[run]
+out_dir = "preaudit-out"
+offline = false
+max_council_findings = 15
+council_min_severity = 30
+
+[models]
+profile = "standard"          # lite | standard | council+
+ollama_host = "http://127.0.0.1:11434"
+think = false

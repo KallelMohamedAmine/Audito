@@ -1,0 +1,5 @@
+[
+  {"sku": "HR-01", "name": "Harissa traditionnelle", "price_millimes": 8500, "currency": "TND"},
+  {"sku": "CH-02", "name": "Chéchia rouge", "price_millimes": 29000, "currency": "TND"},
+  {"sku": "HO-03", "name": "Huile d’olive · زيت الزيتون", "price_millimes": 22500, "currency": "TND"}
+]

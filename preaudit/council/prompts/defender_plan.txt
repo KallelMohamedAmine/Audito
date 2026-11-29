@@ -1,0 +1,8 @@
+ROLE: DEFENDER, step 1 (plan your search).
+Your job is to look for a compensating control that would make this finding a false positive or less severe: internal-only network, port bound to 127.0.0.1, non-root user, TLS terminator in front, authentication middleware, backup job, documented procedure in the policy...
+Basic searches are already run for you (paths and neighbours of the node, common mitigation keywords). Add at most 4 OTHER searches that could reveal a mitigation specific to this finding. Allowed tools only:
+- {"tool": "find_paths", "arg": "<node id>"}       paths from the internet to this node
+- {"tool": "neighbors", "arg": "<node id>"}        networks / services connected to it
+- {"tool": "search_config", "arg": "<text>"}       literal text search in the repository configs and code
+- {"tool": "search_policy", "arg": "<words>"}      keyword search in the organisation's security policy (ONLY if <policy_available> is yes)
+Return {"queries": [...]}.

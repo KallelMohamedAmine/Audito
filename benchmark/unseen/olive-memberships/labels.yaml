@@ -1,0 +1,27 @@
+target: olive-memberships
+hardened: false
+findings:
+  - control: "8.9"
+    node: "svc:membership_api"
+    file: docker-compose.yaml
+    line: 4
+    kind: vulnerable
+  - control: "8.2"
+    node: "svc:membership_api"
+    file: docker-compose.yaml
+    line: 3
+    kind: vulnerable
+  - control: "8.6"
+    node: "svc:membership_api"
+    file: docker-compose.yaml
+    line: 3
+    kind: vulnerable
+  - control: "8.14"
+    node: "svc:membership_api"
+    file: docker-compose.yaml
+    line: 3
+    kind: vulnerable
+coverage_gaps:
+  - file: review-notes.md
+    line: 3
+    note: "The business rules define a membership approval step but omit the rule about who may approve an existing request. Static manifest evidence cannot establish application state-transition permissions."

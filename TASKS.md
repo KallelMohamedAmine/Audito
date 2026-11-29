@@ -246,6 +246,18 @@ class Settings(BaseModel):
 def load_settings(**cli_flags) -> Settings: ...   # reads preaudit.toml if present (tomllib), then flags
 ```
 
+> **Status 28/11 10:05: §2.2–§2.6 are DONE.** `dev` holds the skeleton, `models.py` and `config.py` (tag `contracts-v1`) and a working stub for every function. `preaudit run <dir> --no-llm --i-own-this` already runs end to end, and `pytest` is green. Your branch already exists on GitHub; just check it out (§3.2) and replace your stubs.
+>
+> **Starter prompt for your coding agent** (replace NAME / SECTION / BRANCH):
+> *"You are NAME's coding agent for TuniHack 12.0. Read AGENTS.md, FINAL_IDEA.md, ARCHITECTURE.md and TASKS.md. Work only on the tasks in TASKS.md section SECTION, on branch BRANCH, following the git workflow (§3) and the PR-comment protocol (§3.7). Never edit files outside your section; never change preaudit/models.py or preaudit/config.py unless you are their keeper. Start with the first step, run its check, commit and push, then stop and show me the result before the next step."*
+>
+> | NAME | SECTION | BRANCH |
+> |---|---|---|
+> | Swizzy | §4 | `swizzy/core-graph` |
+> | Kallel | §5 | `kallel/ai-rag` |
+> | Louay | §6 | `louay/outputs` |
+> | Azouz | §7 | `azouz/targets-bench` |
+
 ### 2.6 10:50–11:00: everyone pushes **stubs**
 Each person creates their branch and writes **fake but correctly typed** versions of their public functions (ARCHITECTURE §8). For example, Swizzy's `discover()` returns two hand-made `Fact`s. Merge the stubs into `dev` right away.
 
@@ -284,15 +296,19 @@ Then use `cd ..\TuniHack-dev` and `git pull` to run the integrated version there
 
 ### 3.2 First time (after M0)
 
+Your branch already exists on GitHub, created from `dev`:
+
 ```powershell
-git fetch origin
-git checkout dev
-git pull
-git checkout -b swizzy/core-graph
-git push -u origin swizzy/core-graph
+git clone https://github.com/MohammedAmine-dev/TuniHack12.0.git
+cd TuniHack12.0
+git checkout swizzy/core-graph
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+pytest -q
 ```
 
-Replace `swizzy/core-graph` with your own branch name from the §0 table.
+Replace `swizzy/core-graph` with your own branch name from the §0 table. `pytest` must show 2 passed. For exact versions, use `pip install -r requirements.lock`, then `pip install -e .`.
 
 ### 3.3 Your loop, every 20–40 minutes
 

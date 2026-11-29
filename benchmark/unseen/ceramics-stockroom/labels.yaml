@@ -1,0 +1,24 @@
+target: ceramics-stockroom
+hardened: false
+findings:
+  - control: "8.9"
+    node: "svc:postgres_records"
+    file: compose.yml
+    line: 4
+    kind: vulnerable
+  - control: "8.6"
+    node: "svc:postgres_records"
+    file: compose.yml
+    line: 3
+    kind: vulnerable
+  - control: "8.13"
+    node: "svc:postgres_records"
+    file: compose.yml
+    line: 23
+    kind: vulnerable
+  - control: "8.20"
+    node: "svc:postgres_records"
+    file: compose.yml
+    line: 8
+    kind: must_not_flag
+    note: The maintenance port is explicitly bound to loopback.

@@ -1,0 +1,12 @@
+{
+  "5.21": "Gestion de la sécurité de l'information dans la chaîne d'approvisionnement TIC",
+  "7.5": "Protection contre les menaces physiques et environnementales",
+  "8.5": "Authentification sécurisée",
+  "8.6": "Dimensionnement",
+  "8.17": "Synchronisation des horloges",
+  "8.22": "Cloisonnement des réseaux",
+  "8.25": "Cycle de vie de développement sécurisé",
+  "8.29": "Tests de sécurité dans le développement et l'acceptation",
+  "8.30": "Développement externalisé",
+  "8.31": "Séparation des environnements de développement, de test et opérationnels"
+}

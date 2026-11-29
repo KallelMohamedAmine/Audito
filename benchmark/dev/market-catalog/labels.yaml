@@ -1,0 +1,28 @@
+target: market-catalog
+hardened: false
+findings:
+  - control: "8.9"
+    node: "svc:api"
+    file: docker-compose.yml
+    line: 4
+    kind: vulnerable
+  - control: "8.6"
+    node: "svc:api"
+    file: docker-compose.yml
+    line: 3
+    kind: vulnerable
+  - control: "8.14"
+    node: "svc:api"
+    file: docker-compose.yml
+    line: 3
+    kind: vulnerable
+  - control: "8.15"
+    node: "svc:api"
+    file: docker-compose.yml
+    line: 3
+    kind: vulnerable
+  - control: "8.20"
+    node: "svc:api"
+    file: docker-compose.yml
+    line: 8
+    kind: must_not_flag

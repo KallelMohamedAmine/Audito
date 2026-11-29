@@ -1,0 +1,151 @@
+# Security pre-audit report — {{ target }}
+
+> **{{ watermark_en }}.** This document is produced automatically by {{ product }} from the repository's code and configuration. It prepares the regulatory audit required by Decree-Law 2023-17 (Art. 7) and does not replace the audit performed by an authorised expert. The French version is the reference.
+
+| Item | Value |
+|---|---|
+| Audited target | `{{ m.target_root | md }}` |
+| Run | {{ m.run_id }} ({{ date }}) |
+| Git repository | {{ (m.git_remote or "—") | md }} @ {{ (m.git_commit or "—")[:12] }} |
+| Ownership attestation | {{ "yes" if m.attested_by_user else "no" }} |
+| Profile / mode | {{ m.profile }} / {{ m.mode }} |
+| Framework | ANCS Référentiel d'Audit v3.1 · Modèle de Rapport v2.1 structure |
+| Knowledge base | {{ m.kb_version or "—" }} |
+
+---
+
+## 8. Summary
+
+- **ANCS readiness: {{ "%.0f" % board.readiness_pct }}%** of the {{ n_code }} controls assessed from code have no confirmed Critique/Élevée finding.
+- Findings retained: **{{ live | length }}** ({{ board.counts.get("Critique", 0) }} Critical, {{ board.counts.get("Élevée", 0) }} High, {{ board.counts.get("Moyenne", 0) }} Medium, {{ board.counts.get("Faible", 0) }} Low).
+- False positives dismissed by the Defender: **{{ dismissed | length }}** (kept in §9.3 with their justification).
+- Unverified findings (invalid citation), excluded from the score: **{{ unverified | length }}**.
+- Findings reviewed by the AI council (Auditor · Defender · Judge): {{ council_reviewed }}.
+- **Coverage:** {{ n_code }} of {{ n_total }} controls assessed from code{% if n_policy %}, {{ n_policy }} from the policy{% endif %}; **{{ n_onsite }} require an on-site audit** (organisational, people, physical). A high score therefore does not mean compliance.
+{% if blocking %}
+
+**Blocking issues to fix first:**
+{% for f in blocking %}
+- **{{ ref[f.finding_id] }}** · {{ crit_en[f.criticality] }} · {{ f.ancs_control }} {{ f.ancs_control_title }} — {{ f.judge_summary_en }}
+{% endfor %}
+{% endif %}
+
+---
+
+## 9. Results per domain
+{% for d in domains %}
+
+### {{ d.name }}
+
+#### 9.1 Good practices observed
+
+{% if d.good %}{% for c in d.good %}- {{ c.id }} {{ c.title }}: no finding in the analysed code.
+{% endfor %}{% else %}_None._
+{% endif %}
+
+#### 9.2 Vulnerabilities
+{% if not d.vulns %}
+
+_No vulnerability retained._
+{% endif %}
+{% for f in d.vulns %}
+
+**Vulnerability sheet {{ ref[f.finding_id] }}**
+
+| Field | Content |
+|---|---|
+| Reference | {{ ref[f.finding_id] }} · ANCS {{ f.ancs_control }} {{ f.ancs_control_title | md }} · detector {{ f.detector_id }} |
+| Description | {{ f.title | md }}. {{ f.judge_summary_en | md }} |
+| Failed verification (FR) | {{ (f.failed_verification or "—") | md }} |
+| Criticality | **{{ crit_en[f.criticality] }}** (risk {{ "%.1f" % f.risk_score }} = min(100, {{ f.factors.S }} × {{ f.factors.W }} × (1 − {{ f.factors.M }}) × {{ f.factors.C }})) · verdict {{ f.verdict }} |
+| Audit evidence | {% for e in f.evidence %}`{{ e.file }}:{{ e.line }}` `{{ e.snippet | md }}`{% if not loop.last %}<br>{% endif %}{% endfor %} |
+| Impacted component(s) | `{{ f.node_id }}`{% if f.attack_path %} · path: {{ f.attack_path | join(" → ") }}{% endif %} |
+| Recommendation | {{ f.remediation.summary | md }} (priority {{ f.remediation.priority }}, {{ f.remediation.effort_hj }} person-days) |
+{% if f.remediation.proposed_patch %}
+
+Proposed fix (never applied by the tool):
+
+```diff
+{{ f.remediation.proposed_patch }}
+```
+{% endif %}
+{% if f.verifier_notes %}
+
+_Verifier checks: {{ f.verifier_notes | join("; ") }}._
+{% endif %}
+{% endfor %}
+{% endfor %}
+
+### 9.3 Dismissed false positives
+{% if dismissed %}
+
+| Finding | Component | Control | Defender's justification | Evidence |
+|---|---|---|---|---|
+{% for f in dismissed %}| {{ f.title | md }} | `{{ f.node_id }}` | {{ f.ancs_control }} | {{ (f.defender_argument or f.factors.M_reason) | md }} | {% for e in f.defender_evidence %}`{{ e.file }}:{{ e.line }}`{% if not loop.last %}, {% endif %}{% endfor %} |
+{% endfor %}
+{% else %}
+
+_None._
+{% endif %}
+{% if unverified %}
+
+### 9.4 Unverified findings (excluded from the score)
+
+| Finding | Component | Reason |
+|---|---|---|
+{% for f in unverified %}| {{ f.title | md }} | `{{ f.node_id }}` | {{ f.verifier_notes | join("; ") | md }} |
+{% endfor %}
+{% endif %}
+
+---
+
+## 10. Risk scenarios
+{% if scenarios %}
+
+| Scenario | Description (path from the Internet) | Vulnerabilities | Components | Impact | Exploitation complexity | Severity | Recommendation |
+|---|---|---|---|---|---|---|---|
+{% for s in scenarios %}| {{ s.id }} | {{ s.path | md }} | {{ s.refs | join(", ") }} | {{ s.components | join(", ") }} | {{ s.impact_en | md }} | {{ s.complexity_en }} ({{ s.hops }} hops) | {{ crit_en[s.gravity] }} | {{ s.recommendation | md }} |
+{% endfor %}
+
+_Exploitation complexity estimated from the number of hops (our convention)._
+{% else %}
+
+_No attack path from the Internet reaches a retained finding._
+{% endif %}
+
+---
+
+## 11. Action plan (Annexe 9)
+{% if actions %}
+
+| Ref. | Project | Action | Priority | Owner | Effort (person-days) | Planning |
+|---|---|---|---|---|---|---|
+{% for a in actions %}| {{ a.ref }} | {{ a.project | md }} | {{ a.action | md }} | {{ a.priority }} | to be assigned | {{ a.effort }} | {{ a.plan_en }} |
+{% endfor %}
+
+_Indicative planning, anchored on the one-year deadline of Art. 25 of Decree-Law 2023-17 to implement the recommendations._
+{% else %}
+
+_No action required on the assessed scope._
+{% endif %}
+
+---
+
+## Annexe 6 — Security maturity (assessed controls)
+
+| Control | Title (FR) | Level | Label (FR) | Note (FR) |
+|---|---|---|---|---|
+{% for r in maturity %}| {{ r.id }} | {{ r.title | md }} | {{ r.level if r.level is not none else "N/A" }} | {{ r.label | md }} | {{ r.note | md }} |
+{% endfor %}
+
+_From code alone the level is capped at 2; levels 3 to 5 require documentary evidence._
+
+---
+
+## Method and limits
+
+- Risk = min(100, S × W × (1 − M) × C). S = technical severity, bounded by the detector's rule (± 15) and capped at 40 when the component is not reachable from the Internet; W = regulatory weight (1.2 for "core" controls, 1.0 otherwise — **our documented choice**, not an ANCS category); M = mitigation proven by the Defender; C = evidence confidence.
+- The verdict (CONFIRMED / DOWNGRADED / DISMISSED) and the criticality are recomputed by code; the model's verdict is advisory only. Any line or control citation that cannot be found is rejected.
+- The criticality thresholds (75 / 50 / 25) are our convention: Modèle 2.1 defines the "Criticité" field without fixing its levels.
+- The tool never modifies the repository; every fix is proposed, applied by a human, then verified by a new run (`preaudit compare`).
+- Known limits: business logic (e.g. object-level access control / IDOR) is invisible in configuration; organisational, people and physical controls require the on-site audit.

@@ -1,0 +1,18 @@
+target: studio-billing-hardened
+hardened: true
+findings:
+  - control: "8.9"
+    node: "svc:api"
+    file: compose.yaml
+    line: 4
+    kind: must_not_flag
+  - control: "8.14"
+    node: "svc:api"
+    file: compose.yaml
+    line: 7
+    kind: must_not_flag
+  - control: "8.15"
+    node: "svc:api"
+    file: compose.yaml
+    line: 14
+    kind: must_not_flag

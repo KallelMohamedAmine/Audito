@@ -1,0 +1,51 @@
+{
+  "_source": "ANCS Modèle de Rapport d'Audit v2.1 (https://www.ancs.tn/sites/default/files/2024-04/Modele%20rapport%202.1.pdf). Fields copied verbatim; see 'criticality' note.",
+  "maturity": {
+    "_source": "Modèle 2.1, Annexe 6 'Etat de maturité de la sécurité du SI' (verbatim)",
+    "N/A": "Non applicable",
+    "0": "Pratique inexistante",
+    "1": "Pratique informelle : Actions isolées",
+    "2": "Pratique répétable et suivie : Actions reproductibles",
+    "3": "Processus définis : Standardisation des pratiques",
+    "4": "Processus contrôlés : des mesures quantitatives",
+    "5": "Processus continuellement optimisés",
+    "code_evidence_cap": 2,
+    "code_evidence_cap_note": "Our rule (FINAL_IDEA §6.3): code alone can evidence at most level 2; levels 3-5 require documentary evidence."
+  },
+  "criticality": {
+    "_source": "OUR CHOICE. The Modèle 2.1 vulnerability sheet has a 'Criticité' field but does not define its levels. Thresholds from FINAL_IDEA §6.2.",
+    "levels": [
+      {"label": "Critique", "min_risk": 75},
+      {"label": "Élevée", "min_risk": 50},
+      {"label": "Moyenne", "min_risk": 25},
+      {"label": "Faible", "min_risk": 0}
+    ]
+  },
+  "vulnerability_sheet_fields": [
+    "Référence de la vulnérabilité",
+    "Description",
+    "Criticité",
+    "Preuve(s) d'audit",
+    "Composante(s) du SI impactée(s)",
+    "Recommandation"
+  ],
+  "risk_scenario_fields": [
+    "Scénario du risque",
+    "Description",
+    "Référence(s) de(s) la vulnérabilité(s)",
+    "Composante(s) du SI impactée(s)",
+    "Impact(s)/Conséquence(s) d'exploitation des vulnérabilités associées",
+    "Complexité d'exploitation de(s) vulnérabilité(s)",
+    "Gravité du risque",
+    "Recommandation",
+    "Complexité de mise en œuvre de la recommandation"
+  ],
+  "risk_scenario_note": "Modèle 2.1 §10: scenarios sorted by criticality using impact, exploitation complexity, threat probability and an estimated risk severity.",
+  "action_plan_fields": ["Projet", "Action", "Priorité", "Responsable", "Charge H/J", "Planification"],
+  "domains_modele": [
+    "Aspects organisationnels de la sécurité des systèmes d'information",
+    "Aspects liées aux personnes",
+    "Sécurité physiques des systèmes d'information",
+    "Sécurité opérationnelle des systèmes d'information"
+  ]
+}

@@ -1,0 +1,17 @@
+# Synthetic static audit snapshot. Image names use the reserved .invalid TLD.
+services:
+  api:
+    image: invoicing.invalid/api:latest
+    networks: [invoice-segment]
+    user: "10002:65532"
+    logging:
+      driver: none
+    deploy:
+      replicas: 0
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+networks:
+  invoice-segment:
+    internal: true

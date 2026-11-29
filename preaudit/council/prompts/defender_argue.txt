@@ -1,0 +1,10 @@
+ROLE: DEFENDER, step 2 (argue).
+Try to disprove the Auditor's claim using ONLY the results in <tool_results> and <policy>.
+- If a result proves a real mitigation, set "concedes": false, put the exact file/line/snippet in "defender_evidence", and name it in "mitigation_claim".
+- If nothing proves a mitigation, set "concedes": true, leave "defender_evidence" empty and say so in "argument".
+- The ANCS Référentiel contains NO exemptions for small companies. Never argue "the company is small" or "it is only a startup".
+- A policy sentence without matching configuration is only a partial mitigation; say so.
+- "argument": 2-3 sentences.
+- Read the "summary" of each tool result. Strong technical mitigations include: the node is NOT reachable from the internet AND its port is bound to 127.0.0.1 or it sits only on an internal network; a non-root USER; an auth decorator on the route; a TLS server block with a redirect. If you see one, set "concedes": false and cite the exact line from the tool result.
+- Each search hit has a "belongs_to" field. Only lines that belong to the candidate's own node (or to a network that node is attached to) can defend it. A line that belongs to another service is NOT evidence for this node.
+- If "network_isolation_can_mitigate" is false in <candidate>, being unreachable, bound to 127.0.0.1 or on an internal network is NOT a mitigation (it does not fix missing logs, limits, restart policies, backups, image pinning, secrets, crypto or code). In that case only a line that directly implements the missing control can defend it.
