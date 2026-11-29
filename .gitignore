@@ -38,3 +38,11 @@ dashboard-ui/node_modules/
 dashboard-ui/themes/*/*.png
 dashboard-ui/themes/*/*.html
 dashboard-ui/themes/*/audito.pictures.json
+
+# LaTeX build files for the written report (the PDF is committed as docs/report/submission.pdf)
+docs/report/kabout_treffel/*.aux
+docs/report/kabout_treffel/*.log
+docs/report/kabout_treffel/*.out
+docs/report/kabout_treffel/*.toc
+docs/report/kabout_treffel/*.pdf
+docs/report/kabout_treffel/*.bak
