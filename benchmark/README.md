@@ -1,6 +1,6 @@
 # Benchmark protocol
 
-The benchmark evaluates Audit Blanc's static repository audit against Azouz's
+The benchmark evaluates Audito's static repository audit against Azouz's
 synthetic fixtures and hand-written labels. The fixtures contain synthetic data.
 The evaluator audits file snapshots with the labels removed and puts audit
 outputs in a temporary directory. File snapshots have no Git index, so they

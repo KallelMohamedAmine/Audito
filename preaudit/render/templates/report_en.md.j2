@@ -147,5 +147,5 @@ _From code alone the level is capped at 2; levels 3 to 5 require documentary evi
 - Risk = min(100, S × W × (1 − M) × C). S = technical severity, bounded by the detector's rule (± 15) and capped at 40 when the component is not reachable from the Internet; W = regulatory weight (1.2 for "core" controls, 1.0 otherwise — **our documented choice**, not an ANCS category); M = mitigation proven by the Defender; C = evidence confidence.
 - The verdict (CONFIRMED / DOWNGRADED / DISMISSED) and the criticality are recomputed by code; the model's verdict is advisory only. Any line or control citation that cannot be found is rejected.
 - The criticality thresholds (75 / 50 / 25) are our convention: Modèle 2.1 defines the "Criticité" field without fixing its levels.
-- The tool never modifies the repository; every fix is proposed, applied by a human, then verified by a new run (`preaudit compare`).
+- The tool never modifies the repository; every fix is proposed, applied by a human, then verified by a new run (`audito compare`).
 - Known limits: business logic (e.g. object-level access control / IDOR) is invisible in configuration; organisational, people and physical controls require the on-site audit.

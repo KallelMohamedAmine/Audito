@@ -3,7 +3,7 @@
 Restores tracked Souk Express files and archives prior demo audit runs.
 .DESCRIPTION
 Run in a disposable recording checkout. The script leaves untracked files and
-the index intact. Matching run folders move under preaudit-out/.demo-archive/.
+the index intact. Matching run folders move under audito-out/.demo-archive/.
 .PARAMETER KeepRun
 Run IDs to keep in the active output folder, such as an offline demo fallback.
 #>
@@ -31,7 +31,7 @@ if ($PSCmdlet.ShouldProcess($relativeTarget, 'Restore tracked files from HEAD'))
     }
 }
 
-$outputRoot = Join-Path $root 'preaudit-out'
+$outputRoot = Join-Path $root 'audito-out'
 if (-not (Test-Path -LiteralPath $outputRoot -PathType Container)) {
     return
 }

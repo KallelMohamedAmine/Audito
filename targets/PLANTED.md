@@ -1,6 +1,6 @@
 # Souk Express demo answer key
 
-Use these synthetic files to check Audit Blanc's static findings. The table gives
+Use these synthetic files to check Audito's static findings. The table gives
 the expected control and a witness line. For missing settings, the witness is the
 service or file where a reviewer would expect the setting.
 

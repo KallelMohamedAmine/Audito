@@ -26,7 +26,7 @@ def band_from_score(score: float | None) -> tuple[int, int]:
 class VulnerableDependency(Detector):
     id, controls = "D-DEP-01", ["8.8"]
     band = (40, 90)
-    remediation = "Upgrade to the fixed version listed by OSV.dev, then re-run preaudit."
+    remediation = "Upgrade to the fixed version listed by OSV.dev, then re-run audito."
 
     def run(self, ctx):
         for f in facts_of(ctx, FactKind.DEPENDENCY):
@@ -41,7 +41,7 @@ class VulnerableDependency(Detector):
             ids = [v.get("id") for v in vulns][:3]
             fixed = sorted({fx for v in vulns for fx in v.get("fixed", [])})
             fix_txt = (f"Upgrade {a['name']} from {a['version']} to a fixed version ({', '.join(fixed[:3])} or later, "
-                       "per OSV.dev), then re-run preaudit.") if fixed else self.remediation
+                       "per OSV.dev), then re-run audito.") if fixed else self.remediation
             title = f"{a['name']} {a['version']} has {len(vulns)} known advisor{'y' if len(vulns) == 1 else 'ies'} ({', '.join(ids)})"
             for node in (a.get("services") or [dep_node_id(f)]):
                 yield self.make(ctx, node, title, [f.evidence], f"{a['ecosystem']}/{a['name']}@{a['version']}",

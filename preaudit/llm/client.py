@@ -5,7 +5,7 @@ Owner: Kallel (TASKS.md §5.3 step 5).
 - Ollama structured outputs (`format` = the Pydantic JSON schema), temperature 0, seed 42.
 - Response cache (llm/cache.py); 1 retry with the validation error on invalid JSON;
   then LLMUnavailable (the pipeline turns the candidate into an unreviewed finding).
-- FakeLLM: deterministic, no Ollama. Activate with PREAUDIT_FAKE_LLM=1 or use_fake_llm().
+- FakeLLM: deterministic, no Ollama. Activate with AUDITO_FAKE_LLM=1 (legacy PREAUDIT_FAKE_LLM) or use_fake_llm().
   It reads the <candidate> block of the prompt and answers with valid, citable JSON,
   so teammates can run the whole pipeline and their tests without a model.
 """
@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel, ValidationError
 
-from preaudit.config import W_TABLE, Settings
+from preaudit.config import W_TABLE, Settings, env_flag
 from preaudit.llm import cache
 
 
@@ -42,7 +42,7 @@ _FAKE: "FakeLLM | None" = None
 def _fake_active() -> "FakeLLM | None":
     if _FAKE is not None:
         return _FAKE
-    if os.environ.get("PREAUDIT_FAKE_LLM", "") in ("1", "true", "yes"):
+    if env_flag("FAKE_LLM"):
         return FakeLLM()
     return None
 

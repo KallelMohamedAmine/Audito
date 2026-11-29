@@ -15,7 +15,7 @@ from pathlib import Path
 from preaudit.config import Settings
 from preaudit.models import AttackPath, Finding, RunManifest, RunResult, ScoreBoard
 
-DEFAULT_OUT = Path("preaudit-out")
+DEFAULT_OUT = Path("audito-out")
 _SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 
 
@@ -60,7 +60,7 @@ def resolve_run(ref: str | Path = "last", out_dir: Path = DEFAULT_OUT) -> Path:
     if str(ref) == "last":
         runs = list_runs(out_dir)
         if not runs:
-            raise RunNotFoundError(f"No runs found in {out_dir}. Run `preaudit run <target>` first.")
+            raise RunNotFoundError(f"No runs found in {out_dir}. Run `audito run <target>` first.")
         return out_dir / runs[-1]
     for candidate in (Path(ref), out_dir / str(ref)):
         if (candidate / "manifest.json").is_file():

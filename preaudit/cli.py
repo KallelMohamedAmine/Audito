@@ -31,7 +31,7 @@ app = typer.Typer(help=f"{PRODUCT_NAME}: AI pre-audit against the ANCS Référen
 console = Console()
 
 CRIT_STYLE = {"Critique": "bold red", "Élevée": "red", "Moyenne": "yellow", "Faible": "green"}
-OUT_HELP = "Output folder (default: preaudit-out)"
+OUT_HELP = "Output folder (default: audito-out)"
 
 
 def _open(path: Path, enabled: bool) -> None:
@@ -98,7 +98,7 @@ def run(
                                               help="Max candidates sent to the AI council (worst first; default 15)"),
     open_browser: bool = typer.Option(True, "--open/--no-open", help="Open the dashboard when done"),
 ) -> None:
-    """Audit TARGET and write preaudit-out/<run-id>/. The tool never modifies TARGET."""
+    """Audit TARGET and write audito-out/<run-id>/. The tool never modifies TARGET."""
     if not i_own_this and not typer.confirm(
             f"I own {target.resolve()} or am authorised to audit it (logged with git remote + commit)"):
         console.print("[red]Audit cancelled: ownership not attested.[/]")
@@ -122,7 +122,7 @@ def run(
 @app.command()
 def view(
     run_ref: str = typer.Option("last", "--run", help="Run id, run folder, or 'last'"),
-    out: Path = typer.Option(Path("preaudit-out"), "--out", help=OUT_HELP),
+    out: Path = typer.Option(Path("audito-out"), "--out", help=OUT_HELP),
     open_browser: bool = typer.Option(True, "--open/--no-open"),
 ) -> None:
     """Open the dashboard of a past run."""
@@ -142,7 +142,7 @@ def view(
 def compare(
     run_a: str = typer.Argument(..., help="Earlier run (id, folder or 'last')"),
     run_b: str = typer.Argument(..., help="Later run (id, folder or 'last')"),
-    out: Path = typer.Option(Path("preaudit-out"), "--out", help=OUT_HELP),
+    out: Path = typer.Option(Path("audito-out"), "--out", help=OUT_HELP),
     open_browser: bool = typer.Option(True, "--open/--no-open"),
 ) -> None:
     """Before/after: which findings closed, which are new, how readiness moved."""

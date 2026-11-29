@@ -23,7 +23,7 @@ def _settings(tmp_path: Path, name: str = "souk express") -> Settings:
 def _fake_run(s: Settings, now: datetime) -> str:
     run_id, folder = new_run(s, now=now)
     (folder / "manifest.json").write_text(
-        RunManifest(run_id=run_id, product="Audit Blanc", target_root=str(s.target),
+        RunManifest(run_id=run_id, product="Audito", target_root=str(s.target),
                     attested_by_user=True, profile="standard").model_dump_json(), encoding="utf-8")
     shutil.copy(SAMPLE, folder / "findings.json")
     (folder / "graph.json").write_text(json.dumps({"nodes": [{"id": "svc:db"}], "links": []}), encoding="utf-8")

@@ -24,7 +24,7 @@ def test_walker_skips_node_modules(tmp_path: Path):
     _write(tmp_path / ".git" / "config")
     _write(tmp_path / "api" / "__pycache__" / "x.py")
     _write(tmp_path / ".venv" / "lib" / "site.py")
-    _write(tmp_path / "preaudit-out" / "run" / "findings.json")
+    _write(tmp_path / "audito-out" / "run" / "findings.json")
     assert _rel(walk(tmp_path), tmp_path) == {"app.js"}
 
 
