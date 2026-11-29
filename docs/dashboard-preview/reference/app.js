@@ -49,8 +49,24 @@ for (const link of linkList) {
 const related = id => findings.filter(finding=>finding.node_id===id);
 const name = id => nodeMap.get(id)?.label || id;
 const src = finding => finding.evidence?.[0] ? finding.evidence[0].file + ":" + finding.evidence[0].line : finding.node_id;
-const pathOptions = id => (D.attack_paths || []).filter(path=>path.nodes.includes(id));
+const recordedPaths = (D.attack_paths || []).filter(path =>
+  path.nodes.every((node,index) => graph.some(item=>item.id===node) &&
+    (index===0 || links.some(edge=>edgeFollows(edge,path.nodes[index-1],node))))
+);
+const pathOptions = id => recordedPaths.filter(path=>path.nodes.includes(id));
 let component = "", relationship = null, activePath = "", positions = new Map();
+
+function edgeFollows(edge, from, to) {
+  return (edge.source===from && edge.target===to) || (edge.shared && edge.source===to && edge.target===from);
+}
+
+function pathEndingAt(id) {
+  return pathOptions(id).find(path=>path.nodes.at(-1)===id);
+}
+
+function currentPath() {
+  return recordedPaths.find(path=>path.path_id===activePath);
+}
 
 function metrics() {
   const critical = findings.filter(finding=>["Critique","Élevée"].includes(finding.criticality)).length;
@@ -62,7 +78,7 @@ function metrics() {
     ["report","review","Council reviews",reviewed,"Recorded reviews"],
     ["checklist","scope","Code coverage",coverage.length+"/"+D.control_ids.length,"ANCS controls assessed in code"]
   ];
-  get("metrics").innerHTML = data.map(([symbol,style,label,value,caption])=>'<div class="metric"><span class="metric-icon '+style+'" data-icon="'+symbol+'"></span><div><div class="name">'+label+'</div><strong>'+value+'</strong><small>'+caption+'</small></div></div>').join("");
+  get("metrics").innerHTML = data.map(([symbol,style,label,value,caption])=>'<div class="metric"><span class="metric-icon '+style+'" data-icon="'+symbol+'"></span><div><strong>'+value+'</strong><div class="name">'+label+'</div><small>'+caption+'</small></div></div>').join("");
   get("coverage-summary").textContent = coverage.length+" of "+D.control_ids.length+" ANCS controls were assessed against code.";
   get("coverage-controls").innerHTML = coverage.map(([id])=>'<span title="'+escapeHtml(D.control_titles[id])+'">'+escapeHtml(id)+'</span>').join("");
 }
@@ -96,20 +112,23 @@ function renderMap() {
   const narrow = computePositions();
   const nodes = get("map-nodes");
   const nodeFocus = document.activeElement?.dataset?.node;
+  const path = currentPath();
   nodes.innerHTML = graph.map(node=>{
     const spot=positions.get(node.id);
     if(!spot) return "";
     const own = related(node.id), finding = own[0];
     const symbol = {internet:"globe",gateway:"gateway",data:"datastore",network:"network",private:"network",worker:"worker",app:"service"}[spot[2]];
-    return '<button type="button" class="map-item" data-node="'+escapeHtml(node.id)+'" data-type="'+node.type+'" aria-label="'+escapeHtml(name(node.id)+" · "+own.length+" findings")+'" aria-pressed="'+(component===node.id)+'" style="left:'+(spot[0]*100)+'%;top:'+(spot[1]*100)+'%"><span class="map-icon" data-icon="'+symbol+'">'+(finding?'<i class="map-dot '+styles(finding)+'"></i>':'')+'</span><span class="map-name">'+escapeHtml(name(node.id))+'</span></button>';
+    const selected=component===node.id, onPath=path?.nodes.includes(node.id);
+    const label=name(node.id)+", "+own.length+(own.length===1?" finding":" findings")+(onPath?", on highlighted path":"");
+    return '<button type="button" class="map-item'+(onPath?' on-path':'')+'" data-node="'+escapeHtml(node.id)+'" data-type="'+node.type+'" aria-label="'+escapeHtml(label)+'" aria-controls="related-list" aria-pressed="'+selected+'" style="left:'+(spot[0]*100)+'%;top:'+(spot[1]*100)+'%"><span class="map-icon" data-icon="'+symbol+'">'+(finding?'<i class="map-dot '+styles(finding)+'"></i>':'')+'</span><span class="map-name" translate="no">'+escapeHtml(name(node.id))+'</span></button>';
   }).join("");
   nodes.querySelectorAll("[data-icon]").forEach(el=>icon(el,el.dataset.icon,narrow?17:20));
   if (nodeFocus) nodes.querySelector('[data-node="'+CSS.escape(nodeFocus)+'"]')?.focus();
   drawLinks();
 }
 function isHighlighted(link) {
-  const path = D.attack_paths.find(item=>item.path_id===activePath);
-  if (path) return path.nodes.some((node,index)=> index>0 && ((node===link.target && path.nodes[index-1]===link.source) || (link.shared && node===link.source && path.nodes[index-1]===link.target)));
+  const path = currentPath();
+  if (path) return path.nodes.some((node,index)=>index>0 && edgeFollows(link,path.nodes[index-1],node));
   return component && (link.source===component || link.target===component);
 }
 function drawLinks() {
@@ -117,6 +136,12 @@ function drawLinks() {
   if (!width) return;
   canvas.width=width*dpr; canvas.height=height*dpr;
   const context=canvas.getContext("2d"); context.scale(dpr,dpr); context.lineCap="round";
+  const theme=getComputedStyle(stage);
+  const palette={
+    active:theme.getPropertyValue("--map-active").trim(),
+    route:theme.getPropertyValue("--map-route").trim(),
+    shared:theme.getPropertyValue("--map-shared").trim()
+  };
   for(const edge of links) {
     const source=positions.get(edge.source), dest=positions.get(edge.target);
     if(!source||!dest)continue;
@@ -127,8 +152,8 @@ function drawLinks() {
     const bend=edge.shared?Math.min(27,distance*.14):Math.abs(dy)>25?14:0;
     const cx=(a+c)/2-unitY*bend,cy=(b+d)/2+unitX*bend;
     const active=isHighlighted(edge);
-    context.strokeStyle=active?"#2459d8":edge.shared?"#79a19f":"#6383c8";
-    context.globalAlpha=component&&!active?.40:1;
+    context.strokeStyle=active?palette.active:edge.shared?palette.shared:palette.route;
+    context.globalAlpha=component&&!active?.56:1;
     context.lineWidth=active?2.5:1.55;context.setLineDash(edge.shared?[4,5]:[]);
     context.beginPath();context.moveTo(a,b);context.quadraticCurveTo(cx,cy,c,d);context.stroke();
     if (!edge.shared) {
@@ -158,24 +183,58 @@ function changeView(view) {
   get("matrix-content").hidden=view!=="matrix";
   if(view==="map") renderMap(); else renderMatrix();
 }
+function refreshPath() {
+  const path = currentPath(), paths = pathOptions(component);
+  const focusedNode = document.activeElement?.dataset?.trailNode;
+  const title = get("path-title"), detail = get("path-detail");
+  get("path-control").hidden=!paths.length;
+  get("paths").replaceChildren(new Option("No highlight",""),...paths.map(item=>
+    new Option(item.path_id+" · "+name(item.nodes.at(-1)),item.path_id)));
+  get("paths").value=activePath;
+  get("active-key").hidden=!path;
+  get("active-key-text").textContent=path?"Highlighted path "+path.path_id:"";
+
+  if (!path) {
+    title.textContent=component && !paths.length ? "No recorded path" : "Recorded paths";
+    detail.textContent=component
+      ? (paths.length ? "Choose a path to highlight its connections." : "This map shows no recorded Internet path through "+name(component)+".")
+      : "Select a component to see its paths and findings.";
+    return;
+  }
+  title.textContent="Highlighted path "+path.path_id;
+  detail.innerHTML='<ol class="path-steps">'+path.nodes.map(id=>{
+    const selected=id===component;
+    return '<li><button type="button" data-trail-node="'+escapeHtml(id)+'" aria-pressed="'+selected+'" translate="no">'+escapeHtml(name(id))+'</button></li>';
+  }).join("")+'</ol>';
+  if(focusedNode)detail.querySelector('[data-trail-node="'+CSS.escape(focusedNode)+'"]')?.focus();
+}
+
 function refreshInspector() {
   const rows = component ? related(component) : findings;
   get("component").value=component;
-  get("inspector-summary").textContent=component ? name(component)+" · "+rows.length+(rows.length===1?" finding":" findings") : "Highest-risk findings in this run";
-  const pathList=component?pathOptions(component):[];
-  get("path-control").hidden=!pathList.length;
-  get("paths").replaceChildren(new Option("None", ""),...pathList.map(path=>new Option(path.path_id+" · "+path.nodes.map(name).join(" → "),path.path_id)));
-  get("paths").value=activePath;
+  get("clear-component").disabled=!component;
+  const type=nodeMap.get(component)?.type;
+  const typeNames={service:"Service",datastore:"Datastore",network:"Network",internet:"Public entry"};
+  get("inspector-title").innerHTML=component
+    ? 'Evidence for <span class="evidence-component" translate="no">'+escapeHtml(name(component))+'</span>'
+    : "Component evidence";
+  get("inspector-summary").textContent=component
+    ? (typeNames[type] || "Component")+" · "+rows.length+(rows.length===1?" finding":" findings")+" in this audit"
+    : "Highest-risk findings in this run";
+  get("findings-scope").textContent=component?"Findings":"Priority findings";
   let rel=get("relationship");
   rel.hidden=!relationship;
   if(relationship){
     const edge=links[relationship.index];
     rel.textContent=name(edge.source)+(edge.shared?" shares a network with ":" connects to ")+name(edge.target)+".";
   }
-  get("related-list").innerHTML=rows.slice(0,5).map(finding=>'<button type="button" class="priority" data-finding="'+escapeHtml(finding.finding_id)+'"><span class="score '+styles(finding)+'">'+Math.round(finding.risk_score)+'</span><span class="priority-title">'+escapeHtml(finding.title)+'<span class="source">'+escapeHtml(src(finding))+' · ANCS '+escapeHtml(finding.ancs_control)+'</span></span></button>').join("") || '<p class="no-results">No findings recorded for this component.</p>';
+  get("related-list").innerHTML=rows.slice(0,5).map(finding=>'<button type="button" class="priority" data-finding="'+escapeHtml(finding.finding_id)+'"><span class="score '+styles(finding)+'">'+Math.round(finding.risk_score)+'</span><span class="priority-title">'+escapeHtml(finding.title)+'<span class="source">'+escapeHtml(src(finding))+' · ANCS '+escapeHtml(finding.ancs_control)+'</span></span></button>').join("") || '<p class="no-results">'+(component?'No findings recorded for this component.':'This audit reported no findings.')+'</p>';
 }
 function selectComponent(id, connecting=null) {
-  component=id; activePath=""; relationship=connecting;
+  const keepPath = !connecting && currentPath()?.nodes.includes(id);
+  component=id; relationship=connecting;
+  if(!keepPath) activePath=connecting?"":pathEndingAt(id)?.path_id || "";
+  refreshPath();
   refreshInspector();
   if(dataView()==="map") renderMap(); else renderMatrix();
 }
@@ -187,7 +246,7 @@ function renderFindings() {
   get("findings-table").tBodies[0].innerHTML=rows.map(finding=>{
     const verdict=escapeHtml(finding.verdict.charAt(0)+finding.verdict.slice(1).toLowerCase()),control=escapeHtml(finding.ancs_control);
     return '<tr><td><span class="score '+styles(finding)+'">'+Math.round(finding.risk_score)+'</span></td><td><button class="finding-button" type="button" data-finding="'+escapeHtml(finding.finding_id)+'">'+escapeHtml(finding.title)+'</button><span class="source">'+escapeHtml(src(finding))+' · '+(finding.reviewed_by_council?'Council-reviewed':'Deterministic check')+'</span><span class="source compact-fields">ANCS '+control+' · '+verdict+'</span></td><td>'+control+'</td><td>'+verdict+'</td></tr>';
-  }).join("")||'<tr><td colspan="4">No findings match these filters.</td></tr>';
+  }).join("")||'<tr><td colspan="4">'+(findings.length?'No findings match these filters.':'This audit reported no findings.')+'</td></tr>';
 }
 let openFinding=null, drawerTrigger=null;
 function openEvidence(findingId, trigger) {
@@ -213,11 +272,15 @@ function renderDetail(view) {
     get("drawer-detail").innerHTML='<p>'+escapeHtml(fix.summary||"No proposed change was recorded.")+'</p>'+(fix.proposed_patch?'<pre>'+escapeHtml(fix.proposed_patch)+'</pre>':'');
   }
 }
-get("run-meta").textContent="Run "+D.manifest.run_id.split("_")[0].replace("T"," ").replace(/-(\d\d)-(\d\d)$/," : $1 : $2").replaceAll(" : ",":")+" · "+D.manifest.profile+" profile";
+const timestamp=D.manifest.run_id.match(/^(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d)/);
+const time=timestamp ? new Date(timestamp[1]+"T"+timestamp[2]+":"+timestamp[3]+":"+timestamp[4]+"Z") : null;
+const runLabel=time&&!Number.isNaN(time.valueOf()) ? new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:"medium",timeStyle:"short",timeZone:"UTC",hourCycle:"h23"}).format(time) : D.manifest.run_id;
+get("run-meta").textContent="Run "+runLabel+" · "+D.manifest.profile+" profile";
 metrics();
 document.querySelectorAll("[data-icon]").forEach(el=>icon(el,el.dataset.icon));
 get("component").replaceChildren(new Option("All components",""),...graph.map(node=>new Option(name(node.id),node.id)));
-renderMap(); refreshInspector(); renderFindings();
+selectComponent(findings.find(finding=>pathEndingAt(finding.node_id))?.node_id || "");
+renderFindings();
 if(location.hash==="#matrix")changeView("matrix");
 get("map-view").onclick=()=>changeView("map");
 get("matrix-view").onclick=()=>changeView("matrix");
@@ -231,12 +294,17 @@ get("matrix").onclick=event=>{
   }
 };
 get("component").onchange=event=>selectComponent(event.target.value);
-get("paths").onchange=event=>{activePath=event.target.value;if(dataView()==="map")drawLinks();else renderMatrix();};
+get("clear-component").onclick=()=>{selectComponent("");get("component").focus();};
+get("path-detail").onclick=event=>{
+  const button=event.target.closest("[data-trail-node]");
+  if(button)selectComponent(button.dataset.trailNode);
+};
+get("paths").onchange=event=>{activePath=event.target.value;refreshPath();if(dataView()==="map")renderMap();else renderMatrix();};
 get("query").oninput=renderFindings;
 get("severity").onchange=renderFindings;
-document.querySelector(".sidebar nav").onclick=event=>{
+document.querySelector(".masthead nav").onclick=event=>{
   const link=event.target.closest("a");if(!link)return;
-  document.querySelectorAll(".sidebar nav a").forEach(item=>item===link?item.setAttribute("aria-current","location"):item.removeAttribute("aria-current"));
+  document.querySelectorAll(".masthead nav a").forEach(item=>item===link?item.setAttribute("aria-current","location"):item.removeAttribute("aria-current"));
 };
 document.addEventListener("click",event=>{
   const finding=event.target.closest("[data-finding]");

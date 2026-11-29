@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 
-def build(source: Path) -> str:
+def build(source: Path, variant: str) -> str:
     match = re.search(
         r'<script id="data" type="application/json">(.*?)</script>',
         source.read_text(encoding="utf-8"),
@@ -27,7 +27,8 @@ def build(source: Path) -> str:
     directory = Path(__file__).resolve().parent
     template = (directory / "index.html").read_text(encoding="utf-8")
     for marker, part in (
-        ("STYLES", (directory / "style.css").read_text(encoding="utf-8")),
+        ("STYLES", (directory / "style.css").read_text(encoding="utf-8") + (directory / "variants.css").read_text(encoding="utf-8")),
+        ("VARIANT", variant),
         ("DATA", encoded),
         ("SCRIPT", (directory / "app.js").read_text(encoding="utf-8")),
     ):
@@ -39,8 +40,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="An exported Audit Blanc dashboard.html")
     parser.add_argument("output", type=Path, help="Where to write the self-contained preview")
+    parser.add_argument("--variant", choices=("blend", "focus"), default="blend", help="Preview layout")
     options = parser.parse_args()
-    options.output.write_text(build(options.source), encoding="utf-8")
+    options.output.write_text(build(options.source, options.variant), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,97 @@
+.masthead{background:#e1eaf9;color:#1e3051;border-color:#c9d7ed}
+.masthead nav a,.snapshot{color:#354a6c}
+.masthead nav a:hover{background:#d5e1f6}
+.masthead nav a[aria-current]{background:#cadbfa;color:#173e8e}
+.snapshot{border-color:#bbcbe6}
+.snapshot i{background:#3f806d}
+.topology{
+  background:#e7eef9;color:#192d50;border-color:#cbd9ef;
+  --map-ink:#192d50;--map-muted:#435777;--map-line:#adbfdf;
+  --map-active:#275bc4;--map-route:#5674a2;--map-shared:#587f82;
+}
+.inspector{background:#f8faff;border-color:#d4dff2}
+.evidence-component{background:#dde9fc;color:#1c438b;border-radius:5px;padding:1px 5px}
+.segmented{background:#dce7f9}
+.segmented button:hover{color:#254b93}
+.segmented [aria-pressed=true],.segmented [aria-pressed=true]:hover{background:#f8faff;color:#214996}
+.path-panel{background:#edf3fd}
+.path-steps li+li::before{color:#566f99}
+.path-steps button{color:#2c5299}
+.path-steps button:hover{background:#e0eafe}
+.path-steps button[aria-pressed=true]{border-color:#adc5f1;background:#dae7ff;color:#173b89}
+#paths{background:#f8faff;border-color:#9caed0;color:var(--map-ink);color-scheme:light}
+.stage{background:#e7eef9}
+.zone{background:#edf3fc}
+.zone-public,.zone-worker{background:#e3ecf9}
+.map-icon{background:#edf3fc;border-color:#879fc9;color:#264b8c}
+.map-item[data-type="datastore"] .map-icon{color:#4f438c}
+.map-item[data-type="network"] .map-icon{color:#2c6667}
+.map-item.on-path .map-icon{background:#dce8fb;border-color:#6e92d5}
+.map-item[aria-pressed=true] .map-icon{background:#dce8fb}
+.map-item[aria-pressed=true] .map-name{color:#153a8b}
+.map-name{color:#253e65;background:#edf3fc}
+#matrix td{background:#f1f5fc;border-color:#e7eef9}
+#matrix td.self{background:#d8e3f5}
+.matrix-cell[aria-pressed=true],.matrix-cell.path{background:#cbdcfa}
+
+body[data-variant="focus"]{
+  --bg:#f2f4ef;--ink:#26382f;--muted:#4d6257;--line:#d7e3da;--blue:#2c6957;--blue-strong:#225443;--blue-soft:#e4eeea;
+}
+body[data-variant="focus"] .masthead{
+  position:sticky;top:0;z-index:5;background:#f6f8f3e8;border-color:#ccd9cf;
+  backdrop-filter:blur(15px) saturate(125%);color:#26382f;
+}
+body[data-variant="focus"] .masthead nav a,body[data-variant="focus"] .snapshot{color:#395347}
+body[data-variant="focus"] .masthead nav a[aria-current],body[data-variant="focus"] .masthead nav a:hover{background:#e4eee7;color:#214d3f}
+body[data-variant="focus"] .brand-icon{background:#2f6a58}
+body[data-variant="focus"] .summary-band{background:#f9faf6;border-radius:15px}
+body[data-variant="focus"] .audit-grid{grid-template-columns:minmax(0,1fr)}
+body[data-variant="focus"] .topology{
+  --map-active:#2d735e;--map-route:#688b7d;--map-shared:#648379;
+  --map-ink:#293e34;--map-muted:#466153;--map-line:#afc5b8;
+  background:#f8faf6;color:var(--map-ink);border-color:#cbdad0;border-radius:15px;
+}
+body[data-variant="focus"] .segmented,body[data-variant="focus"] .path-panel{background:#edf3ef}
+body[data-variant="focus"] .segmented button:hover,body[data-variant="focus"] .segmented [aria-pressed=true]{color:#245346;background:#fafcf8}
+body[data-variant="focus"] .path-steps button{color:#2a6354}
+body[data-variant="focus"] .path-steps button:hover,body[data-variant="focus"] .path-steps button[aria-pressed=true]{background:#deece4;border-color:#aac7b8}
+body[data-variant="focus"] #paths{background:#f8faf7;border-color:#aebfb4}
+body[data-variant="focus"] .stage{background:#f8faf6;height:300px}
+body[data-variant="focus"] .zone{background:#eef4ee}
+body[data-variant="focus"] .zone-public,body[data-variant="focus"] .zone-worker{background:#e9f0eb}
+body[data-variant="focus"] .map-icon{border-color:#8bb4a1;color:#2d6451;background:#f3f8f2}
+body[data-variant="focus"] .map-item.on-path .map-icon,body[data-variant="focus"] .map-item[aria-pressed=true] .map-icon{background:#dcefe3;border-color:#659684}
+body[data-variant="focus"] .map-item[aria-pressed=true] .map-icon{outline-color:#2e735d}
+body[data-variant="focus"] .map-name,body[data-variant="focus"] .map-item[aria-pressed=true] .map-name{background:#eef4ee;color:#29483c}
+body[data-variant="focus"] .inspector{background:#f9faf6;border-color:#cbdad0;border-radius:15px}
+body[data-variant="focus"] .inspector .panel-header{display:flex;align-items:center}
+body[data-variant="focus"] .evidence-component{background:#deece4;color:#265749}
+body[data-variant="focus"] .inspector .inspector-body{display:grid;grid-template-columns:minmax(120px,175px) minmax(0,1fr);align-items:start;column-gap:11px}
+body[data-variant="focus"] .component-label{grid-column:1;grid-row:1}
+body[data-variant="focus"] .component-controls{grid-column:1;grid-row:2;margin:2px 0}
+body[data-variant="focus"] #findings-scope{grid-column:2;grid-row:1;margin:0 0 1px}
+body[data-variant="focus"] #related-list{grid-column:2;grid-row:2 / span 2;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:3px 12px}
+body[data-variant="focus"] .priority{border-bottom:0;padding-top:4px}
+body[data-variant="focus"] #relationship{grid-column:1;grid-row:3;align-self:start}
+body[data-variant="focus"] #matrix td{background:#edf3ef;border-color:#f8faf6}
+body[data-variant="focus"] #matrix td.self{background:#e0ebe3}
+body[data-variant="focus"] .matrix-cell.direct{background:#e1ebe5;color:#255b49}
+body[data-variant="focus"] .matrix-cell.path{background:#cce5d8}
+body[data-variant="focus"] dialog{height:auto;max-height:85dvh;margin:auto auto 14px;border:1px solid #c7d6cc;border-radius:17px;background:#fbfcf9}
+body[data-variant="focus"] dialog::backdrop{background:#2d4b4062}
+body[data-variant="focus"] .map-item:active .map-icon,body[data-variant="focus"] .path-steps button:active{transform:scale(.94)}
+body[data-variant="focus"] :is(#topology,#findings,#coverage){scroll-margin-top:68px}
+@media(prefers-reduced-transparency:reduce){
+  body[data-variant="focus"] .masthead{backdrop-filter:none;background:#f6f8f3}
+}
+@media(prefers-reduced-motion:no-preference){
+  body[data-variant="focus"] dialog{transform:translateY(12px);opacity:0;transition:transform 150ms ease,opacity 150ms ease,display 150ms allow-discrete,overlay 150ms allow-discrete}
+  body[data-variant="focus"] dialog[open]{transform:none;opacity:1}
+  @starting-style{body[data-variant="focus"] dialog[open]{transform:translateY(12px);opacity:0}}
+}
+@media(max-width:650px){
+  body[data-variant="focus"] .stage{height:350px}
+  body[data-variant="focus"] .inspector .inspector-body{display:block}
+  body[data-variant="focus"] :is(#topology,#findings,#coverage){scroll-margin-top:100px}
+  body[data-variant="focus"] #related-list{grid-template-columns:minmax(0,1fr)}
+}
