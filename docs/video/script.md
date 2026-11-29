@@ -1,15 +1,18 @@
 # Audit Blanc demo — recording script
 
-Target duration **2:55**, including titles and end frame. Voice-over in English. Record actual commands and run artifacts from the integrated build. The shots below are conditional on what the prototype produces.
+The **2:52** cut uses OBS footage of the deterministic demo from `eval-freeze-v1`, a saved Souk Express council review, and measurements from the frozen held-out evaluation. The English voice-over was generated locally with Flite. [Demo video](audit-blanc-demo.mp4) · [Frozen results](../../benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/tables.md)
+
+The Souk Express review was recorded on 29 November at 02:17 Tunis time, from run `2026-11-29T02-17-21_souk-express` on checkout `fcaa80e`. The lite profile made 24 model calls and completed six verified reviews on the demo repository. [Run handoff](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7248843552)
 
 | Time | On screen | Voice-over |
 | --- | --- | --- |
-| 0:00–0:18 | Souk Express catalog and static configuration in the editor. Show one baseline difference, such as an unpinned image or absent resource limits. | “Before an official audit, a small team needs to see what its repository can already tell it. This is Souk Express, our fictional Tunisian shop. We’ll audit its configuration files with Audit Blanc.” |
-| 0:18–0:55 | Run the audit in the terminal. Open the generated dashboard and select a surfaced finding. Show the actual run identifier if the wait is cut. | “Audit Blanc reads local files, builds a graph of services and networks, and maps findings to the Tunisian ANCS controls.” |
-| 0:55–1:31 | Open the finding's source citation, control, and any recorded council reasoning. Show the evidence and remediation. | “Here is the exact file and line behind this finding. The Auditor argues for the finding, the Defender looks for a mitigation, and the Judge scores it. The verifier checks the evidence before a verdict reaches the report.” |
-| 1:31–1:58 | Show the worker’s loopback binding, its isolation on the audit graph, and the hardened twin’s findings. | “The worker is bound to loopback and there’s no Internet edge to it in the graph. Here’s what the audit found on the hardened twin.” |
-| 1:58–2:27 | In a disposable recording checkout, apply one defensive change to the baseline, re-run it, open the comparison and a real French report if generated. | “I’ve applied a defensive change. The second audit shows how that finding changed. The exported report keeps the evidence and the proposed action together.” |
-| 2:27–2:55 | Show the frozen evidence table and an observed failed case if available. End on the repo name and track. | “We measured the result on repositories held back during development. This is what the tool caught and where it missed a case. Audit Blanc helps prioritize fixes and assemble evidence before the official audit.” |
+| 0:00–0:07 | Project and track | Audit Blanc helps Tunisian software teams prepare audit evidence. |
+| 0:07–0:30 | Live terminal command and Souk Express results | The deterministic audit inspects repository files and maps findings to ANCS controls. |
+| 0:30–1:06 | Saved Auditor, Defender, Judge and verifier evidence for finding `F-0002` | The Auditor tied the shared network to ANCS control 8.22. The Defender found no database isolation setting and the Judge confirmed the finding. The verifier applied the configured weight of 1.2 for a risk score of 90. |
+| 1:06–1:34 | Worker binding and graph, followed by the hardened twin | The worker binds to loopback and is isolated in the graph. The hardened twin returned zero findings. |
+| 1:34–2:05 | Pin the Redis tag, re-audit the same copy and compare | The comparison closes the medium 8.9 tag finding, with zero new findings. Readiness stays at 57%. |
+| 2:05–2:34 | Frozen results and the hardened-case false positive | All four modes matched 31/31. Council found 34/34 valid citations and missed the hardened false-positive target at 1/5. Two authorization gaps remain outside the score. |
+| 2:34–2:52 | French audit export and GitHub link | The export preserves checked evidence and proposed actions for developers to review before an official audit. |
 
 ## Recording checklist
 
