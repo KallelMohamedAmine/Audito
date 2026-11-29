@@ -155,6 +155,9 @@ def compare(
     except RunNotFoundError as e:
         console.print(f"[red]{e}[/]")
         raise typer.Exit(2) from e
+    name = lambda r: Path(r.manifest.target_root or "").name  # noqa: E731
+    if name(a) != name(b):
+        console.print(f"[dim]Comparing two folders: {name(a)} → {name(b)}[/]")
     res = compare_runs(a, b)
     t = Table(title=f"{res.run_a} → {res.run_b}")
     for col in ("Status", "Finding", "ANCS", "Node", "Risk A", "Risk B"):

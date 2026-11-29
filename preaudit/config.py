@@ -100,7 +100,7 @@ def load_settings(config_file: Path | None = None, **flags: Any) -> Settings:
     if config_file is None and not path.exists() and LEGACY_CONFIG_FILE.exists():
         path = LEGACY_CONFIG_FILE
     if path.exists():
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        data = tomllib.loads(path.read_text(encoding="utf-8-sig"))  # utf-8-sig: PowerShell 5.1 writes a BOM
         values.update(data.get("run", {}))
         models = data.get("models", {})
         for key in ("profile", "ollama_host", "think"):
