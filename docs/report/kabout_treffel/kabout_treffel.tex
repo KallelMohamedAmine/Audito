@@ -1,0 +1,588 @@
+% Audito -- TuniHack 12.0 written report (Smart Auditing track)
+% Build: tectonic kabout_treffel.tex   (or: latexmk -xelatex / -pdf kabout_treffel.tex)
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[a4paper,margin=2.2cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}   % XeTeX / LuaTeX (Tectonic): Latin Modern OpenType
+\fi
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{needspace}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------- brand colours
+\definecolor{auditoblue}{HTML}{1D4FB0}   % text-safe version of the logo blue #2868E1
+\definecolor{logoblue}{HTML}{2868E1}
+\definecolor{auditored}{HTML}{C0283F}    % text-safe version of the logo red #D82E46
+\definecolor{logored}{HTML}{D82E46}
+\definecolor{ink}{HTML}{0C0C0C}
+\definecolor{inksoft}{HTML}{4A5160}
+\definecolor{bluetint}{HTML}{EEF3FD}
+\definecolor{redtint}{HTML}{FCECEE}
+\definecolor{rule}{HTML}{D5DAE3}
+
+\hypersetup{colorlinks=true,linkcolor=auditoblue,urlcolor=auditoblue,citecolor=auditoblue,
+  pdftitle={Audito: the AI mock audit before your ANCS audit},pdfauthor={Team Kabout Treffel}}
+
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\linespread{1.08}
+\renewcommand{\arraystretch}{1.25}
+\setlist{itemsep=0.25em,topsep=0.3em,leftmargin=1.4em}
+\setlist[itemize]{label={\color{logored}\scriptsize$\blacksquare$}}
+
+% ---------------------------------------------------------------- headings
+\titleformat{\section}{\sffamily\Large\bfseries\color{auditoblue}}
+  {\color{logored}\thesection}{0.7em}{}[{\color{rule}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\color{auditoblue}\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{auditoblue}}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
+
+\captionsetup{font={small,sf},labelfont={bf,color=auditoblue},labelsep=period}
+
+% ---------------------------------------------------------------- header / footer
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{inksoft}\textbf{\color{auditoblue}Audito}\enspace TuniHack 12.0 \textperiodcentered{} Smart Auditing}
+\fancyhead[R]{\sffamily\footnotesize\color{inksoft}Team Kabout Treffel}
+\fancyfoot[C]{\sffamily\footnotesize\color{inksoft}\thepage}
+
+% ---------------------------------------------------------------- helpers
+\newcommand{\term}[1]{\textbf{\color{auditoblue}#1}}
+\newcommand{\warn}[1]{\textbf{\color{auditored}#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{1.25cm}}
+
+\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=bluetint,colframe=logoblue,boxrule=0pt,
+  leftrule=3pt,arc=2pt,left=10pt,right=10pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries,
+  coltitle=auditoblue,attach title to upper={\par\smallskip},#1}
+\newtcolorbox{redbox}[1][]{enhanced,breakable,colback=redtint,colframe=logored,boxrule=0pt,
+  leftrule=3pt,arc=2pt,left=10pt,right=10pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries,
+  coltitle=auditored,attach title to upper={\par\smallskip},#1}
+
+\newcommand{\statcell}[3]{% number, label, colour
+  \begin{minipage}[t]{0.23\linewidth}\centering
+  {\sffamily\bfseries\fontsize{22}{24}\selectfont\color{#3}#1}\\[2pt]
+  {\sffamily\footnotesize\color{inksoft}#2}\end{minipage}}
+
+% ================================================================ document
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.north west) rectangle ([yshift=-9.2cm]current page.north east);
+  \fill[logoblue] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.45cm]current page.north east);
+  \fill[logored] ([yshift=-9.45cm]current page.north west) rectangle ([yshift=-9.6cm]current page.north east);
+  \node[anchor=north west,inner sep=0] at ([xshift=2.2cm,yshift=-1.6cm]current page.north west)
+    {\includegraphics[height=5.8cm]{figures/logo.jpg}};
+  \node[anchor=north west,text width=9.6cm,align=left,inner sep=0] at ([xshift=9.6cm,yshift=-2.6cm]current page.north west)
+    {\color{white}\sffamily
+     {\small\color{logoblue}\bfseries TUNIHACK 12.0 \textperiodcentered{} SMART AUDITING TRACK}\\[10pt]
+     {\fontsize{26}{30}\selectfont\bfseries Audito}\\[6pt]
+     {\Large The AI mock audit before\\your ANCS audit}\\[14pt]
+     {\small\color{white!75!black}Written report \textperiodcentered{} OSSEC TuniHack 12.0\newline ENSI, Tunis, 28--29 November 2026}};
+\end{tikzpicture}
+
+\vspace*{8.6cm}
+
+{\sffamily\large\color{auditoblue}\bfseries One command inside your repository. The audit report your ANCS auditor would write, before they write it.}
+
+\vspace{0.6em}
+Audito is a local command-line tool that audits a software repository against the
+\term{ANCS Référentiel d'Audit v3.1}, the official criteria of Tunisia's mandatory cybersecurity audit.
+A council of three open-weight AI agents (\term{Auditor}, \term{Defender}, \term{Judge}) examines a graph of the
+code and infrastructure, argues every candidate weakness against the regulator's own text, discards its own false
+positives, and proposes a fix for each weakness it confirms. Every finding cites the exact file and line and the exact
+ANCS control. The result is a dashboard and a pre-filled report in the structure of the official
+\term{Modèle de Rapport d'Audit v2.1}, in French and English. \warn{The tool never modifies the code.}
+
+\vspace{1em}
+\begin{keybox}[title={Results on 14 previously unseen repositories (frozen run, tag \code{eval-freeze-v1})}]
+\centering
+\statcell{100\%}{recall: 31 of 31 labelled weaknesses}{auditoblue}\hfill
+\statcell{96.9\%}{precision (1 false positive)}{auditoblue}\hfill
+\statcell{34/34}{checked citations valid}{auditoblue}\hfill
+\statcell{20\%}{hardened-repo false-positive rate (target $\le$15\%, \textbf{missed})}{auditored}
+\end{keybox}
+
+\vfill
+{\small\color{inksoft}
+\textbf{Repository:} \url{https://github.com/MohammedAmine-dev/Audito} \newline
+\textbf{Evidence:} \nolinkurl{benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/}}
+
+\newpage
+\tableofcontents
+
+\newpage
+
+% ================================================================ 1
+\section{Team and project title}
+
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{auditoblue}}p{3.4cm}Y@{}}
+Project       & \textbf{Audito} : the AI mock audit before your ANCS audit \\
+Team          & \textbf{Kabout Treffel} \\
+Members       & \textbf{Marzouki Amine}: repository parsing, privacy layer, audit graph, reachability and detectors \\
+              & \textbf{Kallel Mohamed Amine}: retrieval over the ANCS texts, AI council, integration and release; dashboard \\
+              & \textbf{Slimi Louay}: citation verifier, guardrails, scoring, reports and command-line interface \\
+              & \textbf{Mseddi Abdelaziz}: target repositories, independent benchmark, documentation and demo video \\
+\end{tabularx}
+
+% ================================================================ 2
+\section{Track given}
+
+\textbf{Smart Auditing.} Audito performs the four verbs of the track on a target the user owns:
+
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{auditoblue}}p{3.4cm}Y@{}}
+\toprule
+Examine a target   & Reads a repository (Compose files, Dockerfiles, \code{.env}, dependency manifests, \code{nginx.conf},
+                     source files) and builds a typed audit graph of it. \\
+Identify defects   & Deterministic detectors nominate candidate weaknesses; the AI council confirms, downgrades or dismisses each one. \\
+Explain the risk   & Every finding carries the exact \code{file:line}, the ANCS control and the verification it fails, the attack path
+                     from the Internet, a transparent score and a plain-language explanation. \\
+Remediate          & Every confirmed finding gets a proposed fix (a patch to copy) and an action-plan line. A human applies it and
+                     re-runs Audito to see the gap close. \\
+\bottomrule
+\end{tabularx}
+
+It is \term{proactive} (it runs before deployment and before the audit, never on live traffic) and
+\term{defensive only}: read-only, no exploit generation, an ownership attestation before every run, and only local
+repositories the user controls. It is not an intrusion detector, a pentest tool, or a replacement for the accredited
+auditor.
+
+% ================================================================ 3
+\section{The threat addressed and the parties affected}
+
+\subsection{The threat}
+Software teams accumulate \term{configuration, infrastructure and dependency weaknesses} as they ship: a database
+port published to the Internet, a database on the same network as the public API, secrets committed to the repository,
+containers running as root, debug mode left on, no backups, no logging. Each of these is a door an attacker can use
+before anyone notices. The threat is amplified by AI-assisted development: code is now written faster than it is
+reviewed, and an industry study found security flaws in about 45\% of AI-generated code samples
+\cite{veracode}. Tunisia also faces a high volume of attacks: the press, citing ANCS, reports about 558{,}000
+cyberattacks in 2025 \cite{wmc}, while ANCS's own published figure for the first half of 2025 is 57{,}430 \cite{lapresse}.
+The figures differ by source, but the direction is clear.
+
+\subsection{Why it matters now: the law}
+Tunisia's \term{Decree-Law 2023-17} \cite{decree} turns this risk into a legal obligation:
+
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{auditoblue}}p{2.0cm}Y@{}}
+\toprule
+Art.~6     & A \textbf{mandatory, periodic security audit} applies to telecom operators and ISPs, hosting and cloud
+             providers, and \textbf{companies that automatically process their users' personal data while providing services
+             over telecom networks}, among others. \\
+Art.~7     & The audit is carried out by authorised experts, \textbf{at least once every 12 months}. \\
+Art.~8     & The report goes to ANCS within 10 days, and the organisation \textbf{must implement all its recommendations}. \\
+Art.~24--25 & Level 1--2 organisations can be administratively downgraded; level 3 organisations face a fine of
+             \warn{50{,}000--100{,}000~TND} for not doing the audit or not implementing its recommendations within one year. \\
+\bottomrule
+\end{tabularx}
+
+The audit criteria are the \term{ANCS Référentiel d'Audit v3.1} \cite{referentiel}: 93 controls aligned with
+ISO/IEC~27002:2022 (37 organisational, 8 people, 14 physical, 34 technological). Each control lists what the auditor
+must verify, the means of verification and the expected evidence. The report follows the \term{Modèle de Rapport
+d'Audit v2.1} \cite{modele}.
+
+\begin{redbox}[title={The pain}]
+Organisations in scope pay accredited auditors every year and discover their gaps \emph{during} the audit. They then
+have one year to fix them under the threat of sanctions. Nothing today turns a codebase into ANCS-mapped evidence
+before the auditor arrives.
+\end{redbox}
+
+\subsection{Parties affected and target users}
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{auditoblue}}p{3.4cm}Y@{}}
+\toprule
+Primary user       & The tech lead or developer of a Tunisian startup or SME in Art.~6 scope (SaaS, e-commerce,
+                     fintech, delivery app, hosting) with \textbf{no security team}. \\
+Secondary users    & The security officer (RSSI) preparing the annual audit; accredited auditors who want a pre-filled
+                     evidence pack; incubators running readiness checks for their startups. \\
+Affected parties   & The end users whose personal and payment data these systems hold, and who are harmed when a weakness is
+                     exploited before it is fixed. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Clients and market}
+\textbf{First buyers} are Tunisian SaaS teams and e-commerce operators that maintain their own software: the CTO or
+engineering lead who already spends time preparing evidence for customers or auditors. They run Audito on an active
+repository, fix the findings and compare the next run. The market is active: the central bank counts
+\textbf{1{,}552 active merchant sites} and \textbf{1.23 billion TND} of e-payments through September 2026 \cite{bct}, and
+FIPA reports \textbf{2{,}200 active ICT companies} \cite{fipa}. Payment institutions are a \textbf{second, higher-touch market}
+under BCT Circular 2026-10 \cite{bct2026}. In every case, Audito prepares the technical evidence; ANCS-certified auditors
+still carry out the regulatory audit.
+
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{auditoblue}}p{2.3cm}>{\raggedright\arraybackslash}p{3.9cm}Y>{\raggedleft\arraybackslash}p{2.5cm}@{}}
+\toprule
+\textcolor{ink}{Tier} & \textcolor{ink}{\textbf{Buyer}} & \textcolor{ink}{\textbf{What they pay for}} & \textcolor{ink}{\textbf{TND / year}} \\
+\midrule
+Community  & Students, solo developers, early startups & The MIT-licensed CLI, local council, dashboard, bilingual reports and CI gate & Free \\
+Pro        & SaaS, e-commerce, digital SMEs & Supported CI setup on their own runners, remediation history, bounded support & 1{,}500 per organisation \\
+Enterprise & Payment institutions, larger teams & Supported on-premises installation, deployment validation, agreed support hours & from 9{,}000 per deployment, plus setup \\
+Partner    & Audit firms, incubators & A capped portfolio package with separate evidence per client & 6{,}000 for up to 15 repositories (to be tested) \\
+\bottomrule
+\end{tabularx}
+
+\term{Every tier keeps source code, model inference and results on customer-controlled hardware}, so Audito pays no
+inference bill. Our main cost is support time: on our planning assumptions, each paid account contributes
+\textbf{67--83\%} of its price before shared costs. We do not claim a market size yet: the next step is to count the
+organisations that fit, then run five buyer interviews and three paid pilots to test the prices.
+
+% ================================================================ 4
+\section{The objective}
+\label{sec:objective}
+
+The team fixed the objective \textbf{before} the held-out run, on an independently labelled set that the detector and
+prompt authors never saw:
+
+\begin{keybox}[title={Verifiable objective}]
+On \textbf{14 unseen synthetic repositories}, including \textbf{5 hardened twins}, Audito's council mode must reach:
+\begin{enumerate}[label=\textbf{\color{auditoblue}O\arabic*}, leftmargin=2.2em]
+  \item \textbf{recall $\ge$ 80\%} on labelled weaknesses within the 14 ANCS controls auditable from code;
+  \item \textbf{at most 15\%} of hardened repositories with an unmatched positive finding (false-positive rate);
+  \item \textbf{100\% valid citations} among checked outputs (every cited file, line, snippet and ANCS control exists).
+\end{enumerate}
+A positive finding is one confirmed or downgraded with ANCS criticality \emph{Moyenne} or higher.
+\end{keybox}
+
+The scope is deliberately honest: Audito targets the \textbf{14 technological controls of the 93} (15\%) that a
+machine can evidence from a codebase (8.2, 8.5, 8.6, 8.8, 8.9, 8.12, 8.13, 8.14, 8.15, 8.20, 8.22, 8.24, 8.28,
+8.31). The coverage map in the dashboard always shows the 79 controls that need an auditor on site.
+
+% ================================================================ 5
+\section{The solution: operating principle and role of AI}
+
+\subsection{How the user runs it}
+There is no upload. The developer runs one command inside their repository; models run locally through Ollama.
+\begin{keybox}
+\code{audito doctor} \hfill {\small\color{inksoft}detects GPU and RAM, recommends a model profile}\\
+\code{audito run . --i-own-this} \hfill {\small\color{inksoft}full audit; dashboard and FR/EN reports in \code{audito-out/}}\\
+\code{audito compare <run-A> <run-B>} \hfill {\small\color{inksoft}after fixes: which findings closed, readiness delta}
+\end{keybox}
+
+\subsection{Pipeline}
+The design rule is \term{deterministic before probabilistic}: models only \emph{judge}, and code checks every answer.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.28cm and 0.32cm,
+  st/.style={draw=rule,fill=white,rounded corners=3pt,minimum height=1.05cm,text width=2.35cm,align=center,
+             font=\sffamily\scriptsize,line width=0.6pt},
+  ai/.style={st,fill=logoblue,draw=logoblue,text=white},
+  ver/.style={st,fill=redtint,draw=logored},
+  arr/.style={-{Latex[length=2mm]},draw=inksoft,line width=0.6pt}]
+  \node[st]  (a) {\textbf{1 Discovery}\\parsers for compose, Docker, env, deps, nginx, code};
+  \node[st,right=of a] (b) {\textbf{2 Privacy layer}\\secrets redacted before any model};
+  \node[st,right=of b] (c) {\textbf{3 Audit graph}\\NetworkX: services, ports, networks, data};
+  \node[st,right=of c] (d) {\textbf{4 Potential paths}\\every path from the Internet};
+  \node[st,below=0.75cm of d] (e) {\textbf{5 Detectors}\\22 rules nominate findings with \code{file:line}};
+  \node[st,left=of e] (f) {\textbf{6 Retrieval}\\exact ANCS control + bge-m3 + BM25};
+  \node[ai,left=of f] (g) {\textbf{7 AI council}\\Auditor $\rightarrow$ Defender $\rightarrow$ Judge};
+  \node[ver,left=of g] (h) {\textbf{8 Verify}\\citations and factor bounds checked by code};
+  \node[st,below=0.75cm of h] (i) {\textbf{9 Scoring}\\$S\!\times\!W\!\times\!(1\!-\!M)\!\times\!C$};
+  \node[st,right=of i,text width=7.9cm] (j) {\textbf{10 Outputs}\quad dashboard \textperiodcentered{} ANCS report FR/EN (Modèle 2.1) \textperiodcentered{} \code{findings.json} \textperiodcentered{} council transcripts};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+  \draw[arr] (e)--(f); \draw[arr] (f)--(g); \draw[arr] (g)--(h); \draw[arr] (h)--(i); \draw[arr] (i)--(j);
+\end{tikzpicture}
+\caption{The Audito pipeline. White steps are plain code; the blue step is the only one that uses a language model;
+the red step checks the model's output.}
+\end{figure}
+
+\subsection{The role of AI}
+AI does the part rules cannot: deciding whether a candidate weakness is real \emph{in this repository's context}, in
+the regulator's own terms. Three roles share one local open-weight model and are separated by prompts, retrieved
+context, tools and evidence rules:
+
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries}p{2.3cm}Y@{}}
+\toprule
+\textcolor{auditored}{Auditor}  & Argues that the finding is a real gap. Must cite the \code{file:line}, the quoted snippet, the ANCS control and the
+                                  \emph{vérification à effectuer} it fails. Explains impact in words; never writes exploit code. \\
+\textcolor{auditoblue}{Defender} & Tries to disprove it by \textbf{searching} the graph and the configuration for a compensating control (internal-only
+                                  network, port bound to \code{127.0.0.1}, non-root user, TLS terminator). Tools: \code{find\_paths},
+                                  \code{neighbors}, \code{search\_config}, \code{search\_policy}. No evidence means it must concede. \\
+\textcolor{ink}{Judge}          & Weighs both arguments and returns strict JSON: the verdict, the four scoring factors with a reason each, a
+                                  plain-language summary and a proposed remediation. \\
+\textcolor{auditored}{Verifier} & \emph{Code, not AI.} Every cited line must exist and match, every control ID must exist in the knowledge base,
+                                  every factor must stay within its bounds. An invalid citation discards the verdict. \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Why a council and not one prompt:} a single model tends to agree with whatever alert it is handed. Splitting
+prosecution and defence, and forcing evidence on both sides, turns the AI into a precision filter that can throw out its
+own false positives, with the reasoning kept for a human to check.
+
+\textbf{Retrieval keeps the agents inside the norm.} The knowledge base holds the 93 controls of the Référentiel
+(French originals) and the Modèle 2.1 scales. Each detector maps to its candidate controls, which are always retrieved
+by exact ID (this cannot hallucinate); \code{bge-m3} embeddings and BM25 cover the rest. Each role gets the slice it needs:
+the Auditor sees \emph{Vérifications}, the Defender sees \emph{Moyens de vérification} and \emph{Preuves}, the Judge sees the
+criticality and maturity scales.
+
+\subsection{Scoring}
+The Judge proposes four factors; code bounds them and computes the score:
+\[
+\text{Risk} = \min\!\big(100,\; S \times W \times (1 - M) \times C\big)
+\]
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{auditoblue}}p{1.2cm}Y@{}}
+$S$ & Technical severity 0--100; held within $\pm15$ of the detector's band, capped at 40 if the node is unreachable from the Internet. \\
+$W$ & Regulatory weight: 1.2 for core controls (access, authentication, cryptography, network security, data leakage, backups,
+      vulnerability management, secure coding), 1.0 otherwise. This split is our documented choice, not an ANCS category. \\
+$M$ & Defender mitigation 0--1; forced to 0 if the Defender's evidence fails verification. \\
+$C$ & Evidence confidence 0.6--1; at most 0.8 without a verified \code{file:line}. \\
+\end{tabularx}
+Risk $\ge$75 maps to \emph{Critique}, 50--74 \emph{Élevée}, 25--49 \emph{Moyenne}, below 25 \emph{Faible}; $M\ge0.9$
+dismisses the finding, which stays visible with the Defender's evidence.
+
+\subsection{What the user sees}
+On \code{souk-express}, our synthetic Tunisian e-commerce repository, a real run with the 4B council (12 model calls,
+about 5 minutes) found 20 open findings: 3 critical, 5 high, 12 medium, and a readiness of 57\%.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/dash-overview.png}
+\caption{Overview of the real \code{souk-express} run: readiness, the 14 controls assessed from code, and what to fix first.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.56\linewidth}\includegraphics[width=\linewidth]{figures/dash-map.png}\end{minipage}\hfill
+\begin{minipage}[c]{0.415\linewidth}\includegraphics[width=\linewidth]{figures/dash-debate.png}\end{minipage}
+\caption{Left: system map coloured by danger, with an attack path from the Internet to the database highlighted in red.
+Right: the council debate on a committed password (ANCS 8.12): the Auditor's case, the Defender's searches, the Judge's verdict.}
+\end{figure}
+
+Every control links to its page in the official Référentiel. The report export produces the Modèle 2.1 structure:
+synthesis (§8), results per domain (§9), risk scenarios (§10), action plan (§11, Annex 9) and maturity grid (Annex 6),
+in French (the reference version) and English.
+
+% ================================================================ 6
+\section{Data, models and tools employed}
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}Y>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Resource} & \textbf{Role} & \textbf{Licence / terms} \\
+\midrule
+\rowcolor{bluetint}\multicolumn{3}{@{}l}{\sffamily\small\bfseries\color{auditoblue}Models (open-weight, run locally)} \\
+Qwen3.5 9B and 4B \cite{qwen}           & Council models (\code{standard}, \code{lite}); the held-out run and the demo used 4B & Apache 2.0 \\
+BGE-M3 \cite{bge}                      & Multilingual embeddings for retrieval over the French ANCS texts & MIT \\
+gpt-oss-20b, Foundation-Sec-8B-Reasoning & Optional \code{council+} Judge and Auditor (not used in the reported results) & Apache 2.0 / publisher terms \\
+\rowcolor{bluetint}\multicolumn{3}{@{}l}{\sffamily\small\bfseries\color{auditoblue}Data and documents} \\
+ANCS Référentiel d'Audit v3.1 \cite{referentiel} & The 93 controls (knowledge base, French originals kept) & Public ANCS document \\
+ANCS Modèle de Rapport v2.1 \cite{modele}       & Report structure, criticality and maturity scales & Public ANCS document \\
+Decree-Law 2023-17 \cite{decree}               & Legal context & Public law \\
+OSV.dev API \cite{osv}                         & Dependency advisories by package and version (cached; skipped offline) & Public API, no key \\
+Synthetic repositories                          & \code{souk-express} demo, its hardened twin, 4 development and 14 held-out benchmark repositories, all written by the team & Team-authored \\
+\rowcolor{bluetint}\multicolumn{3}{@{}l}{\sffamily\small\bfseries\color{auditoblue}Tools and libraries} \\
+Ollama                                          & Local model runtime, structured JSON outputs, temperature 0 & MIT \\
+Python, Typer, Rich, Pydantic v2, NetworkX, rank-bm25, Jinja2, PyMuPDF & CLI, data contracts, audit graph, keyword retrieval, reports and PDF & Open source \\
+React, Astryx (Meta), Cytoscape.js, Manrope      & Self-contained offline dashboard & MIT / OFL \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Our own contribution}, distinct from the pre-trained models: the repository-to-graph pipeline and reachability
+analysis, the 22 detectors and their ANCS mapping, the knowledge base built from the official PDFs, the three-role council
+workflow with its tools, the deterministic citation verifier and factor guardrails, the scoring, the ANCS-format reports,
+the dashboard, and the labelled benchmark with its evaluation script.
+
+% ================================================================ 7
+\section{Evidence}
+\label{sec:evidence}
+
+All numbers in this section come from the committed result files cited in each table, exactly as recorded, including
+the objective we \emph{missed}, the false positive, and the cases the solution cannot see; none is projected.
+
+\subsection{Testing methodology and datasets}
+\begin{itemize}
+  \item \textbf{Independent labels.} One team member  authored the benchmark repositories and their labels without
+        touching detectors or prompts. The held-out set stayed sealed until the code was frozen.
+  \item \textbf{Freeze.} Tag \code{eval-freeze-v1} points to code revision ; the sealed data was merged
+        unchanged , and the recorded fixture SHA-256 matches the original tree.
+  \item \textbf{Datasets.} \emph{Development}: 4 repositories, 12 labelled weaknesses, 6 mitigation labels, 1 hardened twin.
+        \emph{Held-out}: \textbf{14 repositories} (9 vulnerable, \textbf{5 hardened twins}), \textbf{31 labelled weaknesses} over six
+        controls, \textbf{27 mitigation labels} (traps where a defence exists and nothing should be flagged).
+  \item \textbf{Ablation.} Four modes on the same data: \emph{detectors} only, + \emph{graph} reachability, + a \emph{single}
+        model, + the full \emph{council}.
+  \item \textbf{Matching.} A finding matches a label on ANCS control, graph node and cited file. Run on the demo laptop
+        (RTX 3050, 4~GB VRAM), \code{lite} profile (Qwen3.5 4B), offline, model cache disabled: 74 minutes for all four modes.
+\end{itemize}
+
+\subsection{Results on previously unseen cases}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l*{6}{R}Y@{}}
+\toprule
+\textbf{Mode} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Median s/repo \textperiodcentered{} model calls} \\
+\midrule
+Detectors     & 31 & 1 & 0 & 96.9\% & 100\% & 98.4\% & 0.13 \textperiodcentered{} 0 \\
+Graph         & 31 & 1 & 0 & 96.9\% & 100\% & 98.4\% & 0.13 \textperiodcentered{} 0 \\
+Single model  & 31 & 1 & 0 & 96.9\% & 100\% & 98.4\% & 193.5 \textperiodcentered{} 35 \\
+\rowcolor{bluetint}\textbf{Council} & \textbf{31} & \textbf{1} & \textbf{0} & \textbf{96.9\%} & \textbf{100\%} & \textbf{98.4\%} & \textbf{215.9 \textperiodcentered{} 96} \\
+\bottomrule
+\end{tabularx}
+\caption{Frozen held-out results (14 repositories). Source: \nolinkurl{benchmark/results/2026-11-28T120552137462Z_unseen_all-modes/}.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Ylp{2cm}@{}}
+\toprule
+\textbf{Pre-registered objective (council mode)} & \textbf{Observed} & \textbf{Status} \\
+\midrule
+O1 \quad Recall $\ge$ 80\%                                    & 31 / 31 (100\%)  & \textcolor{auditoblue}{\textbf{Met}} \\
+O2 \quad Hardened-repository false-positive rate $\le$ 15\%   & 1 / 5 (20\%)     & \textcolor{auditored}{\textbf{Missed}} \\
+O3 \quad 100\% valid checked citations                        & 34 / 34 (100\%)  & \textcolor{auditoblue}{\textbf{Met}} \\
+\bottomrule
+\end{tabularx}
+\caption{Objectives from Section~\ref{sec:objective} against the frozen run.}
+\end{table}
+
+\textbf{Reliability of the AI output.} The council returned 32 usable reviews out of 32 attempts, with 100\% valid structured
+records and all 34 citations valid both before and after verification. The single model returned 31 of 32 (one errored record
+on \code{olive-memberships}).
+
+\textbf{What the council adds, measured honestly.} On the held-out set the four modes \emph{tied} on scored findings: the
+deterministic layer already caught every labelled weakness, and the AI neither added nor removed a scored result. What the
+council adds is the control-grounded explanation, the recorded weighing of evidence and mitigation, and the proposed fix. The
+cost is visible: 96 model calls and about 3.6 minutes per repository on a 4~GB laptop GPU.
+
+\textbf{Development comparison (also measured).} On the 4 development repositories, the first real-model run of the council
+\warn{matched only 4 of 12 labels} (33.3\% recall). The transcripts showed why: the Defender treated network isolation as a
+mitigation for unrelated controls (resource limits, restart policy, logging, image tags), and the Judge lowered confidence on
+direct file evidence. Revision \code{0d449a7} restricted isolation to the controls where it is relevant and kept full confidence
+for direct detector evidence; the verifier enforces the same rule. The corrected council then matched 12 of 12 with zero false
+positives over 6 mitigation labels, and this fix was frozen \emph{before} the held-out run.
+
+\needspace{0.3\textheight}
+\subsection{False positives: legitimate cases incorrectly flagged}
+\begin{redbox}[title={The one false positive, in every mode}]
+\textbf{Where:} \code{dinar-ledger-hardened/docker-compose.yml:28}, service \code{scheduled\_backup}, control 8.14 (redundancy).\\
+\textbf{What happened:} the rule flagged ``no restart policy and no health check''. But \code{scheduled\_backup} is a
+\emph{one-shot backup job} with zero replicas, not a continuous service: it is meant to run and exit.\\
+\textbf{Why the AI kept it:} the council reviewed it and retained it, because the snapshot does lack a restart policy and
+the Defender found no compensating evidence; neither the rule nor the council modelled ``one-shot job''.\\
+\textbf{Impact:} 1 of 5 hardened repositories, so 20\% against our 15\% target. With only five hardened repositories, a
+single error moves the rate by 20 points. None of the 27 mitigation traps was flagged.
+\end{redbox}
+
+\needspace{0.35\textheight}
+\subsection{False negatives: where the solution fails}
+\begin{redbox}[title={Concrete failure: an authorisation flaw Audito cannot see}]
+\textbf{Case:} \code{studio-billing} (held-out set), a multi-tenant billing service with archived invoices. Its contract
+gives \emph{no tenant-to-record ownership assertion}: nothing establishes that the archived invoice a caller requests belongs
+to the caller's tenant. If the code does not check it, this is an \emph{insecure direct object reference} (IDOR): one
+customer could read another company's invoices.\\
+\textbf{What Audito reports:} nothing about it. Static configuration can show that authentication is required, and it is,
+so every configuration-level check passes.\\
+\textbf{Why it fails:} the audit graph models infrastructure and code facts (ports, networks, users, decorators, SQL
+patterns), not \emph{who owns which record}. Ownership is business logic; no static configuration or pattern reveals it.
+The same gap appears in \code{olive-memberships}: static evidence cannot tell who may approve an existing membership request.\\
+\textbf{How it would be fixed:} a code-level data-flow layer (route $\rightarrow$ handler $\rightarrow$ query, with taint tracking
+of the record identifier) plus the application's access policy as input.
+\end{redbox}
+These two cases were labelled by the benchmark author as \emph{coverage gaps}, outside the scored control set, so the frozen
+run reports zero \emph{scored} false negatives. We report them because they are real failures a user must know about. The
+development run above is a second, measured false-negative mechanism (8 missed labels before the correction).
+
+% ================================================================ 8
+\section{Limitations and responsible-AI considerations}
+
+\subsection{Limitations}
+\begin{itemize}
+  \item \textbf{Coverage.} 14 of 93 controls; the held-out labels exercise 6 of them. Organisational, people and physical
+        controls need an on-site audit.
+  \item \textbf{Small hardened sample.} Five hardened repositories: one error is 20 points of false-positive rate.
+  \item \textbf{Synthetic data.} All benchmark repositories are team-authored; real projects will contain formats and patterns
+        we have not seen.
+  \item \textbf{Offline advisories.} With an empty offline cache, the dependency-advisory rule was skipped in 11 held-out repositories.
+  \item \textbf{Static only.} Audito reads files; it does not see runtime state or business logic (Section~\ref{sec:evidence}).
+  \item \textbf{Latency.} About 3--4 minutes per repository with a 4B model on a 4~GB GPU.
+\end{itemize}
+
+\subsection{Responsible AI}
+\begin{tabularx}{\linewidth}{@{}>{\leavevmode\sffamily\bfseries\color{auditoblue}}p{3.4cm}Y@{}}
+\toprule
+False accusations   & Every finding carries verifiable evidence; the Defender, the Judge and the code verifier exist to avoid
+                      flagging innocent code; dismissed findings stay visible with their reason. \\
+False reassurance   & A clean dashboard does not mean compliance: the coverage map always shows the 79 unassessed controls, and
+                      every page carries ``Pré-audit --- ne remplace pas l'audit réglementaire''. \\
+Privacy             & Local by default with open-weight models; secret \emph{values} are redacted before any model call (only their
+                      location becomes a finding); only package name, ecosystem and version leave the machine for advisories. \\
+Human in the loop   & The tool proposes fixes and never writes to the repository; a human applies every change and re-runs to verify. \\
+Dual use            & Read-only, no exploit generation, ownership attestation logged with the git remote and commit, local
+                      repositories only. \\
+Fairness and access & Reports in French (the language of the ANCS texts) and English, plain-language summaries for
+                      non-experts, and a free tier that runs on a modest laptop. \\
+Transparency        & The scoring formula, each factor and its reason are shown; the regulatory weight split is labelled as our own choice. \\
+\bottomrule
+\end{tabularx}
+
+% ================================================================ 9
+\section{Future work}
+\begin{enumerate}[label=\textbf{\color{logored}\arabic*.}]
+  \item \textbf{Fix and re-measure the false positive.} After the freeze, the 8.14 rule was updated to skip one-shot jobs
+        (PR~\#8); it must be evaluated on a \emph{fresh} held-out split, not the one it was diagnosed on.
+  \item \textbf{Authorisation-aware analysis.} A code-level data-flow graph (route, handler, query) with taint tracking, measured
+        against application access policies, to catch IDOR-type flaws such as \code{studio-billing}.
+  \item \textbf{Organisational controls.} Policy-document ingestion (with OCR) to evidence part of the 37 organisational controls,
+        with explicit retention rules.
+  \item \textbf{Larger, real-world evaluation.} More hardened repositories, public intentionally vulnerable projects run locally,
+        and a baseline against open-source scanners.
+  \item \textbf{Remediation tracking.} Multi-audit history against the Art.~25 one-year deadline, and a CI gate that blocks a
+        merge re-opening a critical gap.
+  \item \textbf{AI-feature audit.} Detect LLM integrations (prompt-injection sinks, exposed model keys, retrieval over personal
+        data) and map them to ANCS controls and the OWASP Top 10 for LLM applications.
+  \item \textbf{Deployment path.} The tiers of Section~3.4: free local CLI, a supported Pro workflow, on-premises Enterprise
+        deployments for payment institutions and administrations, and a mapping to ISO/IEC 27002 to reach the rest of North and
+        Francophone Africa.
+\end{enumerate}
+
+% ================================================================ references
+\renewcommand{\refname}{\sffamily\color{auditoblue}References}
+\begin{thebibliography}{99}\small
+\bibitem{decree} République Tunisienne, \emph{Décret-loi n\textsuperscript{o} 2023-17 relatif à la cybersécurité}.
+  \url{https://www.ancs.tn/sites/default/files/D%C3%A9cret-loi2023_17-fr.pdf}
+\bibitem{referentiel} ANCS, \emph{Référentiel d'Audit de la Sécurité des Systèmes d'Information, v3.1} (2023).
+  \url{https://www.ancs.tn/sites/default/files/2024-04/Referentiel_Audit%203.1.pdf}
+\bibitem{modele} ANCS, \emph{Modèle de Rapport d'Audit, v2.1}.
+  \url{https://www.ancs.tn/sites/default/files/2024-04/Modele%20rapport%202.1.pdf}
+\bibitem{bct} Managers, BCT bulletin n\textsuperscript{o}18 on digital payments (10/11/2026).
+  \url{https://managers.tn/2026/11/10/les-tunisiens-ont-de-plus-en-plus-le-reflexe-du-paiement-digital-selon-la-bct/}
+\bibitem{bct2026} La Presse, BCT Circular 2026-10 on payment institutions (27/09/2026).
+  \url{https://www.lapresse.tn/2026/09/27/bct-de-nouvelles-regles-pour-les-etablissements-de-paiement/}
+\bibitem{fipa} FIPA, Invest in Tunisia: the digital sector. \url{https://investintunisia.tn/en/digital/}
+\bibitem{wmc} WebManagerCenter, cyberattacks reported by ANCS (05/06/2026).
+  \url{https://www.webmanagercenter.com/2026/06/05/567792/leconomie-tunisienne-sous-le-feu-des-hackers-lancs-sonne-lalarme-face-a-550-000-cyberattaques/}
+\bibitem{lapresse} La Presse, 57{,}430 cyberattacks in H1 2025 (08/10/2025).
+  \url{https://www.lapresse.tn/2025/10/08/57-430-cyberattaques-ont-ete-enregistres-en-tunisie-au-premier-semestre-2025/}
+\bibitem{veracode} Veracode, \emph{AI-generated code security risks} (2025).
+  \url{https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/}
+\bibitem{qwen} Qwen team, Qwen3.5 models. \url{https://ollama.com/library/qwen3.5}
+\bibitem{bge} BAAI, BGE-M3 embeddings. \url{https://huggingface.co/BAAI/bge-m3}
+\bibitem{osv} Google, OSV.dev open source vulnerability database. \url{https://osv.dev}
+\end{thebibliography}
+
+\end{document}

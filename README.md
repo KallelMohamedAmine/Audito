@@ -96,7 +96,7 @@ python -m benchmark.run_eval --set dev --mode detectors
 python -m benchmark.run_eval --set dev --all-modes --profile lite
 ```
 
-Run from the checkout root. The four-mode command includes live model review and needs Ollama with the selected profile installed. The runner uses cached dependency advisories and writes `metrics.json` and `tables.md` under `benchmark/results/<UTC timestamp>_<set>_<mode>/`. Use the development split for iteration. The published held-out results come from the single frozen run. [Benchmark protocol](benchmark/README.md) · [Results directory](benchmark/results/) · [Submission report PDF](docs/report/submission.pdf) · [Report source](docs/report/submission.md)
+Run from the checkout root. The four-mode command includes live model review and needs Ollama with the selected profile installed. The runner uses cached dependency advisories and writes `metrics.json` and `tables.md` under `benchmark/results/<UTC timestamp>_<set>_<mode>/`. Use the development split for iteration. The published held-out results come from the single frozen run. [Benchmark protocol](benchmark/README.md) · [Results directory](benchmark/results/) · [Submission report PDF](docs/report/submission.pdf) · [Report source (LaTeX)](docs/report/kabout_treffel/kabout_treffel.tex)
 
 The integrated development check matched all 12 labelled weaknesses in both deterministic modes. Each mode produced no unmatched positive findings and had 12 of 12 valid output citations. The offline advisory cache had no entries for the four fixtures' dependencies. [Detectors results](benchmark/results/2026-11-28T221748329744Z_dev_detectors/tables.md) · [Graph results](benchmark/results/2026-11-28T221748336906Z_dev_graph/tables.md)
 
