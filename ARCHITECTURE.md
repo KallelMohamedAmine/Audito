@@ -883,7 +883,7 @@ sequenceDiagram
 ## 12. Project tree
 
 ```text
-TuniHack12.0/                         # our GitHub repo
+Audito/                               # our GitHub repo
 ├── AGENTS.md                         # competition brief (rules) — read first
 ├── FINAL_IDEA.md                     # product spec (single source of truth)
 ├── ARCHITECTURE.md                   # this file
@@ -1062,7 +1062,7 @@ A small, fictional Tunisian e-commerce stack (Arabic/French product names, price
 
 ```powershell
 git clone <repo-url>
-cd TuniHack12.0
+cd Audito
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e .
