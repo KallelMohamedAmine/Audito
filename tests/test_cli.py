@@ -114,3 +114,46 @@ def test_max_council_flag_reaches_settings(tmp_path, monkeypatch):
     runner.invoke(app, ["run", str(_repo(tmp_path)), "--i-own-this", "--no-open", "--max-council", "8",
                         "--out", str(tmp_path / "o")])
     assert seen["max"] == 8
+
+
+def _failed(cand_id: str, error: str = "judge: qwen3.5:4b call failed: [WinError 10061] connection refused"):
+    from preaudit.models import CandidateFinding, CouncilRecord
+
+    cand = CandidateFinding.model_construct(candidate_id=cand_id)
+    return CouncilRecord.model_construct(candidate=cand, reviewed_by_council=False, error=error)
+
+
+def test_council_warnings_say_when_the_ai_never_ran():
+    from preaudit.pipeline import council_warnings
+
+    out = council_warnings({"C-0001": _failed("C-0001"), "C-0002": _failed("C-0002")}, "http://127.0.0.1:11434")
+    assert len(out) == 1
+    assert "0 of 2" in out[0] and "rules-only" in out[0] and "127.0.0.1:11434" in out[0]
+    assert "connection refused" in out[0]
+
+
+def test_council_warnings_list_each_partial_failure():
+    from preaudit.models import CouncilRecord
+    from preaudit.pipeline import council_warnings
+
+    ok = CouncilRecord.model_construct(candidate=_failed("C-0001").candidate, reviewed_by_council=True, error=None)
+    out = council_warnings({"C-0001": ok, "C-0002": _failed("C-0002", "auditor: invalid JSON twice")}, "h")
+    assert out == ["council: C-0002 not reviewed by the AI (auditor: invalid JSON twice); rules-only result kept"]
+    assert council_warnings({"C-0001": ok}, "h") == []
+
+
+def test_ollama_down_is_reported_not_silent(tmp_path, monkeypatch):
+    repo, out = _repo(tmp_path), tmp_path / "out"
+    (repo / "docker-compose.yml").write_text(
+        "services:\n  db:\n    image: postgres:16\n    ports:\n      - \"5432:5432\"\n", encoding="utf-8")
+    from preaudit.models import CouncilRecord
+
+    def dead(cand, ctx, mode="council"):
+        return CouncilRecord(candidate=cand, error="judge: qwen3.5:4b call failed: connection refused")
+
+    monkeypatch.setattr("preaudit.pipeline.judge_candidate", dead)
+    res = runner.invoke(app, ["run", str(repo), "--i-own-this", "--offline", "--no-open", "--out", str(out)])
+    assert res.exit_code == 0, res.output
+    warnings = json.loads((next(out.iterdir()) / "warnings.json").read_text(encoding="utf-8"))
+    assert any("rules-only" in w for w in warnings), warnings
+    assert "rules-only" in res.output
