@@ -44,6 +44,8 @@ The first real-model development comparison used the lite profile on revision `e
 
 The `clinic-sync` transcripts showed why four findings fell below the scoring threshold. The Defender treated network isolation as a mitigation for missing resource limits, restart policy, and logging, and for an unpinned image tag. The Judge also reduced confidence in findings with direct file evidence. Revision `0d449a7` restricts isolation-based mitigation to relevant controls and directs the Judge to retain full confidence in direct detector evidence. A targeted real-model rerun recovered all four findings on that fixture. [Diagnosis and targeted rerun](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7247427466)
 
+The full corrected development comparison on `0d449a7` used the lite profile and offline advisory lookup, with zero model-cache hits. All four modes matched 12 of 12 labels and returned zero unmatched positive findings. Each AI mode logged zero false positives across six mitigation labels and one hardened twin. Both AI modes reported 100% structured-record validity and 100% citation validity before and after verification. The single-model mode made 12 model calls with a median audit time of 265 seconds. The council made 36 calls with a median of 397 seconds. The council recovered its eight missed labels after the correction. [Corrected development comparison](https://github.com/MohammedAmine-dev/TuniHack12.0/pull/5#issuecomment-7247814571)
+
 The verifier also enforces the isolation rule in revision `18b4d83`. [Verifier guardrail](https://github.com/MohammedAmine-dev/TuniHack12.0/commit/e663b69)
 
 ### Results on unseen targets
