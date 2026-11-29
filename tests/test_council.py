@@ -102,7 +102,7 @@ def test_baseline_queries_per_family():
 
 
 def test_fast_defender_skips_plan_call(tmp_path, monkeypatch):
-    monkeypatch.setenv("PREAUDIT_FAST_DEFENDER", "1")
+    monkeypatch.setenv("AUDITO_FAST_DEFENDER", "1")
     with use_fake_llm():
         rec = judge_candidate(make_cand(True), make_ctx(tmp_path))
     assert rec.llm_calls == 3 and rec.reviewed_by_council

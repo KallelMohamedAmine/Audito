@@ -1,4 +1,4 @@
-# Audit Blanc (`preaudit`): the AI mock audit before your ANCS audit
+# Audito (`audito`): the AI mock audit before your ANCS audit
 
 **TuniHack 12.0 · Track: Smart Auditing** · **Single source of truth.** Everything we build, demo, write and pitch comes from this file.
 It replaces `IDEA.md`, `ancs_smartauditing_project_context.md`, `auditgraph_ai_complete_project_blueprint.md` and `final.md`.
@@ -42,12 +42,12 @@ It replaces `IDEA.md`, `ancs_smartauditing_project_context.md`, `auditgraph_ai_c
 
 ## 3. Track compliance (Smart Auditing)
 
-| Track verb | How Audit Blanc does it |
+| Track verb | How Audito does it |
 |---|---|
-| **Examine a target** | `preaudit` runs inside the user's own repository and builds an audit graph of it |
+| **Examine a target** | `audito` runs inside the user's own repository and builds an audit graph of it |
 | **Identify defects** | Deterministic detectors propose candidate findings; the AI council confirms, downgrades or dismisses them |
 | **Explain the risk** | Every finding carries:<br>• a plain-language explanation (FR/EN);<br>• the exact `file:line`;<br>• the ANCS control and the *Vérification* it fails;<br>• the attack path in the graph;<br>• a transparent score |
-| **Remediate (where feasible)** | Every confirmed finding gets a **proposed** fix (config change, code change, missing procedure) and an action-plan line. The user applies it and re-runs `preaudit` to see the gap close. **The tool itself never writes to the repository.** |
+| **Remediate (where feasible)** | Every confirmed finding gets a **proposed** fix (config change, code change, missing procedure) and an action-plan line. The user applies it and re-runs `audito` to see the gap close. **The tool itself never writes to the repository.** |
 
 - **Proactive:** it runs before deployment and before the audit, never on live traffic.
 - **Defensive only:**
@@ -67,20 +67,20 @@ There is no web upload. Code never leaves the machine unless the user picks the 
 
 ```bash
 cd my-startup-repo
-preaudit doctor                       # detects GPU/RAM, recommends a model profile, checks Ollama
-preaudit run .                        # full audit with the recommended profile
-preaudit run . --policy docs/PSSI.pdf # + organisational evidence from a policy document
-preaudit run . --profile council+     # choose the model profile (lite | standard | council+ | hosted)
-preaudit view                         # opens the local dashboard of the last run
-preaudit compare <run-A> <run-B>      # before/after: which findings closed, readiness delta
-preaudit run . --ci                   # exit code 1 if a CONFIRMED Critique/Élevée finding exists (extension)
+audito doctor                       # detects GPU/RAM, recommends a model profile, checks Ollama
+audito run .                        # full audit with the recommended profile
+audito run . --policy docs/PSSI.pdf # + organisational evidence from a policy document
+audito run . --profile council+     # choose the model profile (lite | standard | council+ | hosted)
+audito view                         # opens the local dashboard of the last run
+audito compare <run-A> <run-B>      # before/after: which findings closed, readiness delta
+audito run . --ci                   # exit code 1 if a CONFIRMED Critique/Élevée finding exists (extension)
 ```
 
-All outputs go to `preaudit-out/<run-id>/`:
+All outputs go to `audito-out/<run-id>/`:
 
 | File | Contents |
 |---|---|
-| `rapport_preaudit_ANCS.fr.md` / `.pdf` | The report in Modèle 2.1 structure |
+| `rapport_audito_ANCS.fr.md` / `.pdf` | The report in Modèle 2.1 structure |
 | `findings.json` | Machine-readable findings |
 | `graph.json` | The audit graph |
 | `dashboard.html` | Self-contained, works offline |
@@ -89,7 +89,7 @@ All outputs go to `preaudit-out/<run-id>/`:
 ### 4.2 Pipeline diagram
 
 ```text
- $ preaudit run .  [--policy PSSI.pdf]  [--profile ...]
+ $ audito run .  [--policy PSSI.pdf]  [--profile ...]
         │
  ⓪ ATTESTATION ── "I own or am authorised to audit this repository" (logged with git remote + commit hash)
         │
@@ -202,7 +202,7 @@ All models below are open-weight and served locally through **Ollama**. Every ca
 | **Gemma 4 26B-A4B** (`gemma4:26b`) | Open weights (Google) | ~16–18 GB total at 4-bit | MoE: fast for its quality. Candidate for our **hosted** tier |
 | **bge-m3** (`bge-m3`), embeddings | MIT | 567M params, ~1.2 GB, 8K context | Multilingual dense + sparse retrieval for the RAG |
 
-**Profiles** (`preaudit doctor` picks one from the detected hardware; the user can override):
+**Profiles** (`audito doctor` picks one from the detected hardware; the user can override):
 
 | Profile | Hardware | Auditor | Defender | Judge |
 |---|---|---|---|---|
@@ -311,7 +311,7 @@ After step ⑧ the backend adds these fields to the record:
 
 ## 7. What the user sees
 
-### 7.1 Dashboard (`preaudit view`, local, offline)
+### 7.1 Dashboard (`audito view`, local, offline)
 - **Audit graph:** nodes pulse **red** (confirmed), **amber** (downgraded) or **green** (clean / dismissed). Attack paths are drawn from the Internet node.
 - **ANCS readiness gauge** plus a **coverage map of the 93 controls**: assessed from code / assessed from policy / requires on-site audit.
 - **Finding drawer** (click a node):
@@ -320,7 +320,7 @@ After step ⑧ the backend adds these fields to the record:
   - the retrieved ANCS control text;
   - the S/W/M/C factors with their reasons and the formula result;
   - the **proposed fix** as a diff to copy.
-- **Compare view** (`preaudit compare`): after the developer applies fixes and re-runs, it shows which findings closed and how the gauge moved.
+- **Compare view** (`audito compare`): after the developer applies fixes and re-runs, it shows which findings closed and how the gauge moved.
 
 ### 7.2 Report (the deliverable a company keeps)
 A pre-filled draft in the **Modèle de Rapport v2.1** structure, in French with an English toggle:
@@ -340,7 +340,7 @@ Every page is watermarked **"Pré-audit — ne remplace pas l'audit réglementai
 ## 8. Features: MVP / nice-to-have / cut
 
 ### MVP (must exist in the demo video)
-1. `preaudit run .` CLI with ownership attestation, plus `preaudit doctor` profile detection.
+1. `audito run .` CLI with ownership attestation, plus `audito doctor` profile detection.
 2. Local secret detection and redaction.
 3. Audit graph (NetworkX) from:
    - `docker-compose.yml`, `Dockerfile`, `.env`;
@@ -354,7 +354,7 @@ Every page is watermarked **"Pré-audit — ne remplace pas l'audit réglementai
 8. S/W/M/C scoring, criticality, maturity, readiness gauge.
 9. Dashboard: graph, debate drawer, gauge, proposed fixes.
 10. ANCS-format report export (Markdown → PDF, FR/EN).
-11. `preaudit compare` (before/after two runs).
+11. `audito compare` (before/after two runs).
 12. Benchmark script producing the evidence numbers (§12).
 
 ### Nice-to-have (only if the MVP is done)
@@ -415,10 +415,10 @@ That is **14 of 93 controls** (15%), and we say so openly: this is the slice a m
 | Time | Scene (all real prototype, nothing staged) | Spec requirement covered |
 |---|---|---|
 | 0:00–0:20 | Problem: Art. 6/7/25 on screen. A fictional Tunisian e-commerce startup repo (ours) | Threat & parties affected |
-| 0:20–1:00 | Terminal: `preaudit run .` → dashboard opens. DB and API pulse red, attack path drawn from Internet, readiness gauge **low** | Threat in action + detection |
+| 0:20–1:00 | Terminal: `audito run .` → dashboard opens. DB and API pulse red, attack path drawn from Internet, readiness gauge **low** | Threat in action + detection |
 | 1:00–1:35 | Click DB → debate: the Auditor cites `docker-compose.yml:31` + the retrieved text of ANCS 8.22. The Defender searches and concedes. The Judge returns S/W/M/C → **Risk 100 · Critique**. The proposed fix is shown as a diff | Rationale behind the decision |
 | 1:35–2:05 | **False positive killed live:** the worker's old library is flagged. The Defender finds that it is internal-only and bound to 127.0.0.1, M = 1.0, verdict **DISMISSED**, node stays green. Then a hardened repo runs clean with no alarms | Legitimate case not flagged |
-| 2:05–2:35 | The developer applies the proposed fixes **by hand**, re-runs, then `preaudit compare`: nodes turn green and the gauge rises. Export of the French ANCS-format report | Remediation path, verified by re-audit |
+| 2:05–2:35 | The developer applies the proposed fixes **by hand**, re-runs, then `audito compare`: nodes turn green and the gauge rises. Export of the French ANCS-format report | Remediation path, verified by re-audit |
 | 2:35–3:00 | Evidence numbers (precision, FP rate, council vs single model, local model vs larger model) + one honest failure case | Evidence & candour |
 
 *(The gauge values are whatever the real run produces; we do not script numbers.)*
@@ -542,7 +542,7 @@ That is **14 of 93 controls** (15%), and we say so openly: this is the slice a m
 The core idea is that the customer chooses where the models run:
 - **Customers with the hardware** (a GPU with ≥ 8 GB VRAM, or 16+ GB RAM / unified memory) run the open-weight council **on their own machine**. We bear no inference cost, so the price is **lower** and their code never leaves the building.
 - **Customers without strong hardware** use **our hosted open-weight models**, which are larger and faster. We pay for the GPUs, so the price is **higher**.
-- `preaudit doctor` recommends the right option from the detected hardware.
+- `audito doctor` recommends the right option from the detected hardware.
 
 | Tier | Who | Where the AI runs | Price (TND / year) | Included |
 |---|---|---|---|---|
@@ -576,7 +576,7 @@ The 95 paying accounts in the SOM break down as follows:
 
 ### 16.5 30-second jury pitch (market and business model)
 
-> *"Tunisia's digital economy is growing fast: 1,552 active merchant sites processed 1.23 billion dinars of e-payments in nine months, and every one of them handles customer data, so the law requires a yearly security audit. Yet startups raised only 39 million dollars in all of 2025, and they cannot pay consultants to prepare. Audit Blanc is open-core. It's free when you run our open-weight AI on your own machine, 1,200 dinars a year for the full ANCS report on your own hardware, and 1,800 if you'd rather use our hosted models. Fintechs, auditors and incubators get enterprise and partner packs. That's a 5-million-dinar market in Tunisia today, and an ISO 27002 path to the rest of Africa."*
+> *"Tunisia's digital economy is growing fast: 1,552 active merchant sites processed 1.23 billion dinars of e-payments in nine months, and every one of them handles customer data, so the law requires a yearly security audit. Yet startups raised only 39 million dollars in all of 2025, and they cannot pay consultants to prepare. Audito is open-core. It's free when you run our open-weight AI on your own machine, 1,200 dinars a year for the full ANCS report on your own hardware, and 1,800 if you'd rather use our hosted models. Fintechs, auditors and incubators get enterprise and partner packs. That's a 5-million-dinar market in Tunisia today, and an ISO 27002 path to the rest of Africa."*
 
 ---
 
@@ -584,7 +584,7 @@ The 95 paying accounts in the SOM break down as follows:
 
 | Topic | Before | **Final** |
 |---|---|---|
-| Entry point | Web upload / zip | **CLI inside the repo** (`preaudit run .`), local dashboard; no upload |
+| Entry point | Web upload / zip | **CLI inside the repo** (`audito run .`), local dashboard; no upload |
 | Graph engine | NetworkX (one draft), unspecified (other) | **NetworkX core**; Graphify as an optional AST code layer (EXTRACTED edges only) |
 | Models | Groq/Gemini free cloud tiers | **Open-weight, local via Ollama**; default Qwen3.5-9B; hardware profiles; hosted open-weight tier for paying users |
 | RAG | "RAG on controls" | **Hybrid retrieval** (exact ID + bge-m3 + BM25), **role-specific** context, `rag_sources` verified |

@@ -1,4 +1,4 @@
-"""Hardware + Ollama check and model-profile recommendation (`preaudit doctor`).
+"""Hardware + Ollama check and model-profile recommendation (`audito doctor`).
 
 Owner: Kallel (TASKS.md §5.3 step 9).
 Rules: VRAM >= 16 GB -> council+ ; VRAM >= 8 GB, or RAM >= 16 GB with the 9B model pulled -> standard ;

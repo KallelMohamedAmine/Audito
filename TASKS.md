@@ -22,7 +22,7 @@
 ```text
                           Azouz writes the targets ─────────────┐
                                                                  ▼
- $ preaudit run targets/souk-express                     [ target repo, read-only ]
+ $ audito run targets/souk-express                     [ target repo, read-only ]
    │
    ⓪ attestation ............................ LOUAY  (cli.py)
    ① discovery: parse files → facts ......... SWIZZY
@@ -37,7 +37,7 @@
    ⑩ outputs: json, dashboard, report ....... LOUAY
    │
    ▼
- preaudit-out/<run-id>/ ──► Azouz's benchmark compares it with labels → evidence tables
+ audito-out/<run-id>/ ──► Azouz's benchmark compares it with labels → evidence tables
 ```
 
 ### 0.2 Timeline (today is 28/11; the deadline is 29/11 10:00)
@@ -45,7 +45,7 @@
 | Milestone | Deadline | Done when… | Who must have merged into `dev` |
 |---|---|---|---|
 | **M0: Contracts & skeleton** | **28/11 11:00** | Skeleton + `models.py` + `config.py` on `dev`; every package has a **stub**; models pulled | Kallel (skeleton), everyone (stubs) |
-| **M1: Deterministic spine** | **28/11 15:00** | `preaudit run targets/souk-express --no-llm --i-own-this` gives real facts → graph → candidates → dashboard (templated text, no AI) | Swizzy (P1 parsers/graph/detectors), Louay (pipeline, verify no-LLM path, dashboard v1), Azouz (souk-express + hardened + e2e test), Kallel (KB built, `llm.complete` works, speed measured) |
+| **M1: Deterministic spine** | **28/11 15:00** | `audito run targets/souk-express --no-llm --i-own-this` gives real facts → graph → candidates → dashboard (templated text, no AI) | Swizzy (P1 parsers/graph/detectors), Louay (pipeline, verify no-LLM path, dashboard v1), Azouz (souk-express + hardened + e2e test), Kallel (KB built, `llm.complete` works, speed measured) |
 | **M2: Council in the loop** | **28/11 21:00** | Real Auditor/Defender/Judge on the demo repo; verifier + scoring live; drawer shows the debate; worker false positive DISMISSED | Kallel (council), Louay (verifier, scoring, drawer), Swizzy (GraphTools, P2 detectors) |
 | **M3: Report, compare, evidence** | **29/11 02:00** | FR/EN report + PDF; `compare`; benchmark on dev, then **one** run on unseen | Louay (report, compare), Azouz (benchmark), all (bug fixes) |
 | **M4: Freeze** | **29/11 05:00** | No new features. README tested from a clean clone. `dev` → `main`, tag `v1.0-submission` | Kallel merges |
@@ -67,7 +67,7 @@
    - a short docstring at the top says what it does;
    - its test passes;
    - `pytest -q` is green for the whole repo;
-   - `preaudit run targets/souk-express --no-llm --i-own-this` still works (once M1 exists).
+   - `audito run targets/souk-express --no-llm --i-own-this` still works (once M1 exists).
 5. **No secrets in git.** No real keys or passwords anywhere. The demo repos contain **obviously fake** values (`changeme`, `souk123`).
    - Never write strings in real provider formats (AWS `AKIA…`, GitHub `ghp_…`, `sk_live_…`) into committed files: GitHub push protection may block the push.
    - Unit tests that need such strings build them at runtime, e.g. `"AKIA" + "Z" * 16`.
@@ -81,8 +81,8 @@
 ### 2.1 Before 10:15: everyone installs
 
 ```powershell
-git clone https://github.com/MohammedAmine-dev/TuniHack12.0.git
-cd TuniHack12.0
+git clone https://github.com/MohammedAmine-dev/Audito.git
+cd Audito
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python --version
@@ -103,9 +103,9 @@ Kallel creates **every folder and empty file** of ARCHITECTURE §12 (empty `__in
 
 | File | Content |
 |---|---|
-| `pyproject.toml` | Package `preaudit`, Python ≥ 3.11, dependencies below, console script `preaudit = "preaudit.cli:app"`, package data for `render/templates/*`, `render/vendor/*`, `council/prompts/*` |
+| `pyproject.toml` | Package `audito`, Python ≥ 3.11, dependencies below, console script `preaudit = "preaudit.cli:app"`, package data for `render/templates/*`, `render/vendor/*`, `council/prompts/*` |
 | `requirements.txt` | `typer>=0.12` `rich>=13` `pydantic>=2.7` `pyyaml>=6.0` `networkx>=3.2` `jinja2>=3.1` `ollama>=0.4` `httpx>=0.27` `rank-bm25>=0.2.2` `numpy>=1.26` `pymupdf>=1.24` `pytest>=8`. **Every dependency we need is declared now**, so nobody edits this file later (that avoids merge conflicts) |
-| `.gitignore` | `.venv/` `preaudit-out/` `.preaudit-cache/` `__pycache__/` `*.pyc` `.env` `!targets/**/.env` `!benchmark/**/.env` `*.pdf` `!docs/**/*.pdf`. The `!` lines keep the **fake** `.env` files of our demo repos |
+| `.gitignore` | `.venv/` `audito-out/` `.audito-cache/` `__pycache__/` `*.pyc` `.env` `!targets/**/.env` `!benchmark/**/.env` `*.pdf` `!docs/**/*.pdf`. The `!` lines keep the **fake** `.env` files of our demo repos |
 | `.gitattributes` | `* text=auto` (stops Windows/Linux line-ending noise) |
 | `preaudit/models.py` | Copy of ARCHITECTURE §7 **plus the extra contracts in §2.4 below** |
 | `preaudit/config.py` | `Settings` + constants (§2.5). Louay keeps it after M0 |
@@ -214,7 +214,7 @@ class DoctorReport(BaseModel):
 ### 2.5 `config.py` content at M0
 
 ```python
-PRODUCT_NAME = "Audit Blanc"            # rename here only
+PRODUCT_NAME = "Audito"            # rename here only
 W_TABLE = {"8.2":1.2,"8.5":1.2,"8.8":1.2,"8.12":1.2,"8.13":1.2,"8.20":1.2,"8.22":1.2,
            "8.24":1.2,"8.28":1.2,"8.6":1.0,"8.9":1.0,"8.14":1.0,"8.15":1.0,"8.31":1.0}
 MVP_CONTROLS = list(W_TABLE)
@@ -227,7 +227,7 @@ KB_DIR = Path(__file__).resolve().parents[1] / "kb"
 
 class Settings(BaseModel):
     target: Path
-    out_dir: Path = Path("preaudit-out")
+    out_dir: Path = Path("audito-out")
     profile: str = "standard"
     mode: str = "council"          # detectors | graph | single | council  (ablation, see Azouz §7)
     no_llm: bool = False           # = deterministic-only (M1)
@@ -243,10 +243,10 @@ class Settings(BaseModel):
     languages: list[str] = ["fr", "en"]
     def model_for(self, role: str) -> str: return PROFILES[self.profile][role]
 
-def load_settings(**cli_flags) -> Settings: ...   # reads preaudit.toml if present (tomllib), then flags
+def load_settings(**cli_flags) -> Settings: ...   # reads audito.toml if present (tomllib), then flags
 ```
 
-> **Status 28/11 10:05: §2.2–§2.6 are DONE.** `dev` holds the skeleton, `models.py` and `config.py` (tag `contracts-v1`) and a working stub for every function. `preaudit run <dir> --no-llm --i-own-this` already runs end to end, and `pytest` is green. Your branch already exists on GitHub; just check it out (§3.2) and replace your stubs.
+> **Status 28/11 10:05: §2.2–§2.6 are DONE.** `dev` holds the skeleton, `models.py` and `config.py` (tag `contracts-v1`) and a working stub for every function. `audito run <dir> --no-llm --i-own-this` already runs end to end, and `pytest` is green. Your branch already exists on GitHub; just check it out (§3.2) and replace your stubs.
 >
 > **Starter prompt for your coding agent** (replace NAME / SECTION / BRANCH):
 > *"You are NAME's coding agent for TuniHack 12.0. Read AGENTS.md, FINAL_IDEA.md, ARCHITECTURE.md and TASKS.md. Work only on the tasks in TASKS.md section SECTION, on branch BRANCH, following the git workflow (§3) and the PR-comment protocol (§3.7). Never edit files outside your section; never change preaudit/models.py or preaudit/config.py unless you are their keeper. Start with the first step, run its check, commit and push, then stop and show me the result before the next step."*
@@ -299,8 +299,8 @@ Then use `cd ..\TuniHack-dev` and `git pull` to run the integrated version there
 Your branch already exists on GitHub, created from `dev`:
 
 ```powershell
-git clone https://github.com/MohammedAmine-dev/TuniHack12.0.git
-cd TuniHack12.0
+git clone https://github.com/MohammedAmine-dev/Audito.git
+cd Audito
 git checkout swizzy/core-graph
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -322,7 +322,7 @@ git push
 - **Commit** each time one small thing works: a parser, a detector, a template section. Small commits are easy to undo.
 - **Push after every commit.** It is your backup if your laptop dies, and it lets others see progress.
 - **Message format** is `<area>: <what you did>`. The areas are: `discovery privacy graph intel detectors rag llm council doctor verify scoring render compare cli pipeline store targets bench tests docs chore`.
-- **Add files by name.** `git add -A` risks committing `preaudit-out/` or caches; `.gitignore` covers them, but be careful anyway.
+- **Add files by name.** `git add -A` risks committing `audito-out/` or caches; `.gitignore` covers them, but be careful anyway.
 
 ### 3.4 Sync with the team: every 1–2 h, and whenever someone announces a merge
 
@@ -345,7 +345,7 @@ If the conflict is in a file you don't own, call its owner.
 1. `git merge origin/dev` into your branch and fix anything that breaks.
 2. Check:
    - `pytest -q` is green;
-   - `preaudit run targets/souk-express --no-llm --i-own-this` works (from M1 on).
+   - `audito run targets/souk-express --no-llm --i-own-this` works (from M1 on).
 3. On GitHub, click **New pull request** with base `dev` ← compare your branch. Write 2–3 lines on what it does and how you tested it. With the GitHub CLI: `gh pr create --base dev --fill`.
 4. **One teammate glances at it** (5 minutes max) and merges. Kallel reviews Swizzy and Louay; Louay reviews Kallel and Azouz.
 5. Announce it in the chat. Keep working on the same branch afterwards; you don't need a new one.
@@ -374,7 +374,7 @@ Each member opens a **draft PR** from their branch into `dev` at M0 and keeps it
 
 | Tag | Use | Example |
 |---|---|---|
-| `[HANDOFF]` | Something is ready for another member | `[HANDOFF] Swizzy→Louay: CandidateFinding real for P1 detectors, commit abc123. Test: preaudit run targets/souk-express --no-llm --i-own-this` |
+| `[HANDOFF]` | Something is ready for another member | `[HANDOFF] Swizzy→Louay: CandidateFinding real for P1 detectors, commit abc123. Test: audito run targets/souk-express --no-llm --i-own-this` |
 | `[REQUEST]` | Ask for a change in a file you don't own | `[REQUEST] Kallel: add field 'rule_version' to CandidateFinding (models.py). Why: …` |
 | `[BLOCKED]` | You are waiting on someone | `[BLOCKED] Louay: need FakeLLM fixture for judge role` |
 | `[QUESTION]` | Anything unclear | — |
@@ -393,7 +393,7 @@ Agents check the mailboxes **at the start of each task and before each merge**.
 4. No secrets in comments.
 
 ### 3.8 Never commit
-- `preaudit-out/`, `.preaudit-cache/`, `.venv/`.
+- `audito-out/`, `.audito-cache/`, `.venv/`.
 - The ANCS PDFs (the KB JSON derived from them is fine).
 - Real secrets.
 - Large model files.
@@ -454,7 +454,7 @@ Kallel's council and Louay's verifier **trust your evidence**: if your line numb
 - **Purpose:** list the files worth reading, safely.
 - **Implement:**
   1. `walk(root: Path, max_files=5000, max_bytes=1_000_000) -> list[Path]`.
-  2. Skip the directories `.git node_modules venv .venv dist build __pycache__ preaudit-out`.
+  2. Skip the directories `.git node_modules venv .venv dist build __pycache__ audito-out`.
   3. Skip symlinks that resolve outside `root`, files over 1 MB, and binaries (a NUL byte in the first 1,024 bytes).
   4. `classify(path) -> str | None` returns one of `"compose" "dockerfile" "env" "req_py" "pyproject" "package_json" "nginx" "py" "js" None`. Rules:
      - `docker-compose*.y*ml` / `compose*.y*ml` → compose;
@@ -605,7 +605,7 @@ class GraphTools:
   1. `lookup_vulns(deps, offline) -> dict[str, list[dict]]`.
   2. Batch every **pinned** dep: `POST https://api.osv.dev/v1/querybatch` with `{"queries":[{"package":{"name":"flask","ecosystem":"PyPI"},"version":"2.0.1"}]}`.
   3. The batch answer only gives vulnerability IDs. For each ID, fetch details with `GET https://api.osv.dev/v1/vulns/<id>` (summary, severity, `affected[].ranges` fixed versions).
-  4. Cache each response in `~/.preaudit-cache/osv/<sha1>.json` for 24 h. With `offline=True`, read the cache only.
+  4. Cache each response in `~/.audito-cache/osv/<sha1>.json` for 24 h. With `offline=True`, read the cache only.
   5. Use an httpx timeout of 10 s; on any error, return `{}` plus a warning. Never crash.
 - **Check:** `test_osv_offline_uses_cache` (write a cache file, assert it is read; no network in tests). Then one manual run online.
 
@@ -655,7 +655,7 @@ class GraphTools:
 ```powershell
 pytest tests/test_discovery.py tests/test_redactor.py tests/test_no_secret_leak.py tests/test_graph.py tests/test_detectors.py -q
 python -c "from preaudit.discovery import discover; from preaudit.config import Settings; r=discover('targets/souk-express', Settings(target='targets/souk-express')); print(len(r.facts))"
-preaudit run targets/souk-express --no-llm --i-own-this
+audito run targets/souk-express --no-llm --i-own-this
 ```
 
 The last command needs Louay's pipeline (from M1). Open the dashboard: the DB node must be red with D-NET-01.
@@ -777,7 +777,7 @@ Note the **eval rate (tokens/s)** in the table below and post it in the chat. As
 - **Check:** `test_retriever_exact_first` (8.22 is always present for D-NET-01), `test_role_slicing` (the auditor context has no `preuves`; the defender context has no `verifications`).
 
 #### Step 4: `llm/cache.py`
-`key = sha256(model + json.dumps(messages) + json.dumps(schema) + str(options))`. Store the value in `~/.preaudit-cache/llm/<key>.json`. Provide `get(key)` / `put(key, text)`. This is legitimate because temperature = 0; the README says so.
+`key = sha256(model + json.dumps(messages) + json.dumps(schema) + str(options))`. Store the value in `~/.audito-cache/llm/<key>.json`. Provide `get(key)` / `put(key, text)`. This is legitimate because temperature = 0; the README says so.
 
 #### Step 5: `llm/client.py`
 - **Implement:**
@@ -867,8 +867,8 @@ Record `llm_calls`, `cache_hits` and `latency_s` for the benchmark.
 ```powershell
 pytest tests/test_kb.py tests/test_retriever.py tests/test_llm_client.py tests/test_council.py -q
 python scripts/build_kb.py --pdf "<path>\Referentiel_Audit 3.1.pdf" --pdf "<path>\Modele rapport 2.1.pdf"
-preaudit run targets/souk-express --i-own-this
-preaudit run targets/souk-express --i-own-this
+audito run targets/souk-express --i-own-this
+audito run targets/souk-express --i-own-this
 ```
 
 The third command needs M2. The fourth (a second run) must be fast, because everything comes from the cache.
@@ -923,7 +923,7 @@ You own **everything the user and the jury see**, and the **referee** that stops
 | `preaudit/render/json_out.py` | `findings.json`, `graph.json`, `manifest.json`, transcripts | M1 |
 | `preaudit/render/dashboard.py` + `templates/dashboard.html.j2` + `vendor/cytoscape.min.js` | Self-contained HTML dashboard | M1 (v1), M2 (drawer) |
 | `preaudit/render/report.py` + `templates/report_fr.md.j2`, `report_en.md.j2`, `report.html.j2` | ANCS-format report, MD + PDF | M3 |
-| `preaudit/compare/diff.py` + `templates/compare.html.j2` | `preaudit compare A B` | M3 |
+| `preaudit/compare/diff.py` + `templates/compare.html.j2` | `audito compare A B` | M3 |
 | `tests/test_verifier.py`, `test_scoring.py`, `test_compare.py`, `test_render.py`, `tests/fixtures/outputs/sample_findings.json` | Your tests | With each file |
 
 ### 6.3 Step-by-step
@@ -940,7 +940,7 @@ Use the JSON example in FINAL_IDEA §6.4. With this you can build the whole dash
 #### Step 2: `store.py`
 - `new_run(settings) -> (run_id, out_dir)`. `run_id = f"{datetime.now():%Y-%m-%dT%H-%M-%S}_{target_name}"`; the folder is `settings.out_dir / run_id`.
 - `load_run(run_id | "last") -> RunResult` reads `findings.json` + `manifest.json` + `graph.json`.
-- The output folder is the **only** thing we create. If the user runs from inside their repo, `preaudit-out/` lands there; the tool never modifies any other file. The README says "add `preaudit-out/` to your .gitignore". This clarifies ARCHITECTURE NFR-02; Azouz's e2e test checks it.
+- The output folder is the **only** thing we create. If the user runs from inside their repo, `audito-out/` lands there; the tool never modifies any other file. The README says "add `audito-out/` to your .gitignore". This clarifies ARCHITECTURE NFR-02; Azouz's e2e test checks it.
 
 #### Step 3: `pipeline.py`
 
@@ -979,7 +979,7 @@ Until the real functions are merged, the imports point to the stubs from M0. Not
 | `compare A B` | `compare_runs`, Rich table, opens `compare.html` |
 | `doctor` | Prints Kallel's `DoctorReport` nicely |
 
-**Check:** `preaudit --help` lists the 4 commands; `preaudit run targets/souk-express --no-llm --i-own-this` exits 0.
+**Check:** `preaudit --help` lists the 4 commands; `audito run targets/souk-express --no-llm --i-own-this` exits 0.
 
 #### Step 5: `verify/citations.py` + `guardrails.py`
 - **citations.py:** `check(ev: Evidence, files) -> bool`. The file must exist in `files`, `1 ≤ line ≤ len`, and `normalize(ev.snippet)` must be in `normalize(files[file][line-1])`, where normalize strips whitespace and quotes.
@@ -1084,9 +1084,9 @@ Write `manifest.json`, `findings.json` (the findings + scoreboard), `graph.json`
 
 ```powershell
 pytest tests/test_verifier.py tests/test_scoring.py tests/test_compare.py tests/test_render.py -q
-preaudit run targets/souk-express --no-llm --i-own-this
-preaudit run targets/souk-express --i-own-this
-preaudit compare <runA> <runB>
+audito run targets/souk-express --no-llm --i-own-this
+audito run targets/souk-express --i-own-this
+audito compare <runA> <runB>
 ```
 
 The second command needs M2 (the real council).
@@ -1203,7 +1203,7 @@ Copy the repo and fix weaknesses 1–13:
 #### Step 3: `tests/test_e2e.py`
 - `test_souk_express_planted_found`: run `run_audit(Settings(target=..., no_llm=True, i_own_this=True, offline=True))` and assert that every planted weakness 1–13 appears as a finding on the right control and node. **Mark it `xfail` per item until Swizzy's detector exists**, so it is a progress tracker.
 - `test_hardened_clean`: no CONFIRMED Critique/Élevée findings.
-- `test_target_untouched`: hash every file of the target before and after the run (excluding `preaudit-out/`) and assert they are identical.
+- `test_target_untouched`: hash every file of the target before and after the run (excluding `audito-out/`) and assert they are identical.
 - `test_council_fake_llm`: the same run with `FakeLLM` (from Kallel) does not crash.
 
 #### Step 4: `benchmark/README.md` + label format
@@ -1246,7 +1246,7 @@ Copy the repo and fix weaknesses 1–13:
 2. What it audits / what it doesn't.
 3. Requirements (Python 3.11, Ollama, models).
 4. Install (the exact commands from ARCHITECTURE §14.1).
-5. Run the demo (`preaudit run targets/souk-express`).
+5. Run the demo (`audito run targets/souk-express`).
 6. Outputs.
 7. Evaluation (how to rerun `run_eval`, link to the results).
 8. **External models, APIs, datasets** (copy ARCHITECTURE §19).
@@ -1271,7 +1271,7 @@ Use the official template when the organisers send it. Until then, use the 9 sec
 
 #### Step 9: `docs/video/script.md` + `scripts/demo_reset.ps1`
 - **Script:** follow the FINAL_IDEA §11 storyboard (≤ 3:00, real prototype only, voice-over in English or French). Record with OBS Studio (free). Rehearse once and time it.
-- **`demo_reset.ps1`:** `git checkout -- targets/souk-express` (restores the vulnerable files after the "apply the fix by hand" scene) and removes old runs from `preaudit-out/`.
+- **`demo_reset.ps1`:** `git checkout -- targets/souk-express` (restores the vulnerable files after the "apply the fix by hand" scene) and removes old runs from `audito-out/`.
 
 ### 7.5 How you test your part
 
@@ -1306,7 +1306,7 @@ The third command needs M2.
 ## 8. Milestone checklists (Kallel ticks these on `dev`)
 
 ### M1 (15:00): deterministic spine
-- [ ] `preaudit run targets/souk-express --no-llm --i-own-this` exits 0 and opens a dashboard.
+- [ ] `audito run targets/souk-express --no-llm --i-own-this` exits 0 and opens a dashboard.
 - [ ] Facts carry exact lines; D-NET-01, D-SEC-01 and D-AUTH-01 (at least) appear on the right lines.
 - [ ] Graph: `internet→svc:db` exists; `svc:worker` is unreachable.
 - [ ] `kb/controls.json` holds 93 records (asserted); `llm.complete` returns a valid `AuditorOutput` from Ollama.

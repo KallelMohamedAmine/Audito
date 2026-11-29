@@ -1,4 +1,4 @@
-"""Check Souk Express evidence and run Audit Blanc end to end as stages land."""
+"""Check Souk Express evidence and run Audito end to end as stages land."""
 
 from __future__ import annotations
 
@@ -142,7 +142,7 @@ def _tree_digest(root: Path) -> dict[Path, str]:
     return {
         path.relative_to(root): sha256(path.read_bytes()).hexdigest()
         for path in root.rglob("*")
-        if path.is_file() and "preaudit-out" not in path.relative_to(root).parts
+        if path.is_file() and "audito-out" not in path.relative_to(root).parts
     }
 
 

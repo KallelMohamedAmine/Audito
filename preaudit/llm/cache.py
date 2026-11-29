@@ -1,9 +1,9 @@
-"""sha256-keyed cache of LLM responses in ~/.preaudit-cache/llm/.
+"""sha256-keyed cache of LLM responses in ~/.audito-cache/llm/.
 
 Owner: Kallel (TASKS.md §5.3 step 4).
 Legitimate because every call uses temperature 0 + a fixed seed: the same prompt to the
-same model gives the same answer, so re-runs and `preaudit compare` reuse verdicts instantly.
-Disable with PREAUDIT_NO_CACHE=1.
+same model gives the same answer, so re-runs and `audito compare` reuse verdicts instantly.
+Disable with AUDITO_NO_CACHE=1 (legacy PREAUDIT_NO_CACHE also works).
 """
 from __future__ import annotations
 
@@ -12,11 +12,11 @@ import json
 import os
 from pathlib import Path
 
-from preaudit.config import CACHE_DIR
+from preaudit.config import CACHE_DIR, env_flag, env_value
 
 
 def cache_dir() -> Path:
-    return Path(os.environ.get("PREAUDIT_CACHE_DIR", CACHE_DIR)) / "llm"
+    return Path(env_value("CACHE_DIR") or CACHE_DIR) / "llm"
 
 
 def cache_key(model: str, messages: list[dict], schema: dict, options: dict, think: bool | None = None) -> str:
@@ -28,7 +28,7 @@ def cache_key(model: str, messages: list[dict], schema: dict, options: dict, thi
 
 
 def enabled() -> bool:
-    return os.environ.get("PREAUDIT_NO_CACHE", "") not in ("1", "true", "yes")
+    return not env_flag("NO_CACHE")
 
 
 def get(key: str) -> str | None:

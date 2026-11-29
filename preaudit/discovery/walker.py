@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 SKIP_DIRS: frozenset[str] = frozenset({
-    ".git", "node_modules", "venv", ".venv", "dist", "build", "__pycache__", "preaudit-out",
+    ".git", "node_modules", "venv", ".venv", "dist", "build", "__pycache__", "audito-out", "preaudit-out",
 })
 SNIFF_BYTES = 1024
 

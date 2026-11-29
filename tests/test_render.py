@@ -41,7 +41,7 @@ def sample_result() -> RunResult:
     paths = [AttackPath(path_id="P-01", nodes=["internet", "port:80", "svc:nginx", "net:default", "svc:db"],
                         target_type=NodeType.DATASTORE),
              AttackPath(path_id="P-02", nodes=["internet", "port:5432", "svc:db"], target_type=NodeType.DATASTORE)]
-    manifest = RunManifest(run_id="2026-11-28T14-05-11_souk-express", product="Audit Blanc",
+    manifest = RunManifest(run_id="2026-11-28T14-05-11_souk-express", product="Audito",
                            target_root="targets/souk-express", attested_by_user=True, profile="standard")
     return RunResult(manifest=manifest, findings=findings, scoreboard=board, graph=graph_json(g, findings),
                      attack_paths=paths)
@@ -78,7 +78,7 @@ def test_dashboard_is_self_contained_and_carries_the_story():
     data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S).group(1))
     assert {f["finding_id"] for f in data["findings"]} == {"F-001", "F-002", "F-003", "F-004"}
     assert data["findings"][0]["remediation"]["proposed_patch"].startswith("--- a/docker-compose.yml")
-    assert "Pré-audit — ne remplace pas" in html
+    assert "Audito does not replace the regulatory audit" in html       # English UI; the French watermark lives in the reports
 
 
 def test_write_outputs_writes_every_file(tmp_path):
@@ -93,8 +93,8 @@ def test_reports_fr_en_and_pdf(tmp_path):
     import pymupdf
 
     write_outputs(sample_result(), tmp_path)
-    fr = (tmp_path / "rapport_preaudit_ANCS.fr.md").read_text(encoding="utf-8")
-    en = (tmp_path / "preaudit_report.en.md").read_text(encoding="utf-8")
+    fr = (tmp_path / "rapport_audito_ANCS.fr.md").read_text(encoding="utf-8")
+    en = (tmp_path / "audito_report.en.md").read_text(encoding="utf-8")
     for heading in ("## 8. Synthèse", "## 9. Résultats par domaine", "## 10. Scénarios de risque",
                     "## 11. Plan d'action (Annexe 9)", "## Annexe 6"):
         assert heading in fr
@@ -102,7 +102,7 @@ def test_reports_fr_en_and_pdf(tmp_path):
     assert "9.3 Faux positifs écartés" in fr and "docker-compose.yml:44" in fr  # dismissed FP kept with its evidence
     assert "| V-01 | 8.22" in fr and "à désigner" in fr                        # action plan row
     assert "\n\n\n" not in fr                                                   # tables not broken by blank lines
-    doc = pymupdf.open(tmp_path / "rapport_preaudit_ANCS.fr.pdf")
+    doc = pymupdf.open(tmp_path / "rapport_audito_ANCS.fr.pdf")
     assert doc.page_count >= 2
     for page in doc:
         assert "Pré-audit" in page.get_text()                                   # watermark on every page

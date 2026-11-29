@@ -61,7 +61,7 @@ def main() -> int:
     ap.add_argument("--no-embed", action="store_true")
     args = ap.parse_args()
     if args.no_cache:
-        os.environ["PREAUDIT_NO_CACHE"] = "1"
+        os.environ["AUDITO_NO_CACHE"] = "1"
     config.PROFILES["smoke"] = {r: args.model for r in ("auditor", "defender", "judge")} | {"embed": "bge-m3"}
 
     s = Settings(target=Path("."), profile="smoke")

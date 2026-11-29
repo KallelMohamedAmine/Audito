@@ -1,7 +1,7 @@
 """ANCS-format pre-audit report (Modèle de Rapport v2.1 structure): Markdown FR/EN, HTML, PDF.
 
 Owner: Louay (TASKS.md §6.3 step 9, ARCHITECTURE §9.10).
-Files: rapport_preaudit_ANCS.fr.md · rapport_preaudit_ANCS.fr.html · rapport_preaudit_ANCS.fr.pdf · preaudit_report.en.md
+Files: rapport_audito_ANCS.fr.{md,html,pdf} (reference) · audito_report.en.{md,html,pdf}
 The PDF is HTML → PyMuPDF Story; if that fails, the HTML stays and the user can "Print to PDF".
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from typing import Any
 
 from preaudit.config import CRITICAL_LEVELS, MVP_CONTROLS, PRODUCT_NAME, WATERMARK_EN, WATERMARK_FR
 from preaudit.models import RunResult
-from preaudit.render.dashboard import env
+from preaudit.render.dashboard import REPORT_FILES, env
 from preaudit.verify.guardrails import domain_of
 
 MATURITY_LABELS = {  # Modèle 2.1, Annexe 6 (copied from kb/scales.json); used when the KB is absent
@@ -124,8 +124,9 @@ def render_md(result: RunResult, kb: Any = None, lang: str = "fr") -> str:
     return e.get_template(f"report_{lang}.md.j2").render(**build_context(result, kb))
 
 
-def render_html(result: RunResult, kb: Any = None) -> str:
-    return env().get_template("report.html.j2").render(**build_context(result, kb))
+def render_html(result: RunResult, kb: Any = None, lang: str = "fr") -> str:
+    template = "report.html.j2" if lang == "fr" else "report_en.html.j2"
+    return env().get_template(template).render(**build_context(result, kb))
 
 
 def html_to_pdf(html: str, pdf_path: Path, watermark: str = WATERMARK_FR) -> None:
@@ -151,15 +152,15 @@ def html_to_pdf(html: str, pdf_path: Path, watermark: str = WATERMARK_FR) -> Non
 
 
 def write_reports(result: RunResult, out_dir: Path, kb: Any = None, warnings: list[str] | None = None) -> list[str]:
+    """Markdown, HTML and PDF reports in French (reference) and English, same Modèle 2.1 structure."""
     out_dir = Path(out_dir)
     warnings: list[str] = []
-    (out_dir / "rapport_preaudit_ANCS.fr.md").write_text(render_md(result, kb, "fr"), encoding="utf-8")
-    (out_dir / "preaudit_report.en.md").write_text(render_md(result, kb, "en"), encoding="utf-8")
-    html = render_html(result, kb)
-    (out_dir / "rapport_preaudit_ANCS.fr.html").write_text(html, encoding="utf-8")
-    try:
-        html_to_pdf(html, out_dir / "rapport_preaudit_ANCS.fr.pdf")
-    except Exception as e:  # noqa: BLE001 — the HTML is the fallback ("Print to PDF")
-        warnings.append(f"PDF not written ({type(e).__name__}: {e}); open rapport_preaudit_ANCS.fr.html and print to PDF")
+    for lang, files in REPORT_FILES.items():
+        (out_dir / files["md"]).write_text(render_md(result, kb, lang), encoding="utf-8")
+        html = render_html(result, kb, lang)
+        (out_dir / files["html"]).write_text(html, encoding="utf-8")
+        try:
+            html_to_pdf(html, out_dir / files["pdf"], WATERMARK_FR if lang == "fr" else WATERMARK_EN)
+        except Exception as e:  # noqa: BLE001 — the HTML is the fallback ("Print to PDF")
+            warnings.append(f"PDF not written ({type(e).__name__}: {e}); open {files['html']} and print to PDF")
     return warnings
-

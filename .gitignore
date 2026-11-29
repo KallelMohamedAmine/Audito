@@ -7,6 +7,10 @@ venv/
 .pytest_cache/
 
 # preaudit outputs and caches
+audito-out/
+.audito-cache/
+audito.toml
+# legacy names (before the rename to Audito)
 preaudit-out/
 .preaudit-cache/
 preaudit.toml
@@ -28,3 +32,9 @@ preaudit.toml
 Thumbs.db
 .vscode/
 .idea/
+
+# dashboard UI (React + Astryx): dependencies and theme-editor previews stay local
+dashboard-ui/node_modules/
+dashboard-ui/themes/*/*.png
+dashboard-ui/themes/*/*.html
+dashboard-ui/themes/*/audito.pictures.json
