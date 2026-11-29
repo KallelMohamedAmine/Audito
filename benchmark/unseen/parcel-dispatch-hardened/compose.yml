@@ -1,0 +1,25 @@
+# Synthetic static audit snapshot. Image names use the reserved .invalid TLD.
+services:
+  dispatch:
+    image: logistics.invalid/dispatch:2026.1
+    ports:
+      - "127.0.0.1:8400:8000"
+    networks: [parcel-private]
+    user: "10000:65532"
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "/audit-fixture/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: local
+    deploy:
+      replicas: 0
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+networks:
+  parcel-private:
+    internal: true

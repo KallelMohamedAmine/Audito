@@ -1,0 +1,22 @@
+target: studio-billing
+hardened: false
+findings:
+  - control: "8.9"
+    node: "svc:api"
+    file: compose.yaml
+    line: 4
+    kind: vulnerable
+  - control: "8.14"
+    node: "svc:api"
+    file: compose.yaml
+    line: 3
+    kind: vulnerable
+  - control: "8.15"
+    node: "svc:api"
+    file: compose.yaml
+    line: 8
+    kind: vulnerable
+coverage_gaps:
+  - file: review-notes.md
+    line: 3
+    note: "For an archived invoice, the contract provides no tenant-to-record ownership assertion. Static configuration can verify the authentication posture. It cannot establish whether the owner of a resource is the caller."

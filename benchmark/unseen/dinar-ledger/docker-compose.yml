@@ -1,0 +1,21 @@
+# Synthetic static audit snapshot. Image names use the reserved .invalid TLD.
+services:
+  postgres_ledger:
+    image: ledger.invalid/postgres:2026.2
+    ports:
+      - target: 8000
+        published: "8401"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    networks: [vault-net]
+    logging:
+      driver: local
+    deploy:
+      replicas: 0
+    volumes:
+      - records:/var/lib/postgresql/data
+networks:
+  vault-net:
+    internal: true
+volumes:
+  records: {}
