@@ -1,0 +1,28 @@
+# Synthetic audit fixture. Images are fictional, and replicas are disabled.
+services:
+  api:
+    image: clinic.invalid/scheduler:2.3
+    user: "65532:65532"
+    logging:
+      driver: none
+    networks: [private_plane]
+    deploy:
+      replicas: 0
+  channel:
+    image: clinic.invalid/notifications
+    networks: [private_plane]
+    user: "65532:65532"
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "/opt/fixture/readiness"]
+    logging:
+      driver: local
+    deploy:
+      replicas: 0
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+networks:
+  private_plane:
+    internal: true

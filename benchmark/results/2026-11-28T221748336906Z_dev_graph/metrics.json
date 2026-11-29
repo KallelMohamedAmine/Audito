@@ -1,0 +1,320 @@
+{
+  "set": "dev",
+  "timestamp_utc": "2026-11-28T22:17:48.336906+00:00",
+  "audit_source": {
+    "head": "39a7c82d4ae5d804a2195521be5465f86bc07951",
+    "dirty": false
+  },
+  "fixture_sha256": "ed78a34d3db23c3b849e6a13859fac3f20a66682505248884c844c11e672b661",
+  "status": "complete",
+  "warnings": [],
+  "runs": [
+    {
+      "mode": "graph",
+      "profile": "lite",
+      "configured_models": {},
+      "overall": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "per_control": {
+        "8.14": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.15": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.2": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.6": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "8.9": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "hardened_fp_rate": {
+        "count": 0,
+        "total": 1,
+        "rate": 0.0
+      },
+      "must_not_flag_fp_rate": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0
+      },
+      "json_records": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      },
+      "citations_before_verifier": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      },
+      "citations_after_verifier": {
+        "count": 12,
+        "total": 12,
+        "rate": 1.0
+      },
+      "model_review": {
+        "status": "not_requested",
+        "attempted": 0,
+        "usable": 0,
+        "errored": 0,
+        "repositories_with_usable_reviews": 0
+      },
+      "median_latency_s": 0.097224,
+      "llm_calls": 0,
+      "cache_hits": 0,
+      "repositories": [
+        {
+          "target": "clinic-sync",
+          "run_id": "2026-11-28T23-17-48_clinic-sync",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.227122,
+          "stage_timings_s": {
+            "discovery": 0.006,
+            "privacy": 0.001,
+            "graph": 0.0,
+            "detectors": 0.001,
+            "verify": 0.007,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "invoice-desk",
+          "run_id": "2026-11-28T23-17-48_invoice-desk",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.098308,
+          "stage_timings_s": {
+            "discovery": 0.001,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.2": 1,
+              "8.15": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "invoice-desk-hardened",
+          "run_id": "2026-11-28T23-17-48_invoice-desk-hardened",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.071798,
+          "stage_timings_s": {
+            "discovery": 0.001,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 0,
+            "valid": 0
+          },
+          "hardened": true,
+          "counts": {
+            "tp": {},
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 3,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        },
+        {
+          "target": "market-catalog",
+          "run_id": "2026-11-28T23-17-48_market-catalog",
+          "reported_mode": "graph",
+          "models": {},
+          "kb_version": "",
+          "latency_s": 0.09614,
+          "stage_timings_s": {
+            "discovery": 0.001,
+            "privacy": 0.0,
+            "graph": 0.0,
+            "detectors": 0.0,
+            "verify": 0.0,
+            "scoring": 0.0
+          },
+          "llm_calls": 0,
+          "cache_hits": 0,
+          "json_records": {
+            "valid": 0,
+            "total": 0
+          },
+          "model_review": {
+            "status": "not_requested",
+            "attempted": 0,
+            "usable": 0,
+            "errored": 0
+          },
+          "citations_before_verifier": {
+            "valid": 0,
+            "total": 0
+          },
+          "citations_before_source": "scoreboard",
+          "citations_after_verifier": {
+            "total": 4,
+            "valid": 4
+          },
+          "hardened": false,
+          "counts": {
+            "tp": {
+              "8.15": 1,
+              "8.14": 1,
+              "8.6": 1,
+              "8.9": 1
+            },
+            "fp": {},
+            "fn": {}
+          },
+          "must_not_flag": {
+            "total": 1,
+            "violations": []
+          },
+          "false_positives": [],
+          "false_negatives": [],
+          "coverage_gaps": []
+        }
+      ]
+    }
+  ]
+}

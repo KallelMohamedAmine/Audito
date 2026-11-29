@@ -1,0 +1,28 @@
+target: clinic-sync
+hardened: false
+findings:
+  - control: "8.6"
+    node: "svc:api"
+    file: docker-compose.yml
+    line: 3
+    kind: vulnerable
+  - control: "8.14"
+    node: "svc:api"
+    file: docker-compose.yml
+    line: 3
+    kind: vulnerable
+  - control: "8.15"
+    node: "svc:api"
+    file: docker-compose.yml
+    line: 7
+    kind: vulnerable
+  - control: "8.9"
+    node: "svc:channel"
+    file: docker-compose.yml
+    line: 12
+    kind: vulnerable
+  - control: "8.22"
+    node: "svc:channel"
+    file: docker-compose.yml
+    line: 11
+    kind: must_not_flag

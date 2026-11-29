@@ -1,1 +1,72 @@
-{# TODO (Louay): compare.html.j2 — see TASKS.md §6.3 #}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ product }} · compare {{ res.run_a }} → {{ res.run_b }}</title>
+<style>
+:root { --bg: #f6f7f9; --panel: #fff; --ink: #1d2433; --muted: #667085; --line: #e4e7ec;
+        --red: #d92d20; --red-bg: #fef3f2; --amber: #dc6803; --amber-bg: #fffaeb; --green: #079455; --green-bg: #ecfdf3; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c111d; --panel: #161b26; --ink: #e8eaee; --muted: #94969c; --line: #2a3140;
+          --red-bg: #3b1513; --amber-bg: #3a2408; --green-bg: #0a2e1f; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 18px; margin: 0; } .meta { color: var(--muted); font-size: 13px; }
+.watermark { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--amber); background: var(--amber-bg); padding: 3px 10px; border-radius: 999px; }
+main { padding: 16px 20px; display: grid; gap: 16px; max-width: 1200px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.kpi { border-radius: 8px; padding: 10px 12px; background: var(--bg); } .kpi b { display: block; font-size: 26px; }
+.up { color: var(--green); } .down { color: var(--red); }
+.closed { background: var(--green-bg); color: var(--green); } .new { background: var(--red-bg); color: var(--red); } .persist { background: var(--amber-bg); color: var(--amber); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--muted); font-size: 12px; padding: 8px; border-bottom: 1px solid var(--line); }
+td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.empty { color: var(--muted); font-style: italic; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ product }} · avant / après</h1>
+  <span class="meta">{{ res.run_a }} → <b>{{ res.run_b }}</b></span>
+  <span class="watermark">{{ watermark }}</span>
+</header>
+<main>
+  <section class="card">
+    <h2>Préparation ANCS</h2>
+    <div class="kpis">
+      <div class="kpi">Avant<b>{{ "%.0f" % res.readiness_a }} %</b></div>
+      <div class="kpi">Après<b>{{ "%.0f" % res.readiness_b }} %</b></div>
+      <div class="kpi">Évolution<b class="{{ 'up' if delta >= 0 else 'down' }}">{{ "%+.0f" % delta }} pts</b></div>
+      <div class="kpi closed">Constats clos<b>{{ res.closed | length }}</b></div>
+      <div class="kpi persist">Persistants<b>{{ res.persisting | length }}</b></div>
+      <div class="kpi new">Nouveaux<b>{{ res.new | length }}</b></div>
+    </div>
+  </section>
+  {% for title, rows, cls in [("Constats clos", res.closed, "closed"), ("Nouveaux constats", res.new, "new")] %}
+  <section class="card">
+    <h2>{{ title }}</h2>
+    {% if rows %}
+    <table><tr><th>Risque</th><th>Criticité</th><th>Contrôle</th><th>Constat</th><th>Composant</th></tr>
+    {% for f in rows %}<tr><td><b>{{ "%.0f" % f.risk_score }}</b></td><td><span class="chip {{ cls }}">{{ f.criticality }}</span></td><td>{{ f.ancs_control }} {{ f.ancs_control_title }}</td><td>{{ f.title }}</td><td><code>{{ f.node_id }}</code></td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="empty">Aucun.</p>{% endif %}
+  </section>
+  {% endfor %}
+  <section class="card">
+    <h2>Constats persistants</h2>
+    {% if res.persisting %}
+    <table><tr><th>Constat</th><th>Contrôle</th><th>Composant</th><th>Risque avant</th><th>Risque après</th><th>Δ</th></tr>
+    {% for fa, fb in res.persisting %}{% set d = fb.risk_score - fa.risk_score %}<tr><td>{{ fb.title }}</td><td>{{ fb.ancs_control }}</td><td><code>{{ fb.node_id }}</code></td><td>{{ "%.0f" % fa.risk_score }} ({{ fa.criticality }})</td><td>{{ "%.0f" % fb.risk_score }} ({{ fb.criticality }})</td><td class="{{ 'up' if d <= 0 else 'down' }}">{{ "%+.0f" % d }}</td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="empty">Aucun.</p>{% endif %}
+  </section>
+  <p class="empty">Les constats sont appariés par empreinte (détecteur + composant + clé), indépendamment des numéros de ligne. Un constat est « ouvert » s'il est vérifié, non écarté et de criticité supérieure à Faible.</p>
+</main>
+</body>
+</html>

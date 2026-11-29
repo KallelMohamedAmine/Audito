@@ -1,0 +1,57 @@
+# Fixture stack for Swizzy's core tests. Fake values only; never run it.
+services:
+  nginx:
+    image: nginx:1.25
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+
+  api:
+    build: ./api
+    environment:
+      - DB_HOST=db
+      - FLASK_DEBUG=1
+      - DATABASE_URL=postgres://souk:souk123@db:5432/souk
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+
+  redis:
+    image: redis:latest
+
+
+  db:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: souk123
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  worker:
+    build:
+      context: ./worker
+    ports:
+      - "127.0.0.1:9000:9000"
+    networks:
+      - backend_internal
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "true"]
+
+networks:
+  backend_internal:
+    internal: true
+
+volumes:
+  db_data:
