@@ -1,10 +1,10 @@
-# ARCHITECTURE.md: Audit Blanc (`preaudit`)
+# ARCHITECTURE.md: Audito (`audito`)
 
 > **What this file is.** It is the technical blueprint we build from. It turns [FINAL_IDEA.md](FINAL_IDEA.md) (the *what*) into the *how*: requirements, components, data shapes, interfaces, file tree, infrastructure, and who builds what.
 >
 > **Order of authority.** [AGENTS.md](AGENTS.md) (competition rules) > [FINAL_IDEA.md](FINAL_IDEA.md) (product) > this file (implementation). If this file contradicts either of them, they win; fix this file.
 >
-> **Product name.** The product name is still open (Audit Blanc / Mizan). The Python package and CLI are called `preaudit`. The display name lives in **one constant** (`preaudit/config.py → PRODUCT_NAME`), so renaming later is a one-line change.
+> **Product name: Audito** (decided 29/11). The command is `audito` and the display name lives in **one constant** (`preaudit/config.py → PRODUCT_NAME`). The internal Python package folder is still `preaudit/` (imports unchanged); `python -m audito` and the legacy `preaudit` command both work.
 
 ---
 
@@ -36,7 +36,7 @@
 | Term | Meaning here |
 |---|---|
 | **Target** | The repository being audited. We only **read** it; we never run it or change it. |
-| **Run** | One execution of `preaudit run`. It produces a folder `preaudit-out/<run-id>/`. |
+| **Run** | One execution of `audito run`. It produces a folder `audito-out/<run-id>/`. |
 | **Fact** | Something a parser read from a file, with its location (`file:line`). Example: "service `db` publishes port 5432". |
 | **Audit graph** | A NetworkX directed graph of the target. Nodes are services, networks, data stores, secrets and so on; edges say who can reach whom. |
 | **Detector** | A deterministic rule (plain Python, no AI) that turns facts and the graph into **candidate findings**. |
@@ -57,7 +57,7 @@
 
 | ID | Requirement | Priority | Source |
 |---|---|---|---|
-| FR-01 | `preaudit run <path>` audits a local repository without uploading it | MVP | FINAL_IDEA §4.1 |
+| FR-01 | `audito run <path>` audits a local repository without uploading it | MVP | FINAL_IDEA §4.1 |
 | FR-02 | Ask for an ownership attestation (or `--i-own-this`) and record it with the git remote and commit hash | MVP | AGENTS §4 "no real victims" |
 | FR-03 | Discover and parse `docker-compose*.yml`, `Dockerfile*`, `.env*`, `requirements.txt`, `package.json`, `nginx*.conf`, Python and JS source files | MVP | §8 MVP-3 |
 | FR-04 | Detect secrets and redact their **values** before anything reaches a model; the secret's location becomes a finding (8.12) | MVP | §4.2 ② |
@@ -68,9 +68,9 @@
 | FR-09 | Verify every model output (citations, control IDs, factor bounds); reject or clamp anything that fails | MVP | §5, §6.1 |
 | FR-10 | Compute Risk = min(100, S × W × (1−M) × C), the criticality, the verdict, maturity 0–5 and the readiness gauge | MVP | §6 |
 | FR-11 | Write `findings.json`, `graph.json`, `dashboard.html`, the ANCS-format report (MD + PDF, FR + EN) and the council transcripts | MVP | §4.1 |
-| FR-12 | `preaudit view` opens the dashboard of the last run | MVP | §7.1 |
-| FR-13 | `preaudit compare A B` lists closed / new / persisting findings and the readiness delta | MVP | §7.1 |
-| FR-14 | `preaudit doctor` detects GPU, VRAM, RAM and Ollama status and recommends a profile | MVP | §5.1 |
+| FR-12 | `audito view` opens the dashboard of the last run | MVP | §7.1 |
+| FR-13 | `audito compare A B` lists closed / new / persisting findings and the readiness delta | MVP | §7.1 |
+| FR-14 | `audito doctor` detects GPU, VRAM, RAM and Ollama status and recommends a profile | MVP | §5.1 |
 | FR-15 | The benchmark harness runs labelled targets and outputs metrics plus an ablation table | MVP | §12 |
 | FR-16 | `--policy file.pdf|md` adds policy chunks to retrieval and to the Defender's evidence | Nice | §8 |
 | FR-17 | `--code-graph` imports Graphify AST edges | Nice | §4.3 |
@@ -82,7 +82,7 @@
 | ID | Requirement | Measured by |
 |---|---|---|
 | NFR-01 **Privacy** | No file content leaves the machine in local profiles. The only outbound call is OSV.dev, which receives package name + version only. Secret values never enter a prompt | Code review + a unit test that greps prompts for redacted test secrets |
-| NFR-02 **Read-only** | The tool never writes inside the target path. All output goes to `preaudit-out/` **outside** the target unless the user overrides it | Test: a hash of the target tree is identical before and after the run |
+| NFR-02 **Read-only** | The tool never writes inside the target path. All output goes to `audito-out/` **outside** the target unless the user overrides it | Test: a hash of the target tree is identical before and after the run |
 | NFR-03 **Determinism** | Same target + same model + same KB → same findings. temperature = 0 and a fixed seed; the LLM response cache is keyed by prompt hash | Run twice, diff `findings.json` |
 | NFR-04 **Offline** | Works with no internet (OSV skipped with a warning, or served from cache) | Demo-day check with Wi-Fi off |
 | NFR-05 **Latency** | Measured, not promised. Budget target: demo repo audit ≤ 5 min on the demo laptop (to be validated in hour 1, §4.3). Re-runs of unchanged findings are instant thanks to the cache | Benchmark `latency_s` column |
@@ -115,7 +115,7 @@
 
 ## 3. Big picture
 
-`preaudit` is **one Python program** that a developer runs inside their repository. It talks to **one local service**, Ollama (which serves the open-weight models on `localhost:11434`), and optionally to **one public API**, OSV.dev, for dependency vulnerabilities.
+`audito` is **one Python program** that a developer runs inside their repository. It talks to **one local service**, Ollama (which serves the open-weight models on `localhost:11434`), and optionally to **one public API**, OSV.dev, for dependency vulnerabilities.
 
 The pipeline is a straight line of ten stages:
 - **Seven stages are plain deterministic code:** discover, redact, graph, reachability, detectors, verifier, scoring and outputs.
@@ -127,7 +127,7 @@ Every model answer is checked by code before it counts. The results land in a ru
 
 ```mermaid
 flowchart LR
-    U([Developer]) -->|preaudit run .| CLI
+    U([Developer]) -->|audito run .| CLI
 
     subgraph LAPTOP["Developer laptop (everything runs here)"]
         CLI["preaudit CLI<br/>(Python process)"]
@@ -144,12 +144,12 @@ flowchart LR
         end
         CLI --> PIPE
         KB[(kb/<br/>controls.json<br/>embeddings.npy)] --> RAG
-        CACHE[(.preaudit-cache/<br/>LLM + OSV cache)] <--> CO
+        CACHE[(.audito-cache/<br/>LLM + OSV cache)] <--> CO
         OLL["Ollama server<br/>localhost:11434<br/>qwen3.5 · bge-m3"]
         CO <-->|HTTP JSON| OLL
         RAG <-->|embed| OLL
         TGT[/"Target repo<br/>(read-only)"/] --> D
-        OUT --> RUN[/"preaudit-out/run-id/<br/>dashboard.html · findings.json<br/>rapport.fr.md/.pdf · graph.json"/]
+        OUT --> RUN[/"audito-out/run-id/<br/>dashboard.html · findings.json<br/>rapport.fr.md/.pdf · graph.json"/]
         RUN --> BR([Browser<br/>opens dashboard.html])
     end
 
@@ -184,12 +184,12 @@ flowchart LR
 
 | Thing | Where | Process | Network |
 |---|---|---|---|
-| `preaudit` CLI + pipeline | Developer laptop | One Python 3.11+ process | Calls `localhost:11434` (Ollama), optionally `api.osv.dev` (HTTPS) |
+| `audito` CLI + pipeline | Developer laptop | One Python 3.11+ process | Calls `localhost:11434` (Ollama), optionally `api.osv.dev` (HTTPS) |
 | Ollama server | Same laptop | Background service (Windows: starts with the Ollama app) | Listens on `127.0.0.1:11434` only |
 | Models (qwen3.5, bge-m3) | Ollama's model store on disk; loaded into GPU VRAM / RAM on use | Inside Ollama | None after `ollama pull` |
 | KB (`kb/`) | Inside our repo (built once, committed) | Read by the CLI | None |
-| Caches | `~/.preaudit-cache/` (LLM responses, OSV responses, embeddings of policy chunks) | Read/written by the CLI | None |
-| Dashboard | `preaudit-out/<run-id>/dashboard.html`, opened by the default browser via `file://` | Browser | **None**: all JS/CSS is inlined; no CDN |
+| Caches | `~/.audito-cache/` (LLM responses, OSV responses, embeddings of policy chunks) | Read/written by the CLI | None |
+| Dashboard | `audito-out/<run-id>/dashboard.html`, opened by the default browser via `file://` | Browser | **None**: all JS/CSS is inlined; no CDN |
 | Target repo | Anywhere on disk | **Read only** | Never executed |
 
 **There is no server, database, container or cloud account in the MVP.** That is deliberate: there is less to break during a 24-hour build, a stronger privacy story, and the demo works offline.
@@ -283,7 +283,7 @@ Each row is one Python sub-package. "Exposes" is the public function other compo
 | # | Component | Responsibility | Technology | Stores | Exposes |
 |---|---|---|---|---|---|
 | C1 | `cli` | Parse commands, attestation prompt, call pipeline, open browser | Typer, Rich | — | `app` (Typer) |
-| C2 | `config` | Load `preaudit.toml` + flags into a `Settings` object; profiles; `PRODUCT_NAME` | Pydantic | — | `load_settings()` |
+| C2 | `config` | Load `audito.toml` + flags into a `Settings` object; profiles; `PRODUCT_NAME` | Pydantic | — | `load_settings()` |
 | C3 | `pipeline` | Run stages ①–⑩ in order, time each, report progress, handle stage failures | Python | Run manifest | `run_audit(settings) -> RunResult` |
 | C4 | `discovery` | Walk the target safely, classify files, call the right parser | os/pathlib, PyYAML, `ast`, regex | — | `discover(root) -> list[Fact]` |
 | C5 | `privacy` | Detect secrets; produce redacted text views; emit secret facts | Regex + entropy | — | `redact(facts, files) -> RedactionResult` |
@@ -575,7 +575,7 @@ def run_audit(settings: Settings) -> RunResult:
 
 ### 9.4 Dependency intel (part of stage ⑤)
 - One `POST https://api.osv.dev/v1/querybatch` with every pinned `{ecosystem, name, version}`.
-- Results are cached in `~/.preaudit-cache/osv/<sha>.json` for 24 h.
+- Results are cached in `~/.audito-cache/osv/<sha>.json` for 24 h.
 - `--offline` means cache only; on a miss, a warning is printed and D-DEP-01 is skipped, which is reported in the manifest.
 
 ### 9.5 Detector catalogue (stage ⑤)
@@ -723,14 +723,14 @@ def verify(rec, ctx):
 ### 9.10 Outputs (stage ⑩)
 
 ```text
-preaudit-out/2026-11-28T14-05-11_souk-express/
+audito-out/2026-11-28T14-05-11_souk-express/
 ├── manifest.json                 # RunManifest
 ├── findings.json                 # list[Finding] + ScoreBoard
 ├── graph.json                    # node-link JSON with colours
 ├── dashboard.html                # self-contained (data + Cytoscape.js + CSS inlined)
-├── rapport_preaudit_ANCS.fr.md   # Modèle 2.1 structure, French
-├── rapport_preaudit_ANCS.fr.pdf
-├── preaudit_report.en.md         # English toggle
+├── rapport_audito_ANCS.fr.md   # Modèle 2.1 structure, French
+├── rapport_audito_ANCS.fr.pdf
+├── audito_report.en.md         # English toggle
 └── council_transcripts/C-0007.json …
 ```
 
@@ -783,7 +783,7 @@ The PDF is made by converting MD → HTML (Jinja2 HTML template) → PDF with Py
 Each MVP feature traced from the user's action to the result. The numbers match the sequence diagram in §11.
 
 ### T1: Run an audit (MVP 1–10)
-1. The user runs `preaudit run ./souk-express`. `cli` loads `Settings` (config + profile from `doctor` cache).
+1. The user runs `audito run ./souk-express`. `cli` loads `Settings` (config + profile from `doctor` cache).
 2. `cli` asks for the attestation; the answer and the git info go into the `RunManifest`.
 3. `pipeline` → `discovery.discover()` walks the repo: 63 facts from compose, nginx, Dockerfile, requirements and app.py.
 4. `privacy.redact()` replaces 2 secret values, emits 2 SECRET facts and keeps redacted views only.
@@ -811,15 +811,15 @@ Each MVP feature traced from the user's action to the result. The numbers match 
 
 ### T3: Before / after (scene 2:05–2:35)
 1. The developer copies the proposed diff from the drawer and applies it **by hand** in their editor.
-2. `preaudit run ./souk-express` runs again. Unchanged candidates hit the LLM cache, so it is fast; changed facts produce new candidates or none.
-3. `preaudit compare <A> <B>` shows `closed: D-NET-01 on svc:db…`, `readiness 29% → 79%` (real numbers from the run), and opens `compare.html`.
+2. `audito run ./souk-express` runs again. Unchanged candidates hit the LLM cache, so it is fast; changed facts produce new candidates or none.
+3. `audito compare <A> <B>` shows `closed: D-NET-01 on svc:db…`, `readiness 29% → 79%` (real numbers from the run), and opens `compare.html`.
 
 ### T4: Report export
 1. Already produced by T1 step 11.
 2. In the video, we open the FR PDF to show the vulnerability sheet and action plan.
 
 ### T5: Doctor
-1. `preaudit doctor` runs `nvidia-smi --query-gpu=name,memory.total`, reads RAM, and calls `GET 127.0.0.1:11434/api/tags` to list pulled models.
+1. `audito doctor` runs `nvidia-smi --query-gpu=name,memory.total`, reads RAM, and calls `GET 127.0.0.1:11434/api/tags` to list pulled models.
 2. Rules:
    - VRAM ≥ 16 GB → `council+`;
    - VRAM ≥ 8 GB or (RAM ≥ 16 GB and the model is pulled) → `standard`;
@@ -847,7 +847,7 @@ sequenceDiagram
     participant V as Verifier + Scoring
     participant B as Browser (dashboard.html)
 
-    Dev->>CLI: preaudit run ./souk-express
+    Dev->>CLI: audito run ./souk-express
     CLI->>Dev: Attestation prompt
     Dev->>CLI: y
     CLI->>P: discover → redact → build graph → attack paths
@@ -874,7 +874,7 @@ sequenceDiagram
     CLI->>B: open dashboard.html
     Dev->>B: click svc:db → debate, S/W/M/C, proposed diff
     Dev->>Dev: applies fix by hand, re-runs
-    Dev->>CLI: preaudit compare A B
+    Dev->>CLI: audito compare A B
     CLI->>B: open compare.html (closed findings, readiness delta)
 ```
 
@@ -889,15 +889,15 @@ TuniHack12.0/                         # our GitHub repo
 ├── ARCHITECTURE.md                   # this file
 ├── README.md                         # purpose, install, run, disclosure list (AGENTS §6.1)
 ├── LICENSE
-├── pyproject.toml                    # package metadata + `preaudit` console script
+├── pyproject.toml                    # package metadata + `audito` console script
 ├── requirements.txt                  # minimum versions
 ├── requirements.lock                 # exact pinned versions (pip freeze) for reproducibility
-├── preaudit.example.toml             # documented config; copy to preaudit.toml
-├── .gitignore                        # preaudit-out/, .preaudit-cache/, *.pdf sources, .env
+├── audito.example.toml             # documented config; copy to audito.toml
+├── .gitignore                        # audito-out/, .audito-cache/, *.pdf sources, .env
 │
 ├── preaudit/                         # THE PACKAGE
 │   ├── __init__.py
-│   ├── __main__.py                   # `python -m preaudit`
+│   ├── __main__.py                   # `python -m audito`
 │   ├── cli.py                        # C1 Typer app: run, view, compare, doctor
 │   ├── config.py                     # C2 Settings, profiles, PRODUCT_NAME, W_TABLE, thresholds
 │   ├── models.py                     # SHARED CONTRACT (§7) — frozen in hour 1
@@ -1068,7 +1068,7 @@ py -3.11 -m venv .venv
 pip install -e .
 ollama pull qwen3.5:9b
 ollama pull bge-m3
-preaudit doctor
+audito doctor
 ```
 
 The KB is already committed. Rebuilding it is optional:
@@ -1077,11 +1077,11 @@ The KB is already committed. Rebuilding it is optional:
 python scripts/build_kb.py --pdf "<path>\Referentiel_Audit 3.1.pdf" --pdf "<path>\Modele rapport 2.1.pdf"
 ```
 
-### 14.2 Configuration (`preaudit.toml`, optional; flags override it)
+### 14.2 Configuration (`audito.toml`, optional; flags override it)
 
 ```toml
 [run]
-out_dir = "preaudit-out"          # created OUTSIDE the target unless absolute path given
+out_dir = "audito-out"          # created OUTSIDE the target unless absolute path given
 offline = false
 max_council_findings = 15
 council_min_severity = 30
@@ -1106,10 +1106,10 @@ languages = ["fr", "en"]
 ### 14.3 Commands
 
 ```powershell
-preaudit run .\targets\souk-express
-preaudit view
-preaudit run .\targets\souk-express --profile lite --offline
-preaudit compare <runA> <runB>
+audito run .\targets\souk-express
+audito view
+audito run .\targets\souk-express --profile lite --offline
+audito compare <runA> <runB>
 python -m benchmark.run_eval --set unseen --mode council
 pytest
 ```
@@ -1119,7 +1119,7 @@ pytest
 1. Models pulled and **warmed**: run one audit first so the model is loaded (`keep_alive`).
 2. The OSV cache is filled, so the demo works with Wi-Fi off.
 3. `scripts/demo_reset.ps1` restores the vulnerable `souk-express`.
-4. A **pre-recorded run folder** is kept as the fallback. If the live run is slow, `preaudit view --run <cached-id>` shows a real earlier run, and we **say so** (no staged results).
+4. A **pre-recorded run folder** is kept as the fallback. If the live run is slow, `audito view --run <cached-id>` shows a real earlier run, and we **say so** (no staged results).
 5. Screen resolution and font size are set for readability; the dashboard is tested in the browser beforehand.
 
 ---
@@ -1182,7 +1182,7 @@ pytest
 | Milestone | Target time | Demoable result |
 |---|---|---|
 | **M0 Contracts** | 28/11 ~12:30 | `models.py`, `config.py` committed; repo skeleton; models pulled; tokens/s measured |
-| **M1 Deterministic spine** | ~16:00 | `preaudit run souk-express --no-llm` gives facts → graph → candidates → findings.json → dashboard (templated explanations) |
+| **M1 Deterministic spine** | ~16:00 | `audito run souk-express --no-llm` gives facts → graph → candidates → findings.json → dashboard (templated explanations) |
 | **M2 Council in the loop** | ~21:00 | Real Auditor/Defender/Judge on the demo repo; verifier + scoring; drawer shows the debate; worker FP dismissed |
 | **M3 Report + compare + benchmark** | 29/11 ~02:00 | FR/EN report + PDF; `compare`; `run_eval` on dev, then **one run on unseen** |
 | **M4 Freeze** | ~05:00 | Features frozen; evidence tables final; README tested from a clean clone; then video and report (AGENTS §9 schedule) |
@@ -1205,7 +1205,7 @@ pytest
 | Monitoring | Run manifests | Usage metrics without code content; model quality regression suite = the benchmark run in CI |
 | KB | Manual build + review | Versioned KB; diff alerts when ANCS publishes a new Référentiel |
 | Licensing | PyMuPDF AGPL acceptable for an open repo | Commercial licence or a swap to a permissive PDF stack for closed-source tiers |
-| Security | Single user, local | Signed releases, SBOM, dependency scanning of our own tool (we audit ourselves with `preaudit`) |
+| Security | Single user, local | Signed releases, SBOM, dependency scanning of our own tool (we audit ourselves with `audito`) |
 
 ---
 

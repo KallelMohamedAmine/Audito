@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 
+from preaudit.config import env_flag
 from preaudit.council import roles
 from preaudit.llm.client import LLMStats, LLMUnavailable, complete
 from preaudit.models import (AuditContext, AuditorOutput, CandidateFinding, CouncilRecord, DefenderOutput,
@@ -19,7 +20,7 @@ from preaudit.models import (AuditContext, AuditorOutput, CandidateFinding, Coun
 
 ALLOWED_TOOLS = {"find_paths", "neighbors", "search_config", "search_policy"}
 MAX_QUERIES = 4
-FAST_DEFENDER_ENV = "PREAUDIT_FAST_DEFENDER"  # =1: skip the LLM plan call, baseline queries only (3 calls)
+FAST_DEFENDER_ENV = "FAST_DEFENDER"  # AUDITO_FAST_DEFENDER=1 (legacy PREAUDIT_): skip the LLM plan call (3 calls)
 
 # Deterministic searches always run for the Defender (cheap, and small models forget them).
 # Keyed by detector family (the part after "D-" and before the number).
@@ -174,7 +175,7 @@ def judge_candidate(cand: CandidateFinding, ctx: AuditContext, mode: str = "coun
             rec.contexts = {"auditor": a_ctx, "defender": d_ctx, "judge": j_ctx}
             rec.auditor = complete("auditor", roles.auditor(cand, a_ctx, paths), AuditorOutput, s, 350, stats)
             planned: list[dict] = []
-            if os.environ.get(FAST_DEFENDER_ENV, "") not in ("1", "true", "yes"):
+            if not env_flag(FAST_DEFENDER_ENV):
                 plan = complete("defender", roles.defender_plan(cand, rec.auditor, d_ctx), DefenderQueries, s, 200, stats)
                 planned = _clean_queries(plan, has_policy=bool(d_ctx.policy_chunks))
             queries = _dedupe(baseline_queries(cand) + planned)

@@ -22,8 +22,9 @@ class FakeClient:
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    monkeypatch.setenv("PREAUDIT_CACHE_DIR", str(tmp_path))
-    monkeypatch.delenv("PREAUDIT_FAKE_LLM", raising=False)
+    monkeypatch.setenv("AUDITO_CACHE_DIR", str(tmp_path))
+    for k in ("AUDITO_FAKE_LLM", "PREAUDIT_FAKE_LLM", "AUDITO_NO_CACHE", "PREAUDIT_NO_CACHE"):
+        monkeypatch.delenv(k, raising=False)
     return Settings(target=tmp_path)
 
 
@@ -69,6 +70,6 @@ def test_fake_llm_context_and_env(settings, monkeypatch):
     msg = [{"role": "user", "content": '<candidate>{"candidate_controls":["8.22"],"evidence":[]}</candidate>'}]
     with use_fake_llm():
         assert complete("auditor", msg, AuditorOutput, settings).ancs_control == "8.22"
-    monkeypatch.setenv("PREAUDIT_FAKE_LLM", "1")
+    monkeypatch.setenv("AUDITO_FAKE_LLM", "1")
     assert llm._fake_active() is not None
     assert isinstance(llm._fake_active(), FakeLLM)

@@ -1,12 +1,12 @@
-# Audit Blanc
+# Audito
 
 *An audit blanc before the ANCS audit, like the bac blanc before the bac.*
 
-Audit Blanc (`preaudit`) helps Tunisian development teams prepare for a cybersecurity audit. It reads a local repository, maps findings to the ANCS Référentiel d’Audit v3.1, and proposes changes with source citations. A local AI council reviews the evidence and looks for compensating controls before a deterministic verifier checks the verdict.
+Audito (`audito`) helps Tunisian development teams prepare for a cybersecurity audit. It reads a local repository, maps findings to the ANCS Référentiel d’Audit v3.1, and proposes changes with source citations. A local AI council reviews the evidence and looks for compensating controls before a deterministic verifier checks the verdict.
 
 ## Audit scope
 
-Use it on a repository you own or have authorization to audit. It reads supported source, configuration, infrastructure, and dependency files as static evidence. The tool leaves your files intact. Audit Blanc is a readiness aid. An authorized auditor performs the official assessment.
+Use it on a repository you own or have authorization to audit. It reads supported source, configuration, infrastructure, and dependency files as static evidence. The tool leaves your files intact. Audito is a readiness aid. An authorized auditor performs the official assessment.
 
 ## Install
 
@@ -22,7 +22,7 @@ py -3.11 -m venv .venv
 python -m pip install -e .
 ollama pull qwen3.5:4b
 ollama pull bge-m3
-preaudit doctor
+audito doctor
 ```
 
 ### Linux or macOS
@@ -35,7 +35,7 @@ source .venv/bin/activate
 python -m pip install -e .
 ollama pull qwen3.5:4b
 ollama pull bge-m3
-preaudit doctor
+audito doctor
 ```
 
 For the `standard` profile, also run `ollama pull qwen3.5:9b`. For deterministic audits, install the Python package and use `--no-llm`. To run the tests, install with `python -m pip install -e '.[dev]'` and run `python -m pytest -q`.
@@ -45,24 +45,24 @@ For the `standard` profile, also run `ollama pull qwen3.5:9b`. For deterministic
 Souk Express is a fictional Tunisian online shop. The baseline and hardened twin are file-only samples for static inspection.
 
 ```bash
-preaudit run targets/souk-express --no-llm --offline --i-own-this
-preaudit run targets/souk-express-hardened --no-llm --offline --i-own-this
+audito run targets/souk-express --no-llm --offline --i-own-this
+audito run targets/souk-express-hardened --no-llm --offline --i-own-this
 ```
 
 With the `lite` models installed, run the baseline with up to six model reviews.
 
 ```bash
-preaudit run targets/souk-express --profile lite --max-council 6 --offline --i-own-this
-preaudit view
+audito run targets/souk-express --profile lite --max-council 6 --offline --i-own-this
+audito view
 ```
 
-The CLI prints each run ID. Pass two actual run IDs to `preaudit compare RUN_A RUN_B` to compare the baseline and the re-audit. `--offline` uses cached dependency advisories when present and can still use a running local Ollama instance.
+The CLI prints each run ID. Pass two actual run IDs to `audito compare RUN_A RUN_B` to compare the baseline and the re-audit. `--offline` uses cached dependency advisories when present and can still use a running local Ollama instance.
 
 The recorded demo follows the frozen prototype through an audit, a configuration fix, and the held-out results. [Demo video (2:52)](docs/video/audit-blanc-demo.mp4)
 
 ## Outputs
 
-Runs go to `preaudit-out/<run-id>/` by default. The output includes a run manifest, machine-readable findings, and a serialized graph. The integrated renderers add a self-contained HTML dashboard, ANCS-format report exports in French and English, and transcripts for findings the council reviewed. Add `preaudit-out/` to the audited repository's `.gitignore` if you run from inside it. During development, renderer and council availability depend on the branch you check out.
+Runs go to `audito-out/<run-id>/` by default. The output includes a run manifest, machine-readable findings, and a serialized graph. The integrated renderers add a self-contained HTML dashboard, ANCS-format report exports in French and English, and transcripts for findings the council reviewed. Add `audito-out/` to the audited repository's `.gitignore` if you run from inside it. During development, renderer and council availability depend on the branch you check out.
 
 ## Evaluation
 
@@ -105,4 +105,4 @@ The MVP targets 14 of 93 controls. Static inspection cannot establish facts abou
 
 ## Licence
 
-Audit Blanc is available under the MIT Licence. Third-party components and dependencies retain their own licence terms. [Licence](LICENSE)
+Audito is available under the MIT Licence. Third-party components and dependencies retain their own licence terms. [Licence](LICENSE)

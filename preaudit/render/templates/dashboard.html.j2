@@ -406,7 +406,7 @@ function tabBody(f, tab) {
     <p>${esc(r.summary)}</p>
     <p><span class="chip v-DOWNGRADED">${esc(r.priority || "")}</span> <span class="tag">${LANG === "fr" ? "Charge" : "Effort"} ${r.effort_hj ?? "?"} H/J</span></p>
     ${r.proposed_patch ? `<div class="toolbar"><h4 style="margin:0">Diff</h4><button class="copy" id="copy">${LANG === "fr" ? "Copier" : "Copy"}</button></div><pre id="patch">${diffHtml(r.proposed_patch)}</pre>` : ""}
-    <p class="empty">${LANG === "fr" ? "Correctif proposé uniquement : l'outil ne modifie jamais votre code. Appliquez-le, puis relancez preaudit et comparez." : "Proposed only: the tool never modifies your code. Apply it, re-run preaudit, then compare."}</p>`;
+    <p class="empty">${LANG === "fr" ? "Correctif proposé uniquement : l'outil ne modifie jamais votre code. Appliquez-le, puis relancez audito et comparez." : "Proposed only: the tool never modifies your code. Apply it, re-run audito, then compare."}</p>`;
   }
   return "";
 }
@@ -448,7 +448,7 @@ if ((D.warnings || []).length) {
   w.innerHTML = `<details><summary>${D.warnings.length} warning(s) during the audit</summary><ul>${D.warnings.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
 }
 header(); gauge(); counts(); coverage(); table(); graph();
-window.__preaudit = { data: D, open: openDrawer };
+window.__audito = { data: D, open: openDrawer };
 })();
 </script>
 {% endraw %}

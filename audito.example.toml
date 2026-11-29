@@ -1,6 +1,6 @@
-# Copy to preaudit.toml (git-ignored). CLI flags override these values.
+# Copy to audito.toml (git-ignored). CLI flags override these values.
 [run]
-out_dir = "preaudit-out"
+out_dir = "audito-out"
 offline = false
 max_council_findings = 15
 council_min_severity = 30

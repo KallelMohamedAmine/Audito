@@ -4,13 +4,14 @@ Keeper: Louay (after M0). Source: ARCHITECTURE.md §14.2, TASKS.md §2.5.
 """
 from __future__ import annotations
 
+import os
 import tomllib
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
 
-PRODUCT_NAME = "Audit Blanc"  # rename the product here only
+PRODUCT_NAME = "Audito"  # rename the product here only
 
 # ANCS regulatory weight per MVP control (FINAL_IDEA.md §6.1). Our documented choice.
 W_TABLE: dict[str, float] = {
@@ -51,12 +52,29 @@ PROFILES: dict[str, dict[str, str]] = {
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 KB_DIR = REPO_ROOT / "kb"
-CACHE_DIR = Path.home() / ".preaudit-cache"
+CACHE_DIR = Path.home() / ".audito-cache"
+
+# Legacy names (before the rename to Audito) keep working so older scripts do not break.
+LEGACY_CONFIG_FILE = Path("preaudit.toml")
+ENV_PREFIXES = ("AUDITO_", "PREAUDIT_")
+
+
+def env_value(name: str, default: str = "") -> str:
+    """Read AUDITO_<name>, falling back to the legacy PREAUDIT_<name>."""
+    for prefix in ENV_PREFIXES:
+        value = os.environ.get(prefix + name)
+        if value is not None:
+            return value
+    return default
+
+
+def env_flag(name: str) -> bool:
+    return env_value(name).strip().lower() in ("1", "true", "yes")
 
 
 class Settings(BaseModel):
     target: Path
-    out_dir: Path = Path("preaudit-out")
+    out_dir: Path = Path("audito-out")
     profile: str = "standard"
     mode: str = "council"  # detectors | graph | single | council (ablation)
     no_llm: bool = False  # deterministic-only run (M1)
@@ -76,9 +94,11 @@ class Settings(BaseModel):
 
 
 def load_settings(config_file: Path | None = None, **flags: Any) -> Settings:
-    """Read preaudit.toml (if present), then apply CLI flags (flags win)."""
+    """Read audito.toml (if present), then apply CLI flags (flags win)."""
     values: dict[str, Any] = {}
-    path = config_file or Path("preaudit.toml")
+    path = config_file or Path("audito.toml")
+    if config_file is None and not path.exists() and LEGACY_CONFIG_FILE.exists():
+        path = LEGACY_CONFIG_FILE
     if path.exists():
         data = tomllib.loads(path.read_text(encoding="utf-8"))
         values.update(data.get("run", {}))

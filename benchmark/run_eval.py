@@ -368,7 +368,7 @@ def measured(value: int | None) -> int | str:
 
 def render_tables(data: dict) -> str:
     lines = [
-        f"# Audit Blanc benchmark · {data['set']}",
+        f"# Audito benchmark · {data['set']}",
         "",
         f"Run timestamp (UTC) {data['timestamp_utc']}",
         f"Audit source Git HEAD `{data['audit_source']['head'] or 'unavailable'}`"
@@ -484,14 +484,14 @@ def main(argv: list[str] | None = None) -> int:
 
     selected_modes = MODES if args.all_modes else (args.mode,)
     selected_profiles = ("lite", "standard") if args.all_profiles else (args.profile,)
-    if environ.get("PREAUDIT_FAKE_LLM") in {"1", "true", "yes"} and any(
+    if any(environ.get(k) in {"1", "true", "yes"} for k in ("AUDITO_FAKE_LLM", "PREAUDIT_FAKE_LLM")) and any(
         mode not in DETERMINISTIC_MODES for mode in selected_modes
     ):
-        parser.exit(1, "Evaluation failed: unset PREAUDIT_FAKE_LLM for a real model evaluation.\n")
+        parser.exit(1, "Evaluation failed: unset AUDITO_FAKE_LLM / PREAUDIT_FAKE_LLM for a real model evaluation.\n")
     try:
         now = datetime.now(timezone.utc)
         source = audit_source()
-        with TemporaryDirectory(prefix="preaudit-eval-") as temporary:
+        with TemporaryDirectory(prefix="audito-eval-") as temporary:
             work = Path(temporary)
             snapshots = work / "targets"
             snapshots.mkdir()

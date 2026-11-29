@@ -1,7 +1,7 @@
 """ANCS-format pre-audit report (Modèle de Rapport v2.1 structure): Markdown FR/EN, HTML, PDF.
 
 Owner: Louay (TASKS.md §6.3 step 9, ARCHITECTURE §9.10).
-Files: rapport_preaudit_ANCS.fr.md · rapport_preaudit_ANCS.fr.html · rapport_preaudit_ANCS.fr.pdf · preaudit_report.en.md
+Files: rapport_audito_ANCS.fr.md · rapport_audito_ANCS.fr.html · rapport_audito_ANCS.fr.pdf · audito_report.en.md
 The PDF is HTML → PyMuPDF Story; if that fails, the HTML stays and the user can "Print to PDF".
 """
 from __future__ import annotations
@@ -153,13 +153,13 @@ def html_to_pdf(html: str, pdf_path: Path, watermark: str = WATERMARK_FR) -> Non
 def write_reports(result: RunResult, out_dir: Path, kb: Any = None, warnings: list[str] | None = None) -> list[str]:
     out_dir = Path(out_dir)
     warnings: list[str] = []
-    (out_dir / "rapport_preaudit_ANCS.fr.md").write_text(render_md(result, kb, "fr"), encoding="utf-8")
-    (out_dir / "preaudit_report.en.md").write_text(render_md(result, kb, "en"), encoding="utf-8")
+    (out_dir / "rapport_audito_ANCS.fr.md").write_text(render_md(result, kb, "fr"), encoding="utf-8")
+    (out_dir / "audito_report.en.md").write_text(render_md(result, kb, "en"), encoding="utf-8")
     html = render_html(result, kb)
-    (out_dir / "rapport_preaudit_ANCS.fr.html").write_text(html, encoding="utf-8")
+    (out_dir / "rapport_audito_ANCS.fr.html").write_text(html, encoding="utf-8")
     try:
-        html_to_pdf(html, out_dir / "rapport_preaudit_ANCS.fr.pdf")
+        html_to_pdf(html, out_dir / "rapport_audito_ANCS.fr.pdf")
     except Exception as e:  # noqa: BLE001 — the HTML is the fallback ("Print to PDF")
-        warnings.append(f"PDF not written ({type(e).__name__}: {e}); open rapport_preaudit_ANCS.fr.html and print to PDF")
+        warnings.append(f"PDF not written ({type(e).__name__}: {e}); open rapport_audito_ANCS.fr.html and print to PDF")
     return warnings
 

@@ -1,8 +1,8 @@
-# Audit Blanc — TuniHack 12.0 submission report
+# Audito — TuniHack 12.0 submission report
 
 ## 1. Team and project title
 
-**Audit Blanc (`preaudit`)** by Swizzy, Kallel, Louay, and Azouz.
+**Audito (`audito`)** by Swizzy, Kallel, Louay, and Azouz.
 
 ## 2. Track
 
@@ -10,11 +10,11 @@ Smart Auditing.
 
 ## 3. Threat and affected parties
 
-Configuration and dependency weaknesses can accumulate as a small software team ships changes. A team preparing for a cybersecurity audit needs to know which findings the repository actually supports, where to find the evidence, and which change to make first. Audit Blanc is designed for Tunisian software teams that have to prepare an evidence pack with limited security staff. Articles 6 and 7 of Tunisia's Decree-Law 2023-17 define the scope and frequency of mandatory audits. [Official text](https://www.ancs.tn/sites/default/files/D%C3%A9cret-loi2023_17-fr.pdf)
+Configuration and dependency weaknesses can accumulate as a small software team ships changes. A team preparing for a cybersecurity audit needs to know which findings the repository actually supports, where to find the evidence, and which change to make first. Audito is designed for Tunisian software teams that have to prepare an evidence pack with limited security staff. Articles 6 and 7 of Tunisia's Decree-Law 2023-17 define the scope and frequency of mandatory audits. [Official text](https://www.ancs.tn/sites/default/files/D%C3%A9cret-loi2023_17-fr.pdf)
 
 ## 4. Objective
 
-The team set the objective before the held-out run. On an independently labelled set of **14 unseen synthetic repositories**, including **five hardened twins**, Audit Blanc aims for at least **80% recall** on labelled weaknesses within the 14 MVP ANCS controls, at most **15% of hardened repositories with an unmatched positive finding**, and **100% validity among checked output citations**. The verifier checks cited source lines and ANCS controls. A positive finding is confirmed or downgraded with criticality of Moyenne or higher.
+The team set the objective before the held-out run. On an independently labelled set of **14 unseen synthetic repositories**, including **five hardened twins**, Audito aims for at least **80% recall** on labelled weaknesses within the 14 MVP ANCS controls, at most **15% of hardened repositories with an unmatched positive finding**, and **100% validity among checked output citations**. The verifier checks cited source lines and ANCS controls. A positive finding is confirmed or downgraded with criticality of Moyenne or higher.
 
 ## 5. Solution and role of AI
 

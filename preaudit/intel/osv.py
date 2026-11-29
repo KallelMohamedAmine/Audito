@@ -5,7 +5,7 @@ Privacy: OSV.dev only ever receives `{ecosystem, package name, version}` — nev
 1. Every PINNED dependency is sent in one `POST /v1/querybatch`.
 2. The batch answer only lists IDs; details come from `GET /v1/vulns/<id>`
    (summary, aliases, CVSS -> score, fixed versions for this package).
-3. Each package answer is cached in `~/.preaudit-cache/osv/<sha1>.json` for 24 h.
+3. Each package answer is cached in `~/.audito-cache/osv/<sha1>.json` for 24 h.
    `offline=True` reads the cache only (any age).
 4. Timeout 10 s; any error -> what we have so far plus a warning (`last_warnings`). Never raises.
 
@@ -160,7 +160,7 @@ def lookup_vulns(deps: list[Fact], offline: bool = False, cache_dir: Path | None
         return out
 
     own = client is None
-    http = client or httpx.Client(timeout=TIMEOUT_S, headers={"User-Agent": "preaudit"})
+    http = client or httpx.Client(timeout=TIMEOUT_S, headers={"User-Agent": "audito"})
     try:
         body = {"queries": [{"package": {"name": wanted[k][1], "ecosystem": wanted[k][0]}, "version": wanted[k][2]}
                             for k in missing]}

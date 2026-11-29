@@ -147,5 +147,5 @@ _À partir du seul code, le niveau est plafonné à 2 ; les niveaux 3 à 5 exige
 - Risque = min(100, S × W × (1 − M) × C). S = sévérité technique, bornée par la règle du détecteur (± 15) et plafonnée à 40 si le composant n'est pas joignable depuis Internet ; W = poids réglementaire (1,2 pour les contrôles « cœur », 1,0 sinon — **notre choix documenté**, pas une catégorie ANCS) ; M = atténuation prouvée par le défenseur ; C = confiance dans la preuve.
 - Le verdict (CONFIRMED / DOWNGRADED / DISMISSED) et la criticité sont recalculés par le code ; le verdict du modèle n'est qu'indicatif. Toute citation de ligne ou de contrôle introuvable est rejetée.
 - Les seuils de criticité (75 / 50 / 25) sont notre convention : le Modèle 2.1 définit le champ « Criticité » sans en fixer les niveaux.
-- L'outil ne modifie jamais le dépôt ; chaque correctif est proposé et doit être appliqué par un humain, puis vérifié par une nouvelle exécution (`preaudit compare`).
+- L'outil ne modifie jamais le dépôt ; chaque correctif est proposé et doit être appliqué par un humain, puis vérifié par une nouvelle exécution (`audito compare`).
 - Limites connues : la logique métier (p. ex. contrôle d'accès objet / IDOR) n'est pas visible dans la configuration ; les contrôles organisationnels, humains et physiques exigent l'audit sur site.

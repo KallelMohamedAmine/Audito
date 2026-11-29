@@ -1,4 +1,4 @@
-"""Stage ⑩: every file of preaudit-out/<run-id>/. Owner: Louay.
+"""Stage ⑩: every file of audito-out/<run-id>/. Owner: Louay.
 
 write_outputs() always writes the JSON files first; the dashboard and the report are written next,
 and a rendering error there is reported as a warning instead of losing the run.
@@ -34,7 +34,7 @@ def write_outputs(result: RunResult, out_dir: Path, kb: Any = None, warnings: li
     (Path(out_dir) / "warnings.json").write_text(json.dumps(every, indent=2, ensure_ascii=False) + "\n",
                                                  encoding="utf-8")
     for w in render_warnings:
-        print(f"[preaudit] warning: {w}", file=sys.stderr)
+        print(f"[audito] warning: {w}", file=sys.stderr)
     return every
 
 
